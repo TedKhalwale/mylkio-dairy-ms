@@ -20,10 +20,10 @@
 | Area | State |
 | --- | --- |
 | Product | Live, in pilot-readiness. Invitation-only sign-up. No paying farmers are recorded in this document. |
-| Roadmap | Phases 1–9 complete and merged to `main`, with follow-ups: team logins, password reset by email, Kiswahili for the newest screens, SACCO and area groups (all three steps), and morning phone reminders. In review: homepage redesign and app theme (#40), Money owed (#41), Feed cost (#42). Remaining phases 10–17: section 41.2. |
+| Roadmap | Phases 1–9 complete, with follow-ups: team logins, password reset by email, Kiswahili for the newest screens, SACCO and area groups (all three steps), and morning phone reminders. Released 6 December 2026: homepage redesign and app theme (#40), Money owed (#41), Feed cost (#42), free Starter with a 45-day trial and the VersalyLabs name (#43). Remaining phases 10–17: section 41.2. |
 | Stack | Next.js 16, React 19, TypeScript, Tailwind CSS 3, Neon Postgres 18 and Neon Auth (managed Better Auth), Vercel hosting, installable offline-first PWA. |
-| Database | 16 migrations (0001–0016), all applied on the Neon `production` and `preview` branches (0014 Community moderation and official alerts, 0015 phone reminders, 0016 Community alerts as phone notifications, November 2026). The open pull requests #40–#42 need no migration. Region Frankfurt (`aws-eu-central-1`). |
-| Tests | 653 automated tests in 53 files on `main`; 672 in 55 files with pull requests #40–#42 (Vitest, with in-memory Postgres via PGlite running the real migrations). `npm run build` and `npm run typecheck` pass. CI ("Validate") runs build, typecheck and tests on every pull request. |
+| Database | 17 migrations (0001–0017), all applied on the Neon `production` and `preview` branches; 0017 (free Starter, 45-day trial) on 6 December 2026, after snapshot `before-0017-free-starter`. Region Frankfurt (`aws-eu-central-1`). |
+| Tests | 674 automated tests in 55 files (Vitest, with in-memory Postgres via PGlite running the real migrations). `npm run build` and `npm run typecheck` pass. CI ("Validate") runs build, typecheck and tests on every pull request. |
 | Languages | English and Kiswahili for the farmer's app screens. The website, Privacy/Terms, administration screens and the vet guide's clinical content are English only. |
 | Needs a person, not code | Real-phone tests; lawyer review of Privacy and Terms; Data Protection registration; a veterinarian's review of the vet guide (still DRAFT and hidden from farmers); native-speaker review of Kiswahili; backups decision (Neon history is only 6 hours, no snapshots); Neon Auth production email settings (own sender, application name, sign-out-on-reset); a real password-reset email and a real team invite tried end to end. |
 
@@ -1396,15 +1396,16 @@ Market findings these phases answer (sources in the research notes):
 - Lack of collateral is the top barrier to credit.
 - Willingness to pay is low at the smallest farms.
 
-### In review (not yet merged)
+### Released 6 December 2026
+
+Hosting moved the same day: Vercel account `khalwaleted-7088's projects` (server in Frankfurt, `fra1`), code at `TedKhalwale/mylkio-dairy-ms`, live at https://mylkio-dairy-ms-mu.vercel.app.
 
 | Pull request | What | Plan |
 | --- | --- | --- |
 | #40 | Homepage redesign and the app on the website theme (Quicksand, forest, milk-white and slip yellow) | All |
 | #41 | Money owed: who owes what and how late; lateness bars and co-op deductions breakdown | All; breakdown on Farmer and up |
 | #42 | Feed cost per litre, margin over feed, feed type and quantity on feed expenses | Farmer and up |
-
-They are stacked: merge #40, then #41, then #42. No database migration is needed.
+| #43 | Free Starter, 45-day trial (migration 0017), VersalyLabs name, this overview, the backup routine | All |
 
 ### Phase 10: Foundation and pilot (ecosystem stage "Foundation")
 
@@ -1414,10 +1415,10 @@ Goal: real farmers use Mylkio Farm every week, on real phones, with their data s
   - backups, with a restore test;
   - a real-phone test on a low-cost Android;
   - Neon Auth production email settings;
-  - a lawyer's review of Privacy and Terms, and Data Protection (ODPC) registration;
-  - a veterinarian's review of the vet guide, which also opens outbreak reporting on live farms;
-  - a native-speaker review of the Kiswahili;
-  - confirming the support phone number;
+  - a lawyer's review of Privacy and Terms, and Data Protection (ODPC) registration. **Waiting:** VersalyLabs is not yet a registered company; both need the registered name.
+  - a veterinarian's review of the vet guide, which also opens outbreak reporting on live farms. **Waiting:** no vet yet; the owner is finding one.
+  - a review of the Kiswahili. **The owner checks it while testing the app before the pilots.**
+  - the support phone number: **confirmed** as +254 184 129145 (6 December 2026);
   - housekeeping: delete the old `before-0012` snapshot, rotate the database password, change the test-account passwords;
   - confirming that the morning phone reminder arrives on a real phone.
 - **Pricing decisions** (made 6 December 2026; built locally with migration 0017, not yet applied):
@@ -1426,7 +1427,7 @@ Goal: real farmers use Mylkio Farm every week, on real phones, with their data s
   - **Farm Pro stays KSh 2,800**; revisit a large-herd price after the pilot.
   - Still open: showing the price in litres ("about a litre a day"); co-op-sponsored seats come with Phase 13.
 - **Backups:** stay on Neon's free plan and take snapshots: one before every database change, and one weekly (`docs/backups.md`).
-- **Supervised pilots** with 10–30 farms in one county, measured with the farmer metrics in 42.1.
+- **Supervised pilots** with 10–30 farms in one county, measured with the farmer metrics in 42.1. **The county is not chosen yet:** research where the best opportunity is first, for example co-op density, milk prices and payment problems, smartphone use, and access to farmers.
 - **Brand:** done. The company name is VersalyLabs on the website, in the app and in Privacy and Terms (changed 6 December 2026).
 - **Exit:** farmers complete the core workflows and come back after 30 and 90 days.
 

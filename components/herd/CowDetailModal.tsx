@@ -12,6 +12,7 @@ import { daysBetween, farmToday, formatFarmDate } from '@/lib/dates';
 import { healthTypeLabel, withdrawalState } from '@/lib/herd-care';
 import { milkSafeFrom } from '@/lib/medicines';
 import { MEDICINE_COPY } from '@/lib/medicine-copy';
+import { CowVaccinations } from './VaccinationCards';
 import { 
   X, 
   Calendar, 
@@ -441,6 +442,7 @@ export const CowDetailModal: React.FC<CowDetailModalProps> = ({
             {/* TAB CONTENT: Health History */}
             {activeTab === 'health' && (
               <div className="space-y-2.5 animate-fade-in">
+                <CowVaccinations cow={cow} events={healthEvents} today={farmToday()} lang={lang} />
                 {cowHealth.length === 0 ? (
                   <div className="p-5 bg-white rounded-2xl border border-[#DDE2D6] text-center text-xs text-[#879C91]">
                     No veterinary treatments or health issues recorded for {cow.name || cow.tag}.

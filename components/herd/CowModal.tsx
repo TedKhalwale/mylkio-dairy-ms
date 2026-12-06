@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { VACCINATION_COPY } from '@/lib/vaccination-copy';
 import { MAX_PHOTOS_PER_COW, PHOTO_RECORD_BUDGET, photoChars, photoProblem, shrinkPhoto } from '@/lib/photos';
 import { Cow, Breed, CowStatus, Language } from '@/types';
 import { translations } from '@/lib/translations';
@@ -45,6 +46,7 @@ export const CowModal: React.FC<CowModalProps> = ({
   const [dob, setDob] = useState('');
   const [photoUrls, setPhotoUrls] = useState<string[]>([]);
   const [notes, setNotes] = useState('');
+  const [officialId, setOfficialId] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -62,6 +64,7 @@ export const CowModal: React.FC<CowModalProps> = ({
         : (cowToEdit.photoUrl ? [cowToEdit.photoUrl] : []);
       setPhotoUrls(existingPhotos);
       setNotes(cowToEdit.notes || '');
+      setOfficialId(cowToEdit.officialId || '');
     } else {
       setTag('');
       setName('');
@@ -73,6 +76,7 @@ export const CowModal: React.FC<CowModalProps> = ({
       setDob('');
       setPhotoUrls([]);
       setNotes('');
+      setOfficialId('');
     }
     setError('');
   }, [cowToEdit, isOpen]);
@@ -146,6 +150,7 @@ export const CowModal: React.FC<CowModalProps> = ({
       photoUrl: undefined,
       photoUrls: photoUrls.length > 0 ? photoUrls : undefined,
       notes: notes.trim() || undefined,
+      officialId: officialId.trim() || undefined,
     });
 
     onClose();
@@ -310,6 +315,12 @@ export const CowModal: React.FC<CowModalProps> = ({
                 className="field"
               />
             </div>
+          </div>
+
+          <div>
+            <label htmlFor="cow-official-id" className="field-label">{VACCINATION_COPY[lang].officialId}</label>
+            <input id="cow-official-id" type="text" value={officialId} onChange={(e) => setOfficialId(e.target.value)} className="field" autoComplete="off" />
+            <p className="mt-1 text-xs text-charcoal-muted">{VACCINATION_COPY[lang].officialIdHint}</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

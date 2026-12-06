@@ -88,7 +88,7 @@ describe('plan descriptions never promise what is not built', () => {
     expect(featureLabel('reminderSms', 'en', false)).toBe('SMS reminders (coming soon)');
     expect(featureLabel('reminderPush', 'en', false)).toBe('Phone reminders'); // built
     expect(featureLabel('weeklySummary', 'en', false)).toBe('Weekly owner summary'); // built
-    expect(featureLabel('fertility', 'en', false)).toBe('Fertility flags'); // built
+    expect(featureLabel('fertility', 'en', false)).toBe('Breeding helper and fertility flags'); // built
     expect(featureLabel('milkDrop', 'en', false)).toBe('Milk drop alerts and cow ranking'); // built
     expect(featureLabel('costPerLitre', 'en', false)).toBe('Cost per litre'); // built
     expect(featureLabel('healthChecker', 'en', false)).toBe('Symptom checker (coming after vet review)');

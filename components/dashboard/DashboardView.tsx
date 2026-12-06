@@ -20,7 +20,7 @@ import { dismissAlert, isHidden, prune, snoozeAlert, type Dismissals } from '@/l
 import { ProducedSoldLine } from '@/components/milk/ProducedSoldLine';
 import { producedVsSold, splitInRange } from '@/lib/produced-sold';
 import { translations } from '@/lib/translations';
-import { farmToday, monthRange } from '@/lib/dates';
+import { farmToday, formatFarmDate, monthRange } from '@/lib/dates';
 import { dailyProduction } from '@/lib/milk';
 import { isReminderDone } from '@/lib/herd-care';
 import { PlanNotice } from '@/components/billing/PlanNotice';
@@ -442,8 +442,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             return (
               <div key={flag.id} className="rounded-2xl border border-amber-200/70 bg-amber-50/50 p-3">
                 <button type="button" onClick={() => onOpenCow?.(flag.cowId)} aria-label={fertText.open(name)} className="block w-full text-left">
-                  <span className="mb-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900">{(flag.kind === 'not_served' ? fertText.notServedTag : fertText.repeatTag).toUpperCase()}</span>
-                  <span className="block text-sm font-bold text-gray-900">{flag.kind === 'not_served' ? fertText.notServed(name, flag.daysSinceCalving) : fertText.repeat(name, flag.services)}</span>
+                  <span className="mb-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900">{{ not_served: fertText.notServedTag, repeat_service: fertText.repeatTag, heat_watch: fertText.heatTag, check_due: fertText.checkTag }[flag.kind]}</span>
+                  <span className="block text-sm font-bold text-gray-900">{
+                    flag.kind === 'not_served' ? fertText.notServed(name, flag.daysSinceCalving)
+                    : flag.kind === 'repeat_service' ? fertText.repeat(name, flag.services)
+                    : flag.kind === 'heat_watch' ? fertText.heat(name, formatFarmDate(flag.watchFrom!, lang), formatFarmDate(flag.watchTo!, lang))
+                    : fertText.check(name, flag.daysSinceService ?? 0)
+                  }</span>
                 </button>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <button type="button" className="chip-btn" onClick={() => setHiddenAlerts(snoozeAlert(farmKey, flag.id, todayStr))}>{fertText.snooze}</button>

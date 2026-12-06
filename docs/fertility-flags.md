@@ -33,6 +33,16 @@ The wording describes what the records show and suggests watching for heat, aski
 
 Cheyech calved 104 days ago and has not been served (not served). Amani calved 150 days ago and has been served three times without holding (repeat service). Neema, confirmed in calf, shows days open (78) and a calving interval (380 days) on her page.
 
+## Breeding helper (added 6 December 2026, Phase 11)
+
+Same plan (Farmer and up), same place ("Needs your attention" on Home, with snooze and dismiss), built from the same records. Both work from her latest insemination, heifers included, and are skipped when that service is already marked with a result or her profile says she is pregnant:
+
+- **Watch for heat**: from day 16 to day 24 after the service, with no pregnancy check, calving or later service since. "Watch Zawadi for heat between 5 Dec and 11 Dec. If she comes on heat, the service did not hold: call your inseminator." Constants `HEAT_RETURN_FROM` (18), `HEAT_RETURN_TO` (24), `HEAT_WATCH_LEAD` (2).
+- **Pregnancy check due**: from day 60 after the service until a check is recorded (up to day 150). Constants `CHECK_DUE_DAYS` (60), `CHECK_DUE_UNTIL` (150).
+- **Which services hold** (a card at the top of Herd, Breeding): each inseminator or bull, as written in "sire or provider" (case and spaces ignored), with services, how many held and did not, and a rate once there are 3 known results (`MIN_RESULTS_FOR_RATE`); plus services per pregnancy for the farm. A service held when it was marked positive, a later pregnancy check was positive, or she calved 260 to 300 days later; it did not hold when it was marked negative, a later check was negative, or she was served again within 120 days; otherwise its result is unknown and not counted.
+
+The thresholds are to be confirmed with a vet before the pilot, like the others. Calving and dry-off reminders already existed (`planProjection` in `lib/herd-care.ts`), so the helper does not repeat them. In the demo, Zawadi (served 19 days ago) shows the heat watch and Baraka (served 66 days ago) a check due.
+
 ## Not built
 
-A reminder for the next heat, sending a flag by SMS or phone notification (a later step), and any diagnosis.
+Sending a flag by SMS or phone notification (a later step), and any diagnosis.

@@ -98,7 +98,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   };
 
   return (
-    <div className="space-y-6 pb-20 md:pb-8 max-w-3xl">
+    <div className="space-y-6 pb-20 lg:pb-8 max-w-3xl">
       {/* Header */}
       <div>
         <h1 className="page-title">

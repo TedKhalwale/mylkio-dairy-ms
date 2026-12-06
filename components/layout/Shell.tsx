@@ -72,9 +72,9 @@ export const Shell: React.FC<ShellProps> = ({
   const mobileNavItems = navItems.filter((i) => i.key !== 'settings');
 
   return (
-    <div className="min-h-screen md:h-screen md:overflow-hidden bg-[#F8F8F3] flex flex-col md:flex-row text-[#26332D]">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-[#F8F8F3] flex flex-col lg:flex-row text-[#26332D]">
       {/* Desktop Sidebar - Independently Scrollable */}
-      <aside className="hidden md:flex flex-col w-64 bg-[#14291F] text-white p-4 shrink-0 md:h-screen md:overflow-y-auto custom-scrollbar">
+      <aside className="hidden lg:flex flex-col w-64 bg-[#14291F] text-white p-4 shrink-0 lg:h-screen lg:overflow-y-auto custom-scrollbar">
         {/* Brand */}
         <div className="flex items-center space-x-3 px-3 py-3 mb-6">
           <div className="w-10 h-10 rounded-full bg-[#F4DC7A] flex items-center justify-center text-[#14291F] font-bold text-xl">
@@ -199,10 +199,10 @@ export const Shell: React.FC<ShellProps> = ({
       </aside>
 
       {/* Main Content Area - Independently Scrollable */}
-      <div className="flex-1 flex flex-col min-w-0 md:h-screen md:overflow-y-auto custom-scrollbar">
+      <div className="flex-1 flex flex-col min-w-0 lg:h-screen lg:overflow-y-auto custom-scrollbar">
         {/* Mobile Super Admin Return Notice */}
         {isSuperAdminViewing && (
-          <div className="md:hidden bg-[#FCF6DC] border-b border-[#EED98E] text-[#26332D] px-4 py-2 flex items-center justify-between text-xs font-bold">
+          <div className="lg:hidden bg-[#FCF6DC] border-b border-[#EED98E] text-[#26332D] px-4 py-2 flex items-center justify-between text-xs font-bold">
             <div className="flex items-center gap-1.5 text-[#7A5E0E]">
               <Shield className="w-3.5 h-3.5" />
               <span>Admin Preview</span>
@@ -221,17 +221,17 @@ export const Shell: React.FC<ShellProps> = ({
         {/* Mobile Top Header */}
         <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#DDE2D6] px-4 py-2 flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-full bg-[#F4DC7A] flex items-center justify-center text-[#14291F] font-bold text-sm md:hidden">
+            <div className="w-8 h-8 rounded-full bg-[#F4DC7A] flex items-center justify-center text-[#14291F] font-bold text-sm lg:hidden">
               M
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 max-[379px]:hidden lg:block">
               <div className="flex items-center gap-1.5">
-                <span className="font-extrabold text-base text-[#26332D] tracking-tight md:hidden">Mylkio</span>
-                <span className="font-bold text-sm text-[#26332D] hidden md:inline">
+                <span className="truncate font-extrabold text-base text-[#26332D] tracking-tight lg:hidden">Mylkio</span>
+                <span className="font-bold text-sm text-[#26332D] hidden lg:inline">
                   {farm.name} • {farm.county}
                 </span>
               </div>
-              <p className="text-xs text-[#879C91] font-medium md:hidden truncate">
+              <p className="text-xs text-[#879C91] font-medium lg:hidden truncate">
                 {farm.name}
               </p>
             </div>
@@ -263,7 +263,7 @@ export const Shell: React.FC<ShellProps> = ({
             <button
               onClick={() => onTabChange('settings')}
               aria-label={lang === 'sw' ? 'Mipangilio' : 'Settings'}
-              className={`flex h-11 w-11 items-center justify-center rounded-full border border-[#DDE2D6] text-[#5D7368] md:hidden ${activeTab === 'settings' ? 'bg-[#A8BFA5]/20 text-[#345C4A] border-[#A8BFA5]' : 'bg-[#F8F8F3]'}`}
+              className={`flex h-11 w-11 items-center justify-center rounded-full border border-[#DDE2D6] text-[#5D7368] lg:hidden ${activeTab === 'settings' ? 'bg-[#A8BFA5]/20 text-[#345C4A] border-[#A8BFA5]' : 'bg-[#F8F8F3]'}`}
               title="Settings"
             >
               <Settings className="w-4 h-4" />
@@ -277,7 +277,7 @@ export const Shell: React.FC<ShellProps> = ({
         </main>
 
         {/* Mobile Bottom Navigation Bar */}
-        <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#DDE2D6] shadow-lg px-2 py-1.5 flex items-center justify-around">
+        <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#DDE2D6] shadow-lg px-2 py-1.5 flex items-center justify-around">
           {mobileNavItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.key;
@@ -294,7 +294,7 @@ export const Shell: React.FC<ShellProps> = ({
                 <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${isActive ? 'bg-[#F4DC7A]' : ''}`}>
                   <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.25px]' : 'stroke-[1.75px]'}`} />
                 </span>
-                <span className="mt-0.5 max-w-full truncate text-[11px] leading-tight tracking-tighter min-[360px]:text-xs min-[360px]:tracking-tight">{item.label}</span>
+                <span className="mt-0.5 max-w-full truncate text-[10px] leading-tight tracking-tighter min-[360px]:text-xs min-[360px]:tracking-tight">{item.label}</span>
               </button>
             );
           })}

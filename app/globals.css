@@ -163,7 +163,8 @@ body {
 }
 
 /* Mylkio design system: shared by the website, sign-in and administration so they look like one product.
-   Buttons and labels never wrap onto a second line (whitespace-nowrap); long text goes in paragraphs. */
+   Buttons and labels stay on one line from tablet width up. On a phone a long label wraps inside its button (never past
+   the screen edge), and a button is never wider than its row. Long text goes in paragraphs. */
 @layer components {
   .container-page { @apply mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8; }
   .section { @apply py-12 sm:py-14 lg:py-16; }
@@ -174,7 +175,7 @@ body {
   .eyebrow-light { @apply text-gold; }
 
   .btn {
-    @apply relative inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-sm font-semibold
+    @apply relative inline-flex min-h-11 max-w-full items-center justify-center gap-2 whitespace-normal text-center rounded-full px-5 py-2 text-sm font-semibold sm:whitespace-nowrap sm:py-0
       transition-all duration-300 ease-premium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-2
       disabled:cursor-not-allowed disabled:opacity-60 active:translate-y-0 active:scale-[0.98];
   }

@@ -40,7 +40,7 @@ export const BuyersView: React.FC<BuyersViewProps> = ({
   });
 
   return (
-    <div className="space-y-6 pb-20 md:pb-8">
+    <div className="space-y-6 pb-20 lg:pb-8">
       {/* Top Header */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
@@ -134,7 +134,7 @@ export const BuyersView: React.FC<BuyersViewProps> = ({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))]">
           {filteredBuyers.map((buyer) => (
             <div
               key={buyer.id}

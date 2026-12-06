@@ -81,10 +81,10 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
   });
 
   return (
-    <div className="space-y-6 pb-20 md:pb-8">
+    <div className="space-y-6 pb-20 lg:pb-8">
       {/* Top Header */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div>
+        <div className="min-w-0">
           <h1 className="page-title">
             {lang === 'sw' ? 'Fedha na Gharama za Shamba' : 'Farm Finance & Operating Profit'}
           </h1>
@@ -97,7 +97,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
 
         <button
           onClick={onOpenRecordExpense}
-          className="btn btn-primary"
+          className="btn btn-primary shrink-0"
         >
           <Plus className="w-5 h-5" />
           <span>{lang === 'sw' ? 'Rekodi Gharama' : 'Record Farm Expense'}</span>
@@ -124,7 +124,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
       <FeedCostCard milk={milkEntries} deliveries={deliveries} expenses={expenses} subscription={subscription} lang={lang} />
 
       {/* KPI Cards: Revenue, Expenses, Net Profit */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))]">
         {/* Total Billed Revenue */}
         <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
@@ -221,7 +221,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
           <span>{lang === 'sw' ? 'Mgawanyo wa Gharama kwa Makundi' : 'Cost Breakdown by Category'}</span>
         </h2>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))]">
           {[
             { key: 'feed', label: 'Feeds & Hay', amount: categoryTotals.feed },
             { key: 'veterinary', label: 'Vet & Drugs', amount: categoryTotals.veterinary },

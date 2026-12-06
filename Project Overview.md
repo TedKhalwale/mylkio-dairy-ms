@@ -8,8 +8,8 @@
 | Version | 3.0 — 6 December 2026 |
 | Primary market | Kenya |
 | Tagline (working) | Smarter Dairy Farming. Made Simple. |
-| Live site | https://mylkio-dairy-ms.vercel.app |
-| Code | https://github.com/versalylabs/mylkio-dairy-ms (branch `main` deploys to production on Vercel) |
+| Live site | https://mylkio-dairy-ms-mu.vercel.app |
+| Code | https://github.com/TedKhalwale/mylkio-dairy-ms (branch `main` deploys to production on Vercel) |
 
 **Revision note (v3.0).** The existing sections 1–31 preserve the November 2026 product specification and as-built engineering record. This revision adds the proposed ecosystem strategy in sections 32 onward: cooperative/SACCO services, marketplace, community, farm visits and professional connections, AI and cross-product integration with Dukaset. These are strategic proposals and must not be interpreted as features already implemented. Existing implementation status, technical details and known gaps remain as recorded in the as-built sections; verify them against the current repository and `docs/` before making engineering decisions. The company name is updated to VersalyLabs. v1.2 (24 October 2026) was a specification written before the build. All nine roadmap phases have since been built and released, plus three follow-ups (team logins, password reset by email, Kiswahili for the newest screens). This version keeps the product specification (sections 1–19, with an **As built** note under each module and a status mark where reality differs from the plan) and adds the as-built record of the system (sections 20–31): architecture, data and sync, accounts and roles, plans and billing, administration, website, vet guide, security, testing, operations, known gaps and a map of the detailed documents in `docs/`. When this document and a file in `docs/` disagree, the `docs/` file and the code are right; please correct this document.
 
@@ -468,7 +468,7 @@ Product owner: VersalyLabs. Brand note: verify “Mylkio” trademark, domain, a
 - Passwords: 12 or more characters. Sign-in and sign-up rate limits belong to Neon Auth. Old plaintext-password accounts from the earliest local prototype are stripped and removed on first sign-in.
 - **Password reset by email:** Forgot your password, enter email, "if an account exists, a link is on its way" (same answer whether or not the address exists). The link is one-use and valid 15 minutes, opens `/reset-password` (the token is read once and removed from the address bar; the page is `noindex`), and a used or expired link offers a new request. The redirect target is restricted to this site. English or Kiswahili follows the farmer's choice.
 - **Still to do in the Neon console (not code):** connect Mylkio's own email sender (the shared sender is rate-limited and for development), set the application name to "Mylkio", turn on "revoke sessions on password reset". An administrator cannot set a farmer's password from the app.
-- Trusted domain in production: only `https://mylkio-dairy-ms.vercel.app`; "Allow Localhost" is off.
+- Trusted domain in production: only `https://mylkio-dairy-ms-mu.vercel.app`; "Allow Localhost" is off.
 - The first administrator is created by promoting a profile directly in the Neon SQL editor (`role = 'super_admin'`); no public route can create one. Two administrators exist today.
 
 ## 22. Team logins and roles

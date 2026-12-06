@@ -48,7 +48,7 @@ Apply `0004_usage.sql` to a branch **before** deploying the code that reads it. 
 You need a Neon account. **Use one Neon project for production and a separate branch for previews**, so a preview deployment can never touch real farm data.
 
 1. **Create the project** in the Neon console. Pick any AWS region; Frankfurt (`aws-eu-central-1`) is the closest to Kenya.
-2. **Enable Auth** on the branch (Auth tab) and copy its Auth URL. In Auth settings, keep **Verify email at signup** off for the pilot (see Limits). Add your site as a trusted domain: `https://mylkio-dairy-ms.vercel.app` and `http://localhost:3005` for local work.
+2. **Enable Auth** on the branch (Auth tab) and copy its Auth URL. In Auth settings, keep **Verify email at signup** off for the pilot (see Limits). Add your site as a trusted domain: `https://mylkio-dairy-ms-mu.vercel.app` and `http://localhost:3005` for local work.
 3. **Apply the schema.** Either paste `db/migrations/0001_*.sql` then `0002_*.sql` into the Neon SQL editor (no connection string needed; add the two rows to `public.schema_migrations` yourself), or run it from your own machine with the *direct* (non-pooled) connection string:
    ```bash
    DATABASE_URL_UNPOOLED="postgres://…" npm run db:migrate

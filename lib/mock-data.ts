@@ -484,6 +484,8 @@ export const initialMilkUse: MilkUse[] = [
 // month's figures have something to show. Today's deliveries are above.
 for (let k = 1; k <= 14; k++) {
   const date = addDays(todayStr, -k);
+  // Early in a month these days reach back into last month, which already has a delivery each day: never deliver twice.
+  if (date <= lastMonth.to) continue;
   const rejected = k === 5 ? 3 : 0;
   initialDeliveries.push(
     {
@@ -785,7 +787,7 @@ export const initialAccounts: UserAccount[] = [
 
     role: 'super_admin',
     farmId: 'farm-platform-admin',
-    name: 'Versaly Platform Admin',
+    name: 'VersalyLabs Platform Admin',
     phone: '+254 700 123 456',
     subscription: {
       plan: 'admin',

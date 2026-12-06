@@ -6,6 +6,7 @@ import { CowDetailModal } from './CowDetailModal';
 import { VetGuide } from './VetGuide';
 import { ServiceSuccessCard } from './ServiceSuccessCard';
 import { MedicineLogCard } from './MedicineLogCard';
+import { VaccinationStatusCard } from './VaccinationCards';
 import { milkSafeFrom } from '@/lib/medicines';
 import { MEDICINE_COPY } from '@/lib/medicine-copy';
 import { formatFarmDate } from '@/lib/dates';
@@ -580,6 +581,7 @@ export const HerdView: React.FC<HerdViewProps> = ({
       )}
 
       {/* SUB-TAB 3: BREEDING & REPRODUCTION */}
+      {activeSubTab === 'health' && <VaccinationStatusCard cows={cows} events={healthEvents} today={farmToday()} lang={lang} />}
       {activeSubTab === 'health' && <MedicineLogCard events={healthEvents} lang={lang} />}
 
       {activeSubTab === 'breeding' && <ServiceSuccessCard breeding={breedingEvents} today={farmToday()} subscription={subscription} lang={lang} />}

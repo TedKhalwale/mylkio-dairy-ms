@@ -40,6 +40,7 @@ export const initialCows: Cow[] = [
     farmId: 'farm-green-hills',
     tag: 'GH-01',
     name: 'Zawadi',
+    officialId: 'KE-NKU-0041827',
     breed: 'Friesian',
     sex: 'female',
     status: 'lactating',

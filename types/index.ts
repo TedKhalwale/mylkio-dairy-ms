@@ -50,6 +50,8 @@ export interface Cow {
   parity: number; // calving count
   damId?: string; // Mother tag
   sire?: string;
+  /** Government animal ID (for example an ANITRAC or KIAMIS ear-tag number), as the farmer copies it. No link to those systems. */
+  officialId?: string;
   notes?: string;
   photoUrl?: string;
   photoUrls?: string[]; // Multiple photos support
@@ -184,6 +186,9 @@ export interface PaymentRecord {
   voidReason?: string;
 }
 
+/** What a vaccination protects against (lib/vaccinations.ts). */
+export type VaccineDisease = 'fmd' | 'lsd' | 'anthrax' | 'blackquarter' | 'brucellosis' | 'ecf' | 'rvf' | 'other';
+
 export type HealthEventType = 'vaccination' | 'treatment' | 'deworming' | 'routine_check';
 
 export interface HealthEvent {
@@ -206,6 +211,8 @@ export interface HealthEvent {
   batchNumber?: string;
   expiryDate?: string;
   boughtFrom?: string;
+  /** Vaccinations: the disease, picked on the form (older records are read from the vaccine name). */
+  vaccineFor?: VaccineDisease;
   notes?: string;
   createdAt: string;
   recordedBy?: RecordedBy;

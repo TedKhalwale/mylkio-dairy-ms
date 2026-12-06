@@ -82,9 +82,10 @@ export const DataExporter = {
   },
 
   exportHerdToCSV(cows: Cow[]) {
-    const headers = ['Tag / ID', 'Name', 'Breed', 'Status', 'Pregnant?', 'Expected Calving', 'Calvings (Parity)', 'DOB', 'Notes'];
+    const headers = ['Tag / ID', 'Official ID', 'Name', 'Breed', 'Status', 'Pregnant?', 'Expected Calving', 'Calvings (Parity)', 'DOB', 'Notes'];
     const rows = cows.map((c) => [
       c.tag,
+      c.officialId || '',
       `"${(c.name || '').replace(/"/g, '""')}"`,
       c.breed,
       c.status,

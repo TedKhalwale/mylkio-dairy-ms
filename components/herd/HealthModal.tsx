@@ -5,6 +5,9 @@ import { Cow, HealthEvent, HealthEventType, Language } from '@/types';
 import { addDays, farmToday, formatFarmDate } from '@/lib/dates';
 import { givenAfterExpiry, milkSafeFrom } from '@/lib/medicines';
 import { MEDICINE_COPY } from '@/lib/medicine-copy';
+import { VACCINE_DISEASES, vaccineDisease } from '@/lib/vaccinations';
+import { VACCINATION_COPY } from '@/lib/vaccination-copy';
+import type { VaccineDisease } from '@/types';
 import { translations } from '@/lib/translations';
 import { X, Check, Stethoscope, AlertTriangle, ShieldAlert } from 'lucide-react';
 
@@ -40,6 +43,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
   const [batchNumber, setBatchNumber] = useState('');
   const [expiryDate, setExpiryDate] = useState('');
   const [boughtFrom, setBoughtFrom] = useState('');
+  const [vaccineFor, setVaccineFor] = useState<VaccineDisease | ''>('');
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
 
@@ -86,6 +90,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
       batchNumber: batchNumber.trim() || undefined,
       expiryDate: expiryDate || undefined,
       boughtFrom: boughtFrom.trim() || undefined,
+      vaccineFor: type === 'vaccination' ? (vaccineFor || vaccineDisease({ medicineName })) : undefined,
       notes: notes.trim() || undefined,
     });
 
@@ -100,6 +105,7 @@ export const HealthModal: React.FC<HealthModalProps> = ({
     setBatchNumber('');
     setExpiryDate('');
     setBoughtFrom('');
+    setVaccineFor('');
     setNotes('');
     setError('');
     onClose();
@@ -238,6 +244,15 @@ export const HealthModal: React.FC<HealthModalProps> = ({
               />
             </div>
           </div>
+
+          {type === 'vaccination' && (
+            <div>
+              <label htmlFor="vaccine-for" className="field-label">{VACCINATION_COPY[lang].vaccineFor}</label>
+              <select id="vaccine-for" value={vaccineFor || vaccineDisease({ medicineName })} onChange={(e) => setVaccineFor(e.target.value as VaccineDisease)} className="field">
+                {VACCINE_DISEASES.map((d) => <option key={d} value={d}>{VACCINATION_COPY[lang].diseases[d]}</option>)}
+              </select>
+            </div>
+          )}
 
           {medicineName.trim() && (
             <div className="space-y-2">

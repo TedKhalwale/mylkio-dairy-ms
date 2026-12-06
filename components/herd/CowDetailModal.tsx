@@ -10,6 +10,8 @@ import { translations } from '@/lib/translations';
 import { cowYields } from '@/lib/milk';
 import { daysBetween, farmToday, formatFarmDate } from '@/lib/dates';
 import { healthTypeLabel, withdrawalState } from '@/lib/herd-care';
+import { milkSafeFrom } from '@/lib/medicines';
+import { MEDICINE_COPY } from '@/lib/medicine-copy';
 import { 
   X, 
   Calendar, 
@@ -189,7 +191,7 @@ export const CowDetailModal: React.FC<CowDetailModalProps> = ({
                 </div>
                 <p className="text-xs text-rose-800 leading-relaxed">
                   Treatment: <strong>{activeWithdrawal.medicineName || activeWithdrawal.diagnosis || 'Veterinary Drug'}</strong>. 
-                  Administered on {activeWithdrawal.date}. Withdrawal ends on <strong>{activeWithdrawal.withdrawalEndDate}</strong>.
+                  Given on {formatFarmDate(activeWithdrawal.date, lang)}. <strong>{MEDICINE_COPY[lang].stillWithheld(formatFarmDate(milkSafeFrom(activeWithdrawal)!, lang))}</strong>
                 </p>
               </div>
             </div>
@@ -460,7 +462,7 @@ export const CowDetailModal: React.FC<CowDetailModalProps> = ({
                       {item.type === 'routine_check' && item.notes && <p className="text-xs text-[#5D7368]">{item.notes}</p>}
                       {withdrawalState(item, farmToday()) === 'active' && (
                         <span className="inline-block text-xs font-bold text-rose-800 bg-rose-100 px-2 py-0.2 rounded-md">
-                          Withdrawal active until {item.withdrawalEndDate}
+                          {MEDICINE_COPY[lang].safeFrom(formatFarmDate(milkSafeFrom(item)!, lang))}
                         </span>
                       )}
                     </div>

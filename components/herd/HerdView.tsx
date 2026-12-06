@@ -5,6 +5,10 @@ import { Cow, CowStatus, HealthEvent, BreedingEvent, Language, MilkEntry, Subscr
 import { CowDetailModal } from './CowDetailModal';
 import { VetGuide } from './VetGuide';
 import { ServiceSuccessCard } from './ServiceSuccessCard';
+import { MedicineLogCard } from './MedicineLogCard';
+import { milkSafeFrom } from '@/lib/medicines';
+import { MEDICINE_COPY } from '@/lib/medicine-copy';
+import { formatFarmDate } from '@/lib/dates';
 import { farmToday } from '@/lib/dates';
 import { activeWithdrawals as findActiveWithdrawals, healthTypeLabel, withdrawalState } from '@/lib/herd-care';
 import { translations } from '@/lib/translations';
@@ -468,7 +472,7 @@ export const HerdView: React.FC<HerdViewProps> = ({
                   <div key={w.id} className="p-2.5 bg-white rounded-xl border border-rose-200 text-xs text-rose-900 font-semibold flex items-center justify-between">
                     <span>• <strong>{w.cowTag} ({w.cowName})</strong>: Treated with {w.medicineName}</span>
                     <span className="bg-rose-100 px-2 py-0.5 rounded-full text-xs font-bold whitespace-nowrap">
-                      Safe after: {w.withdrawalEndDate}
+                      {MEDICINE_COPY[lang].safeFrom(formatFarmDate(milkSafeFrom(w)!, lang))}
                     </span>
                   </div>
                 ))}
@@ -546,12 +550,12 @@ export const HerdView: React.FC<HerdViewProps> = ({
                     <div className="flex items-center justify-between sm:justify-end space-x-4">
                       {withdrawalState(h, today) === 'active' && (
                         <span className="px-2.5 py-1 bg-rose-100 text-rose-800 font-bold text-xs rounded-full border border-rose-200">
-                          Withdrawal Active
+                          {MEDICINE_COPY[lang].safeFrom(formatFarmDate(milkSafeFrom(h)!, lang))}
                         </span>
                       )}
                       {withdrawalState(h, today) === 'ended' && (
                         <span className="px-2.5 py-1 bg-gray-100 text-gray-600 font-semibold text-xs rounded-full border border-gray-200">
-                          Withdrawal ended {h.withdrawalEndDate}
+                          {MEDICINE_COPY[lang].safeFrom(formatFarmDate(milkSafeFrom(h)!, lang))}
                         </span>
                       )}
 
@@ -576,6 +580,8 @@ export const HerdView: React.FC<HerdViewProps> = ({
       )}
 
       {/* SUB-TAB 3: BREEDING & REPRODUCTION */}
+      {activeSubTab === 'health' && <MedicineLogCard events={healthEvents} lang={lang} />}
+
       {activeSubTab === 'breeding' && <ServiceSuccessCard breeding={breedingEvents} today={farmToday()} subscription={subscription} lang={lang} />}
 
       {activeSubTab === 'breeding' && (

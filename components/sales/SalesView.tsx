@@ -120,7 +120,7 @@ export const SalesView: React.FC<SalesViewProps> = ({
   };
 
   return (
-    <div className="space-y-6 pb-20 md:pb-8">
+    <div className="space-y-6 pb-20 lg:pb-8">
       {/* Top Header */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
@@ -162,14 +162,14 @@ export const SalesView: React.FC<SalesViewProps> = ({
       </div>
 
       {/* Summary KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 [&>:last-child:nth-child(odd)]:col-span-2 lg:[&>:last-child:nth-child(odd)]:col-span-1">
+      <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
         {/* Outstanding Receivables */}
         <div className="bg-[#FCF6DC] rounded-3xl p-5 border border-[#EED98E] shadow-xs flex items-center justify-between gap-3 text-[#26332D]">
-          <div>
+          <div className="min-w-0">
             <span className="text-xs font-bold text-[#8A6A10]">
               {lang === 'sw' ? 'Deni Linalodaiwa' : 'Outstanding Receivables'}
             </span>
-            <div className="text-2xl sm:text-3xl font-extrabold text-[#26332D] mt-2 whitespace-nowrap">
+            <div className="text-[clamp(1.25rem,6vw,1.5rem)] font-extrabold text-[#26332D] mt-2 whitespace-nowrap">
               KSh {owed.owedToFarm.toLocaleString()}
             </div>
             <p className="text-sm text-[#5D7368] mt-1">
@@ -177,18 +177,18 @@ export const SalesView: React.FC<SalesViewProps> = ({
               {owed.advancesHeld > 0 && (sw ? ` · Malipo ya mapema KSh ${owed.advancesHeld.toLocaleString()}` : ` · KSh ${owed.advancesHeld.toLocaleString()} held as advances`)}
             </p>
           </div>
-          <div className="p-3 bg-white text-[#8A6A10] rounded-2xl shadow-2xs border border-[#EED98E]">
+          <div className="shrink-0 p-3 bg-white text-[#8A6A10] rounded-2xl shadow-2xs border border-[#EED98E]">
             <Wallet className="w-7 h-7" />
           </div>
         </div>
 
         {/* Milk Delivered */}
         <div className="bg-white rounded-3xl p-5 border border-gray-200 shadow-xs flex items-center justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <span className="text-xs font-semibold text-gray-500">
               {sw ? `Yaliyokubaliwa — ${monthName}` : `Accepted in ${monthName}`}
             </span>
-            <div className="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-2 whitespace-nowrap">
+            <div className="text-[clamp(1.25rem,6vw,1.5rem)] font-extrabold text-gray-900 mt-2 whitespace-nowrap">
               {monthSales.acceptedLitres.toFixed(1)} <span className="text-sm font-normal text-gray-500">L</span>
             </div>
             <p className="text-sm text-gray-600 mt-1">
@@ -207,7 +207,7 @@ export const SalesView: React.FC<SalesViewProps> = ({
             <span className="text-xs font-semibold text-gray-500">
               {sw ? `Pesa iliyopokelewa — ${monthName}` : `Received in ${monthName}`}
             </span>
-            <div className="text-2xl sm:text-3xl font-extrabold text-dairy-800 mt-2 whitespace-nowrap">
+            <div className="text-[clamp(1.25rem,6vw,1.5rem)] font-extrabold text-dairy-800 mt-2 whitespace-nowrap">
               KSh {monthCash.amount.toLocaleString()}
             </div>
             <p className="text-sm text-gray-600 mt-1">
@@ -548,15 +548,15 @@ export const SalesView: React.FC<SalesViewProps> = ({
 
       {/* TAB 3: BUYERS & TERMS */}
       {activeTab === 'buyers' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))]">
           {buyers.map((buyer) => (
             <div
               key={buyer.id}
               className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-sm tile-hover flex flex-col justify-between"
             >
               <div>
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center space-x-2.5">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="flex min-w-0 items-center space-x-2.5">
                     <div className={`p-2 rounded-xl ${buyer.type === 'cooperative' ? 'bg-blue-50 text-blue-700' : 'bg-emerald-50 text-emerald-700'}`}>
                       {buyer.type === 'cooperative' ? (
                         <Building2 className="w-5 h-5" />

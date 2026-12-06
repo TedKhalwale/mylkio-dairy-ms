@@ -379,7 +379,8 @@ const todayDeliveries: Delivery[] = [
 // Last month's milk, one day total per day, a little more than went to the buyers (about 34 L delivered a day), so
 // "Produced vs sold" has a previous month to look at as well as today.
 const lastMonthMilkDays = Number(lastMonth.to.slice(8, 10));
-initialMilkEntries.push(...Array.from({ length: lastMonthMilkDays }, (_, i) => i + 1).map((day): MilkEntry => ({
+const perCowDays = new Set(Array.from({ length: 14 }, (_, k) => addDays(todayStr, -(k + 1))));
+initialMilkEntries.push(...Array.from({ length: lastMonthMilkDays }, (_, i) => i + 1).filter((day) => !perCowDays.has(lastMonthDay(day))).map((day): MilkEntry => ({
   id: `milk-lm-${day}`,
   farmId: 'farm-green-hills',
   date: lastMonthDay(day),

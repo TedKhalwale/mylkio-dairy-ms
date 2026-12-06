@@ -204,7 +204,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const shownReminders = showAllReminders ? sortedReminders : sortedReminders.slice(0, REMINDERS_SHOWN);
 
   return (
-    <div className="space-y-6 pb-20 md:pb-8">
+    <div className="space-y-6 pb-20 lg:pb-8">
       {/* Greeting and the everyday actions come first: this is what a farmer opens the app to do. */}
       <header>
         <p className="text-sm font-medium text-[#4B5A52]">{farmLocation}</p>
@@ -216,24 +216,24 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {canSeeBilling(role) && <PlanNotice subscription={user?.subscription} farmName={farm?.name ?? 'My farm'} />}
 
       <section aria-label={sw ? 'Vitendo vya haraka' : 'Quick actions'} className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <button onClick={onOpenRecordMilk} className="min-h-[88px] flex flex-col items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-[#345C4A] px-2 py-4 text-white shadow-soft hover:bg-[#274537] hover:shadow-glow tile-hover">
+        <button onClick={onOpenRecordMilk} className="min-h-[88px] flex flex-col items-center justify-center gap-2 text-center leading-tight rounded-2xl bg-[#345C4A] px-2 py-4 text-white shadow-soft hover:bg-[#274537] hover:shadow-glow tile-hover">
           <Milk className="w-6 h-6" />
           <span className="text-sm font-bold sm:text-base">{t.quickActions.recordMilk}</span>
         </button>
         {money && (
-          <button onClick={onOpenRecordDelivery} className="min-h-[88px] flex flex-col items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-gray-200 bg-white px-2 py-4 text-charcoal shadow-soft hover:border-[#345C4A] tile-hover">
+          <button onClick={onOpenRecordDelivery} className="min-h-[88px] flex flex-col items-center justify-center gap-2 text-center leading-tight rounded-2xl border border-gray-200 bg-white px-2 py-4 text-charcoal shadow-soft hover:border-[#345C4A] tile-hover">
           <Truck className="w-6 h-6 text-[#345C4A]" />
           <span className="text-sm font-bold sm:text-base">{sw ? 'Rekodi Utoaji' : 'Log Delivery'}</span>
         </button>
         )}
         {money && (
-          <button onClick={onOpenRecordPayment} className="min-h-[88px] flex flex-col items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-gray-200 bg-white px-2 py-4 text-charcoal shadow-soft hover:border-[#E9C94F] tile-hover">
+          <button onClick={onOpenRecordPayment} className="min-h-[88px] flex flex-col items-center justify-center gap-2 text-center leading-tight rounded-2xl border border-gray-200 bg-white px-2 py-4 text-charcoal shadow-soft hover:border-[#E9C94F] tile-hover">
           <Banknote className="w-6 h-6 text-[#9A7B35]" />
           <span className="text-sm font-bold sm:text-base">{t.quickActions.receivePayment}</span>
         </button>
         )}
         {canWrite(role, 'cows') && (
-          <button onClick={onOpenAddCow} className="min-h-[88px] flex flex-col items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-gray-200 bg-white px-2 py-4 text-charcoal shadow-soft hover:border-[#345C4A] tile-hover">
+          <button onClick={onOpenAddCow} className="min-h-[88px] flex flex-col items-center justify-center gap-2 text-center leading-tight rounded-2xl border border-gray-200 bg-white px-2 py-4 text-charcoal shadow-soft hover:border-[#345C4A] tile-hover">
           <Plus className="w-6 h-6 text-[#345C4A]" />
           <span className="text-sm font-bold sm:text-base">{t.quickActions.addCow}</span>
         </button>
@@ -255,7 +255,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       )}
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+      <div className="grid gap-3 sm:gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))]">
         {/* Today's Milk */}
         <div className="bg-white p-4 rounded-2xl border border-gray-200/90 shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between">
@@ -267,7 +267,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
           <div className="mt-2">
-            <div className="text-2xl font-black text-gray-900 tracking-tight whitespace-nowrap">
+            <div className="text-[clamp(1rem,5.6vw,1.5rem)] font-black text-gray-900 tracking-tight whitespace-nowrap sm:text-2xl">
               {todayLitres.toFixed(1)} <span className="text-sm font-normal text-gray-500">{t.common.lShort}</span>
             </div>
             <div className="text-sm font-medium text-[#345C4A] flex items-center gap-1 mt-0.5">
@@ -289,7 +289,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
           <div className="mt-2">
-            <div className="text-2xl font-black text-gray-900 tracking-tight whitespace-nowrap">
+            <div className="text-[clamp(1rem,5.6vw,1.5rem)] font-black text-gray-900 tracking-tight whitespace-nowrap sm:text-2xl">
               {todaySales.acceptedLitres.toFixed(1)} <span className="text-sm font-normal text-gray-500">{t.common.lShort}</span>
             </div>
             <div className="text-sm font-medium text-gray-600 mt-0.5">
@@ -318,7 +318,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
           <div className="mt-2">
-            <div className="text-2xl font-black text-gray-900 tracking-tight whitespace-nowrap">
+            <div className="text-[clamp(1rem,5.6vw,1.5rem)] font-black text-gray-900 tracking-tight whitespace-nowrap sm:text-2xl">
               KSh {cashToday.amount.toLocaleString()}
             </div>
             <div className="text-sm font-medium text-[#5D7368] mt-0.5">
@@ -338,7 +338,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
           <div className="mt-2">
-            <div className="text-2xl font-black text-[#8A6A10] tracking-tight whitespace-nowrap">
+            <div className="text-[clamp(1rem,5.6vw,1.5rem)] font-black text-[#8A6A10] tracking-tight whitespace-nowrap sm:text-2xl">
               KSh {owed.owedToFarm.toLocaleString()}
             </div>
             <div className="text-sm font-medium text-gray-600 mt-0.5">
@@ -367,8 +367,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <>
       {/* What needs attention: open items first, a short list by default. */}
       <section aria-labelledby="attention-heading" className="bg-white rounded-3xl border border-gray-200 p-5 shadow-sm space-y-3">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center space-x-2">
             <div className="p-2 bg-amber-50 text-amber-700 rounded-xl">
               <Calendar className="w-5 h-5" />
             </div>
@@ -523,7 +523,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {money && <>
       {/* Financial Health Snapshot */}
       <div className="bg-[#14291F] text-white rounded-3xl p-5 shadow-sm space-y-3 border border-[#345C4A]/40">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <div className="flex items-center space-x-2">
             <Receipt className="w-4 h-4 text-[#A8BFA5]" />
             <h2 className="text-sm font-bold">
@@ -584,25 +584,25 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-3 bg-[#A8BFA5]/20 rounded-xl border border-[#A8BFA5]/40 flex items-center space-x-3">
+          <div className="p-3 bg-[#A8BFA5]/20 rounded-xl border border-[#A8BFA5]/40 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5">
             <span className="text-2xl font-black text-[#345C4A] whitespace-nowrap">{lactatingCount}</span>
             <div className="text-sm font-semibold text-[#26332D]">
               {t.dashboard.lactating}
             </div>
           </div>
-          <div className="p-3 bg-[#FCF6DC] rounded-xl border border-[#EED98E] flex items-center space-x-3">
+          <div className="p-3 bg-[#FCF6DC] rounded-xl border border-[#EED98E] flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5">
             <span className="text-2xl font-black text-[#8A6A10] whitespace-nowrap">{dryCount}</span>
             <div className="text-sm font-semibold text-[#26332D]">
               {t.dashboard.dry}
             </div>
           </div>
-          <div className="p-3 bg-[#EEF0E8] rounded-xl border border-[#DDE2D6] flex items-center space-x-3">
+          <div className="p-3 bg-[#EEF0E8] rounded-xl border border-[#DDE2D6] flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5">
             <span className="text-2xl font-black text-[#26332D] whitespace-nowrap">{pregnantCount}</span>
             <div className="text-sm font-semibold text-[#26332D]">
               {t.dashboard.pregnant}
             </div>
           </div>
-          <div className="p-3 bg-[#F8F8F3] rounded-xl border border-[#DDE2D6] flex items-center space-x-3">
+          <div className="p-3 bg-[#F8F8F3] rounded-xl border border-[#DDE2D6] flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5">
             <span className="text-2xl font-black text-[#26332D] whitespace-nowrap">{calvesCount}</span>
             <div className="text-sm font-semibold text-[#26332D]">
               {t.dashboard.calves}

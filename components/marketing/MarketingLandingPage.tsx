@@ -91,7 +91,7 @@ const CHIT_BTN = 'btn bg-chit text-forest hover:-translate-y-0.5 hover:bg-chit-d
 function Slip({ className = '', children }: { className?: string; children: React.ReactNode }) {
   return (
     <div className={`relative drop-shadow-[0_24px_40px_rgba(10,25,18,0.35)] ${className}`}>
-      <div className="slip-paper rounded-b-xl bg-chit px-6 pb-6 pt-7 text-forest sm:px-7">{children}</div>
+      <div className="slip-paper rounded-b-xl bg-chit px-4 pb-6 pt-7 text-forest min-[360px]:px-6 sm:px-7">{children}</div>
     </div>
   );
 }
@@ -100,7 +100,7 @@ function Slip({ className = '', children }: { className?: string; children: Reac
 function Leader({ k, v, tone = '' }: { k: string; v: string; tone?: string }) {
   return (
     <div className={`flex items-baseline gap-2 ${tone}`}>
-      <dt className="whitespace-nowrap">{k}</dt>
+      <dt className="min-w-0 break-words">{k}</dt>
       <span aria-hidden className="min-w-4 flex-1 translate-y-[-0.2em] border-b-2 border-dotted border-forest/25" />
       <dd className="whitespace-nowrap font-bold tabular-nums">{v}</dd>
     </div>
@@ -361,8 +361,8 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
           </div>
 
           {/* The right side tells the morning in two objects: the reminder on the phone, then the day's slip. */}
-          <div className="relative mx-auto w-full max-w-sm pt-20 sm:pt-24 lg:col-span-5 lg:mr-0 lg:max-w-[27rem] lg:pt-28 xl:max-w-[30rem]">
-            <div className="absolute left-0 right-8 top-0 z-10 rotate-[2deg] animate-rise rounded-2xl bg-white/95 p-4 text-charcoal shadow-[0_24px_50px_-20px_rgba(10,25,18,0.6)] backdrop-blur sm:-left-10 sm:right-12 lg:-left-6 lg:right-14 lg:p-5" style={{ animationDelay: '0.25s' }}>
+          <div className="relative mx-auto w-full max-w-sm sm:pt-24 lg:col-span-5 lg:mr-0 lg:max-w-[27rem] lg:pt-28 xl:max-w-[30rem]">
+            <div className="relative z-10 -mb-4 ml-1 mr-6 rotate-[2deg] sm:absolute sm:top-0 sm:mb-0 sm:ml-0 sm:mr-0 animate-rise rounded-2xl bg-white/95 p-4 text-charcoal shadow-[0_24px_50px_-20px_rgba(10,25,18,0.6)] backdrop-blur sm:-left-10 sm:right-12 lg:-left-6 lg:right-14 lg:p-5" style={{ animationDelay: '0.25s' }}>
               <div className="flex items-center gap-2.5">
                 <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-forest text-sm font-bold text-chit">M</span>
                 <p className="text-sm font-bold">Mylkio</p>
@@ -387,7 +387,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
                 <p className="whitespace-nowrap font-display text-2xl font-bold tabular-nums">KSh 1,700</p>
               </div>
               <p className="mt-3 text-xs font-semibold text-forest/60">Sample farm data</p>
-              <Stamp className="absolute -bottom-10 -right-4 h-24 w-24 -rotate-12 text-sage sm:-right-8" label="Synced offline" />
+              <Stamp className="absolute -bottom-10 right-1 h-24 w-24 -rotate-12 text-sage sm:-right-8" label="Synced offline" />
             </Slip>
           </div>
         </div>
@@ -424,15 +424,15 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
                   <span className="truncate text-sm font-bold">Green Hills Dairy, Nakuru</span>
                   <span className="whitespace-nowrap text-xs font-bold text-sage">Synced offline</span>
                 </div>
-                <dl className="grid grid-cols-3 gap-2 pt-3">
+                <dl className="grid grid-cols-2 gap-2 pt-3 min-[360px]:grid-cols-3">
                   {[
                     { k: 'Today', v: '42.5 L' },
                     { k: 'To co-op', v: '34.0 L' },
                     { k: 'This month', v: 'KSh 48,200' },
                   ].map(({ k, v }) => (
                     <div key={k}>
-                      <dt className="whitespace-nowrap text-xs font-semibold text-charcoal-muted">{k}</dt>
-                      <dd className="whitespace-nowrap text-base font-bold tabular-nums sm:text-lg">{v}</dd>
+                      <dt className="text-xs font-semibold text-charcoal-muted">{k}</dt>
+                      <dd className="break-words text-sm font-bold tabular-nums min-[360px]:text-base sm:text-lg">{v}</dd>
                     </div>
                   ))}
                 </dl>
@@ -499,10 +499,10 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
               </dl>
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t-2 border-forest pt-4">
                 <p className="font-bold">Expected net payment</p>
-                <p className="whitespace-nowrap font-display text-4xl font-bold tabular-nums">KSh 40,000</p>
+                <p className="whitespace-nowrap font-display text-3xl font-bold tabular-nums sm:text-4xl">KSh 40,000</p>
               </div>
               <p className="mt-4 text-xs font-semibold text-forest/60">Illustrative reconciliation, calculated from logged deliveries.</p>
-              <Stamp className="absolute -right-4 -top-14 h-28 w-28 rotate-12 text-sage sm:-right-10" label="Reconciled" />
+              <Stamp className="absolute right-0 -top-14 h-28 w-28 rotate-12 text-sage sm:-right-10" label="Reconciled" />
             </Slip>
           </div>
         </div>
@@ -642,14 +642,14 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
               const on = copy.featured;
               return (
                 <article key={id} className={`relative flex flex-col rounded-2xl p-6 sm:p-7 ${on ? 'bg-forest text-white' : 'border border-rule bg-milk'}`}>
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <p className={`font-bold ${on ? 'text-chit' : 'text-sage'}`}>{plan.name}</p>
                     {on && <span className="whitespace-nowrap rounded-full bg-chit px-3 py-1 text-xs font-bold text-forest">Recommended</span>}
                   </div>
                   <h3 className="mt-2 text-xl font-bold tracking-tight">{copy.headline}</h3>
                   <p className={`mt-1 text-sm ${on ? 'text-white/75' : 'text-charcoal-muted'}`}>{copy.blurb}</p>
 
-                  <p className={`mt-6 flex items-baseline gap-1.5 whitespace-nowrap border-y py-5 ${on ? 'border-white/15' : 'border-rule'}`}>
+                  <p className={`mt-6 flex flex-wrap items-baseline gap-x-1.5 border-y py-5 ${on ? 'border-white/15' : 'border-rule'}`}>
                     <span className="font-display text-[2.25rem] font-bold leading-none tracking-tight tabular-nums">{planPriceLabel(priceOf(prices, id))}</span>
                     <span className={`text-sm ${on ? "text-white/70" : "text-charcoal-muted"}`}>{priceOf(prices, id) > 0 ? 'a month' : 'for good'}</span>
                   </p>
@@ -703,7 +703,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
               {approvedTestimonials.map((t) => (
                 <figure key={t.id} className="flex flex-col justify-between gap-6 border-t border-rule pt-6">
                   <div>
-                    {t.sample && <span className="inline-block whitespace-nowrap rounded-full bg-chit/70 px-3 py-1 text-xs font-bold text-forest">Example, not a real review</span>}
+                    {t.sample && <span className="inline-block rounded-full bg-chit/70 px-3 py-1 text-xs font-bold text-forest">Example, not a real review</span>}
                     <blockquote className="mt-4 text-xl font-semibold leading-snug tracking-tight text-charcoal">&ldquo;{t.quote}&rdquo;</blockquote>
                   </div>
                   <figcaption>
@@ -994,7 +994,7 @@ function PreviewPanel({ tab }: { tab: PreviewTab }) {
           ].map(({ k, v }) => (
             <div key={k} className={box}>
               <p className="text-xs font-semibold text-charcoal-muted">{k}</p>
-              <p className="mt-0.5 whitespace-nowrap text-lg font-bold tabular-nums">{v}</p>
+              <p className="mt-0.5 break-words text-lg font-bold tabular-nums">{v}</p>
             </div>
           ))}
         </div>

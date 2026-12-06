@@ -14,7 +14,7 @@ export const MilkPlaceholder: React.FC<MilkPlaceholderProps> = ({
   onNavigateHerd,
 }) => {
   return (
-    <div className="max-w-2xl mx-auto py-12 px-4 text-center pb-24 md:pb-12">
+    <div className="max-w-2xl mx-auto py-12 px-4 text-center pb-24 lg:pb-12">
       <div className="w-16 h-16 bg-dairy-100 text-dairy-700 rounded-3xl flex items-center justify-center mx-auto mb-5 shadow-inner">
         <Milk className="w-8 h-8" />
       </div>

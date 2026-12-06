@@ -81,9 +81,10 @@ export const CowModal: React.FC<CowModalProps> = ({
     setError('');
   }, [cowToEdit, isOpen]);
 
-  if (!isOpen) return null;
-
+  // Every hook must run before the early return below, or opening the form crashes the app.
   const [photoBusy, setPhotoBusy] = useState(false);
+
+  if (!isOpen) return null;
 
   // Photos are shrunk on the phone before they are kept: a camera photo is several MB, which fills the phone's
   // storage and makes the cow's record too large for the cloud to accept (see lib/photos.ts).

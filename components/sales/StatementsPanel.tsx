@@ -100,10 +100,10 @@ export function StatementsPanel({ statements, deliveries, ctx, onRecord, onVoid,
                 </div>
 
                 <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
-                  <div className="p-2.5 rounded-xl bg-gray-50"><dt className="text-gray-600">{sw ? 'Jumla' : 'Gross'}</dt><dd className="font-bold">{ksh(rec.statementGross)}</dd></div>
-                  <div className="p-2.5 rounded-xl bg-gray-50"><dt className="text-gray-600">{sw ? 'Makato' : 'Deductions'}</dt><dd className="font-bold">− {ksh(rec.deductions)}</dd></div>
-                  <div className="p-2.5 rounded-xl bg-gray-50"><dt className="text-gray-600">{sw ? 'Rekodi zako' : 'Your records'}</dt><dd className="font-bold">{ksh(rec.recordedCharges)}</dd></div>
-                  <div className="p-2.5 rounded-xl bg-gray-50"><dt className="text-gray-600">{sw ? 'Imelipwa' : 'Received'}</dt><dd className="font-bold">{ksh(pay.allocated)}</dd></div>
+                  <div className="min-w-0 break-words p-2.5 rounded-xl bg-gray-50"><dt className="text-gray-600">{sw ? 'Jumla' : 'Gross'}</dt><dd className="font-bold">{ksh(rec.statementGross)}</dd></div>
+                  <div className="min-w-0 break-words p-2.5 rounded-xl bg-gray-50"><dt className="text-gray-600">{sw ? 'Makato' : 'Deductions'}</dt><dd className="font-bold">− {ksh(rec.deductions)}</dd></div>
+                  <div className="min-w-0 break-words p-2.5 rounded-xl bg-gray-50"><dt className="text-gray-600">{sw ? 'Rekodi zako' : 'Your records'}</dt><dd className="font-bold">{ksh(rec.recordedCharges)}</dd></div>
+                  <div className="min-w-0 break-words p-2.5 rounded-xl bg-gray-50"><dt className="text-gray-600">{sw ? 'Imelipwa' : 'Received'}</dt><dd className="font-bold">{ksh(pay.allocated)}</dd></div>
                 </dl>
 
                 {s.deductions.length > 0 && (

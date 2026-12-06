@@ -86,7 +86,7 @@ export const MilkView: React.FC<MilkViewProps> = ({
   const sessionText = (s: MilkEntry['session']) => (s === 'total' ? (sw ? 'Siku nzima' : 'Day total') : s);
 
   return (
-    <div className="space-y-6 pb-20 md:pb-8">
+    <div className="space-y-6 pb-20 lg:pb-8">
       {/* Top Header */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
@@ -166,7 +166,7 @@ export const MilkView: React.FC<MilkViewProps> = ({
         : <LockedFeature feature="milkDrop" />)}
 
       {/* Production Summary Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 [&>:last-child:nth-child(odd)]:col-span-2 lg:[&>:last-child:nth-child(odd)]:col-span-1">
+      <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
         {/* Today's Total */}
         <div className="bg-gradient-to-br from-dairy-900 via-dairy-800 to-dairy-900 rounded-3xl p-5 text-white shadow-md flex flex-col justify-between">
           <div>
@@ -282,13 +282,13 @@ export const MilkView: React.FC<MilkViewProps> = ({
             </p>
           </div>
 
-          <div className="flex items-center space-x-1.5 bg-gray-100 p-1 rounded-xl" role="group" aria-label={sw ? 'Chuja kwa zamu' : 'Filter by session'}>
+          <div className="grid grid-cols-4 gap-1 bg-gray-100 p-1 rounded-xl sm:flex sm:items-center" role="group" aria-label={sw ? 'Chuja kwa zamu' : 'Filter by session'}>
             {(['all', 'AM', 'PM', 'total'] as const).map((s) => (
               <button
                 key={s}
                 onClick={() => setFilterSession(s)}
                 aria-pressed={filterSession === s}
-                className={`px-3 py-1.5 text-sm font-bold rounded-lg transition-all ${
+                className={`px-2 py-1.5 text-sm font-bold rounded-lg transition-all sm:px-3 ${
                   filterSession === s ? 'bg-white text-dairy-800 shadow-xs' : 'text-gray-600 hover:text-gray-900'
                 }`}
               >

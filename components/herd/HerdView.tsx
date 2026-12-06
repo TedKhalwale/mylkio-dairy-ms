@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Cow, CowStatus, HealthEvent, BreedingEvent, Language, MilkEntry, Subscription } from '@/types';
 import { CowDetailModal } from './CowDetailModal';
 import { VetGuide } from './VetGuide';
+import { ServiceSuccessCard } from './ServiceSuccessCard';
 import { farmToday } from '@/lib/dates';
 import { activeWithdrawals as findActiveWithdrawals, healthTypeLabel, withdrawalState } from '@/lib/herd-care';
 import { translations } from '@/lib/translations';
@@ -575,6 +576,8 @@ export const HerdView: React.FC<HerdViewProps> = ({
       )}
 
       {/* SUB-TAB 3: BREEDING & REPRODUCTION */}
+      {activeSubTab === 'breeding' && <ServiceSuccessCard breeding={breedingEvents} today={farmToday()} subscription={subscription} lang={lang} />}
+
       {activeSubTab === 'breeding' && (
         <div className="bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 p-5">

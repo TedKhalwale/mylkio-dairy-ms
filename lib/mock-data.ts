@@ -648,7 +648,8 @@ export const initialBreedingEvents: BreedingEvent[] = [
 
 // Calvings and services, relative to today, so the demo shows both fertility flags: Cheyech calved 104 days ago and has
 // not been served; Amani calved 150 days ago and has been served three times without holding. Neema (confirmed in calf
-// by the record above) shows days open and a calving interval on her page.
+// by the record above) shows days open and a calving interval on her page. The breeding helper shows too: Zawadi was
+// served 19 days ago (watch for heat) and Baraka 66 days ago with no pregnancy check yet (check due).
 {
   const base = { farmId: 'farm-green-hills' } as const;
   const calve = (id: string, cowId: string, cowTag: string, cowName: string, date: string, tag: string): BreedingEvent =>
@@ -665,6 +666,8 @@ export const initialBreedingEvents: BreedingEvent[] = [
     serve('breed-d-amani-s1', 'cow-4', 'GH-04', 'Amani', addDays(todayStr, -95)),
     serve('breed-d-amani-s2', 'cow-4', 'GH-04', 'Amani', addDays(todayStr, -73)),
     serve('breed-d-amani-s3', 'cow-4', 'GH-04', 'Amani', addDays(todayStr, -50)),
+    { ...serve('breed-d-zawadi-s1', 'cow-1', 'GH-01', 'Zawadi', addDays(todayStr, -19)), sireOrProvider: 'Dr Kiprotich (AI)', pregnancyResult: 'pending' },
+    { ...serve('breed-d-baraka-s1', 'cow-3', 'GH-03', 'Baraka', addDays(todayStr, -66)), sireOrProvider: 'Dr Kiprotich (AI)', pregnancyResult: 'pending' },
   );
 }
 

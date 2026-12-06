@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BreedingEvent, Cow } from '@/types';
 import { addDays, farmToday } from '@/lib/dates';
-import { NOT_SERVED_DAYS, REPEAT_SERVICE_COUNT, calvingDates, fertilityFacts, fertilityFlags } from '@/lib/fertility';
+import { CHECK_DUE_DAYS, HEAT_RETURN_FROM, HEAT_RETURN_TO, HEAT_WATCH_LEAD, NOT_SERVED_DAYS, REPEAT_SERVICE_COUNT, calvingDates, fertilityFacts, fertilityFlags, serviceResult, serviceSuccess } from '@/lib/fertility';
 import { FERTILITY_COPY } from '@/lib/fertility-copy';
 import { canUse } from '@/lib/plans';
 import { initialBreedingEvents, initialCows } from '@/lib/mock-data';
@@ -19,7 +19,9 @@ const ev = (cowId: string, type: BreedingEvent['type'], date: string, over: Part
 const calved = (cowId: string, date: string, calvingOutcome: BreedingEvent['calvingOutcome'] = 'heifer_calf') => ev(cowId, 'calving', date, { calvingOutcome });
 const served = (cowId: string, date: string, over: Partial<BreedingEvent> = {}) => ev(cowId, 'insemination', date, over);
 const check = (cowId: string, date: string, pregnancyResult: 'positive' | 'negative' | 'pending') => ev(cowId, 'pregnancy_check', date, { pregnancyResult });
-const flags = (cows: Cow[], breeding: BreedingEvent[]) => fertilityFlags({ cows, breeding, today: TODAY });
+const allFlags = (cows: Cow[], breeding: BreedingEvent[], today = TODAY) => fertilityFlags({ cows, breeding, today });
+/** The two calving-based flags only (the breeding helper's own flags have their tests below). */
+const flags = (cows: Cow[], breeding: BreedingEvent[]) => allFlags(cows, breeding).filter((f) => f.kind === 'not_served' || f.kind === 'repeat_service');
 
 describe('not served', () => {
   it(`flags a cow that calved ${NOT_SERVED_DAYS} or more days ago with no insemination since, and not before`, () => {
@@ -149,13 +151,76 @@ describe('who gets it, and the wording', () => {
 });
 
 describe('the demo farm', () => {
-  it('has one cow not served, one served repeatedly, and days open and an interval on another', () => {
+  it('has a heat watch, a check due, one cow not served, one served repeatedly, and days open and an interval on another', () => {
     const today = farmToday();
     const found = fertilityFlags({ cows: initialCows, breeding: initialBreedingEvents, today });
-    expect(found.map((f) => `${f.cowName}:${f.kind}`)).toEqual(['Cheyech:not_served', 'Amani:repeat_service']);
-    expect(found[0].daysSinceCalving).toBe(104);
-    expect(found[1].services).toBe(3);
+    expect(found.map((f) => `${f.cowName}:${f.kind}`)).toEqual(['Zawadi:heat_watch', 'Baraka:check_due', 'Cheyech:not_served', 'Amani:repeat_service']);
+    expect(found[2].daysSinceCalving).toBe(104);
+    expect(found[3].services).toBe(3);
+    expect(serviceSuccess(initialBreedingEvents, today).rows.length).toBeGreaterThan(0);
     const neema = initialCows.find((c) => c.name === 'Neema')!;
     expect(fertilityFacts(neema, initialBreedingEvents, today)).toMatchObject({ pregnant: true, daysOpen: 78, calvingIntervalDays: 380 });
+  });
+});
+
+describe('heat watch after a service', () => {
+  it('shows from 2 days before day 18 until day 24, heifers included, and names the window', () => {
+    const heifer = cow('h', { status: 'dry', parity: 0 }); // never calved: no calving record
+    expect(allFlags([heifer], [served('h', ago(HEAT_RETURN_FROM - HEAT_WATCH_LEAD - 1))])).toEqual([]);
+    const [f] = allFlags([heifer], [served('h', ago(HEAT_RETURN_FROM - HEAT_WATCH_LEAD))]);
+    expect(f).toMatchObject({ kind: 'heat_watch', serviceDate: ago(16), watchFrom: addDays(ago(16), 18), watchTo: addDays(ago(16), 24) });
+    expect(allFlags([heifer], [served('h', ago(HEAT_RETURN_TO))])[0].kind).toBe('heat_watch');
+    expect(allFlags([heifer], [served('h', ago(HEAT_RETURN_TO + 1))])).toEqual([]);
+  });
+
+  it('is closed by a pregnancy check, a later service, a positive mark or a pregnant profile, and names the service in its id', () => {
+    expect(allFlags([cow('a')], [served('a', ago(20)), check('a', ago(1), 'negative')])).toEqual([]);
+    expect(allFlags([cow('a')], [served('a', ago(40)), served('a', ago(2))])).toEqual([]); // the new service is too recent
+    expect(allFlags([cow('a')], [served('a', ago(20), { pregnancyResult: 'positive' })])).toEqual([]);
+    expect(allFlags([cow('a', { isPregnant: true })], [served('a', ago(20))])).toEqual([]);
+    expect(allFlags([cow('a')], [served('a', ago(20))])[0].id).toBe(`fert-heat:a:${ago(20)}`);
+  });
+});
+
+describe('pregnancy check due', () => {
+  it('asks from day 60 after the last service until a check is recorded (up to day 150)', () => {
+    expect(CHECK_DUE_DAYS).toBe(60);
+    expect(allFlags([cow('a')], [served('a', ago(59))])).toEqual([]);
+    expect(allFlags([cow('a')], [served('a', ago(60))])[0]).toMatchObject({ kind: 'check_due', daysSinceService: 60 });
+    expect(allFlags([cow('a')], [served('a', ago(80)), check('a', ago(5), 'pending')])).toEqual([]);
+    expect(allFlags([cow('a')], [served('a', ago(151))])).toEqual([]);
+  });
+
+  it('leaves out sold, dead and archived animals', () => {
+    expect(allFlags([cow('a', { status: 'sold' })], [served('a', ago(70))])).toEqual([]);
+  });
+});
+
+describe('which services hold', () => {
+  it('reads each service from what came after it', () => {
+    const s1 = served('a', ago(300));
+    expect(serviceResult(s1, [s1, check('a', ago(240), 'positive')])).toBe('held');
+    expect(serviceResult(s1, [s1, calved('a', addDays(ago(300), 280))])).toBe('held');
+    expect(serviceResult(s1, [s1, check('a', ago(250), 'negative')])).toBe('not_held');
+    const again = served('a', ago(279));
+    expect(serviceResult(s1, [s1, again])).toBe('not_held');
+    expect(serviceResult(s1, [s1, served('a', ago(100))])).toBe('unknown'); // too long after to say
+    expect(serviceResult(served('a', ago(10), { pregnancyResult: 'positive' }), [])).toBe('held');
+    expect(serviceResult(served('a', ago(10)), [])).toBe('unknown');
+  });
+
+  it('groups by inseminator or bull, ignoring case and spaces, with a rate only from 3 known results', () => {
+    const b = [
+      served('a', ago(200), { sireOrProvider: 'Dr Kip' }), check('a', ago(150), 'positive'),
+      served('b', ago(200), { sireOrProvider: 'dr  kip' }), served('b', ago(179), { sireOrProvider: 'Dr Kip' }), check('b', ago(120), 'positive'),
+      served('c', ago(30), { sireOrProvider: 'KAGRC bull' }),
+      served('d', ago(200)), served('d', ago(180)),
+    ];
+    const s = serviceSuccess(b, TODAY);
+    expect(s.rows[0]).toEqual({ name: 'Dr Kip', services: 3, held: 2, notHeld: 1, ratePercent: 67 });
+    expect(s.rows.find((r) => r.name === 'KAGRC bull')).toMatchObject({ services: 1, ratePercent: null });
+    expect(s.rows.find((r) => r.name === null)).toMatchObject({ services: 2, notHeld: 1 });
+    expect(s).toMatchObject({ held: 2, known: 4, servicesPerPregnancy: 2 });
+    expect(serviceSuccess([], TODAY)).toEqual({ rows: [], held: 0, known: 0, servicesPerPregnancy: null });
   });
 });

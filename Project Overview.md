@@ -1,29 +1,29 @@
-# Mylkio — Dairy Farm Management System
+# Mylkio — Dairy Farming Ecosystem
 
 | | |
 | --- | --- |
 | Product | Mylkio |
-| Company | Versaly |
-| Document | Project Overview, Product Specification and As-Built Record |
-| Version | 2.0 — 16 November 2026 |
+| Company | VersalyLabs |
+| Document | Product Strategy, Project Overview, Product Specification and As-Built Record |
+| Version | 3.0 — 6 December 2026 |
 | Primary market | Kenya |
 | Tagline (working) | Smarter Dairy Farming. Made Simple. |
 | Live site | https://mylkio-dairy-ms.vercel.app |
 | Code | https://github.com/versalylabs/mylkio-dairy-ms (branch `main` deploys to production on Vercel) |
 
-**Revision note (v2.0).** v1.2 (24 October 2026) was a specification written before the build. All nine roadmap phases have since been built and released, plus three follow-ups (team logins, password reset by email, Kiswahili for the newest screens). This version keeps the product specification (sections 1–19, with an **As built** note under each module and a status mark where reality differs from the plan) and adds the as-built record of the system (sections 20–31): architecture, data and sync, accounts and roles, plans and billing, administration, website, vet guide, security, testing, operations, known gaps and a map of the detailed documents in `docs/`. When this document and a file in `docs/` disagree, the `docs/` file and the code are right; please correct this document.
+**Revision note (v3.0).** The existing sections 1–31 preserve the November 2026 product specification and as-built engineering record. This revision adds the proposed ecosystem strategy in sections 32 onward: cooperative/SACCO services, marketplace, community, farm visits and professional connections, AI and cross-product integration with Dukaset. These are strategic proposals and must not be interpreted as features already implemented. Existing implementation status, technical details and known gaps remain as recorded in the as-built sections; verify them against the current repository and `docs/` before making engineering decisions. The company name is updated to VersalyLabs. v1.2 (24 October 2026) was a specification written before the build. All nine roadmap phases have since been built and released, plus three follow-ups (team logins, password reset by email, Kiswahili for the newest screens). This version keeps the product specification (sections 1–19, with an **As built** note under each module and a status mark where reality differs from the plan) and adds the as-built record of the system (sections 20–31): architecture, data and sync, accounts and roles, plans and billing, administration, website, vet guide, security, testing, operations, known gaps and a map of the detailed documents in `docs/`. When this document and a file in `docs/` disagree, the `docs/` file and the code are right; please correct this document.
 
 ---
 
-## At a glance (16 November 2026)
+## At a glance (6 December 2026)
 
 | Area | State |
 | --- | --- |
 | Product | Live, in pilot-readiness. Invitation-only sign-up. No paying farmers are recorded in this document. |
-| Roadmap | Phases 1–9 complete and merged to `main`. Follow-ups complete: team logins (migration 0008), password reset by email, Kiswahili for the newest screens. |
+| Roadmap | Phases 1–9 complete and merged to `main`, with follow-ups: team logins, password reset by email, Kiswahili for the newest screens, SACCO and area groups (all three steps), and morning phone reminders. In review: homepage redesign and app theme (#40), Money owed (#41), Feed cost (#42). Remaining phases 10–17: section 41.2. |
 | Stack | Next.js 16, React 19, TypeScript, Tailwind CSS 3, Neon Postgres 18 and Neon Auth (managed Better Auth), Vercel hosting, installable offline-first PWA. |
-| Database | 16 migrations (0001–0016). **0016 (Community alerts as phone notifications) is written and tested but not yet applied.** 0015 (phone reminders) and 0014 (Community moderation) are applied on both branches; 0001–0013 on the Neon `production` and `preview` branches (0013, outbreak reports, on 24 November 2026). **0014 (Community moderation, official alerts, unread counts) is written and tested but not yet applied to either branch.** Region Frankfurt (`aws-eu-central-1`). |
-| Tests | 653 automated tests in 53 files (Vitest, with in-memory Postgres via PGlite running the real migrations). `npm run build` and `npm run typecheck` pass. CI ("Validate") runs build, typecheck and tests on every pull request. |
+| Database | 16 migrations (0001–0016), all applied on the Neon `production` and `preview` branches (0014 Community moderation and official alerts, 0015 phone reminders, 0016 Community alerts as phone notifications, November 2026). The open pull requests #40–#42 need no migration. Region Frankfurt (`aws-eu-central-1`). |
+| Tests | 653 automated tests in 53 files on `main`; 672 in 55 files with pull requests #40–#42 (Vitest, with in-memory Postgres via PGlite running the real migrations). `npm run build` and `npm run typecheck` pass. CI ("Validate") runs build, typecheck and tests on every pull request. |
 | Languages | English and Kiswahili for the farmer's app screens. The website, Privacy/Terms, administration screens and the vet guide's clinical content are English only. |
 | Needs a person, not code | Real-phone tests; lawyer review of Privacy and Terms; Data Protection registration; a veterinarian's review of the vet guide (still DRAFT and hidden from farmers); native-speaker review of Kiswahili; backups decision (Neon history is only 6 hours, no snapshots); Neon Auth production email settings (own sender, application name, sign-out-on-reset); a real password-reset email and a real team invite tried end to end. |
 
@@ -405,7 +405,7 @@ Onboarding completion, time to first milk record, weekly active farms and milk-r
 6. Mercy Corps AgriFin, Kenyan Farmers Go Digital: https://mercycorpsagrifin.org/kenyan-farmers-go-digital/
 7. IFPRI, dairy farmer finances: https://www.ifpri.org/blog/world-milk-day-how-kenyan-dairy-farmers-manage-their-money/
 
-Product owner: Versaly. Brand note: verify “Mylkio” trademark, domain, and app-store availability before commercial launch.
+Product owner: VersalyLabs. Brand note: verify “Mylkio” trademark, domain, and app-store availability before commercial launch.
 
 ## 19. Implementation Guardrails (still in force)
 
@@ -590,7 +590,7 @@ Product owner: Versaly. Brand note: verify “Mylkio” trademark, domain, and a
 - Kiswahili for the website, administration screens and (after vet review) the vet guide content.
 - Concurrent multi-phone load test; test over a real mobile network.
 - Cooperative portal and group onboarding (only if partner demand is validated).
-- **SACCO and area groups:** step 1 (groups, invitation links, discussion) is live; step 2 (structured outbreak reports) is built, with migration 0013 waiting to be applied and reporting closed on live farms until a vet approves the health guide; step 3 (moderation and official alerts) is not built. See `docs/community-groups-design.md` and `docs/community-groups.md`.
+- **SACCO and area groups:** all three steps are live: groups, invitation links and discussion; structured outbreak reports (migration 0013; reporting stays closed on live farms until a vet approves the health guide); moderation and official alerts (0014), with alerts also sent as phone notifications (0016). See `docs/community-groups-design.md` and `docs/community-groups.md`.
 
 ## 31. Where the detail lives
 
@@ -623,3 +623,1140 @@ Product owner: Versaly. Brand note: verify “Mylkio” trademark, domain, and a
 | `docs/release-and-migration.md`, `docs/go-live.md` | Release policy; `go-live.md` is historical (Supabase era) |
 
 Status: live and ready for a supervised pilot once the "needs a person" items in section 30 are cleared. Update this document with every release: the status table, the roadmap table, the migration list and the known-gaps list.
+
+---
+
+# 32. Strategic Direction: From Farm Management System to Dairy Farming Ecosystem
+
+## 32.1 Vision
+
+Mylkio's long-term direction is to become a connected digital ecosystem for the dairy farming industry, starting in Kenya.
+
+The original farm management system remains the foundation. The broader opportunity is to connect the people, organizations, products, services and knowledge that surround a dairy farm: individual farmers, farm workers, dairy cooperatives, SACCOs, milk buyers, processors, veterinary professionals, suppliers, equipment vendors, agricultural organizations and other farmers.
+
+**Proposed positioning:** Mylkio is a digital platform that helps dairy farmers manage their farms, connect with the dairy industry, access products and services, learn from one another and grow their businesses.
+
+**Working product promise:** Manage better. Connect further. Grow your dairy business.
+
+This is an expansion of the product strategy, not a claim that all ecosystem modules exist today. The current farm management application remains the implemented core described in sections 1–31.
+
+## 32.2 Product ecosystem at a glance
+
+The proposed ecosystem is organized into six connected components:
+
+| Component | Purpose | Strategic role |
+| --- | --- | --- |
+| Mylkio Farm | Farm, herd, milk, sales, health, breeding, reminders and finances | Existing product foundation |
+| Mylkio Cooperative | Dairy cooperative and SACCO operations, member services, milk collection, statements, governance and transparency | Institutional adoption channel |
+| Mylkio Marketplace | Discovery of livestock, milk, equipment, feeds, veterinary products and services | Commerce and supplier discovery |
+| Mylkio Community | Farmer discussions, local groups, professional knowledge and industry information | Engagement, retention and network growth |
+| Mylkio Connect | Farm visits, mentorship, professional bookings, demonstrations and events | Real-world connections and services |
+| Mylkio Intelligence | AI-assisted farm insights, cooperative analysis, knowledge assistance and marketplace discovery | Intelligence layer across the ecosystem |
+
+These should be treated as connected product modules, not necessarily six separate applications. They should share a coherent account experience, design system and integration architecture while enforcing role-based access and data boundaries.
+
+## 32.3 Product principles for the expanded ecosystem
+
+1. **Farm management remains the foundation.** The original daily farm workflows must remain reliable, simple and useful.
+2. **Build from validated demand.** Do not build a full institutional portal, marketplace or social network solely because the concept is attractive. Validate real partners, users and transaction needs.
+3. **Connect before replacing.** Integrate with existing cooperative, payment and business systems where practical rather than promising to replace regulated or specialized systems.
+4. **Privacy and consent by design.** Farmers control which records are shared. Cooperative membership does not automatically grant access to every private farm record.
+5. **Trust and verification matter.** Business sellers, professionals, animal listings, educational contributors and institutional accounts need appropriate verification.
+6. **Design for Kenyan operating conditions.** Mobile-first interfaces, low bandwidth, intermittent connectivity, accessible language, KSh and locally relevant workflows remain important.
+7. **Make the network useful before monetizing every interaction.** Free or low-friction participation may be needed to establish supply, demand and community activity.
+8. **Keep modules independently manageable.** A user should not need to adopt every Mylkio component to benefit from the component they need.
+
+---
+
+# 33. Mylkio Cooperative: Dairy Cooperative and SACCO Platform
+
+## 33.1 Purpose
+
+Mylkio Cooperative is a proposed institutional module for dairy cooperatives and, where appropriate, dairy-focused SACCOs. It extends the existing farmer-side records and community-group concept into operational software for organizations.
+
+The opportunity is to improve record keeping, member communication, milk collection visibility, payment reconciliation, governance workflows and member access to their own information.
+
+The terms *dairy cooperative* and *SACCO* should not be treated as interchangeable in product design. Their legal structures, financial activities, governance requirements and regulatory obligations can differ. The first implementation should focus on validated dairy cooperative workflows. SACCO-specific financial functionality should be separately scoped with qualified legal and domain input.
+
+## 33.2 Cooperative user roles
+
+Potential roles include:
+
+- Cooperative administrator or manager.
+- Board member or elected official.
+- Accountant or finance officer.
+- Milk collection centre supervisor.
+- Milk collection clerk.
+- Member services officer.
+- Auditor or read-only reviewer.
+- Registered farmer/member.
+
+Permissions should be granular and based on job responsibilities. One official should not automatically receive unrestricted access to all operational, financial and member information.
+
+## 33.3 Proposed functional modules
+
+| Module | Proposed capabilities |
+| --- | --- |
+| Organization setup | Cooperative profile, branches, collection centres, operating details and authorized administrators |
+| Member management | Member applications, registration, verification, membership numbers, farm details, status and membership history |
+| Milk collection | Daily deliveries, quantities, quality measurements, accepted/rejected volumes, collection centre and delivery references |
+| Member statements | Delivery history, rates, bonuses, deductions, adjustments, expected amounts and payment history |
+| Payments and reconciliation | Payment schedules, allocations, references, outstanding amounts, reconciliation and exception reporting |
+| Finance and operations | Budgets, expenses, income categories, operational reports and exports, subject to the organization's accounting requirements |
+| Communication | Announcements, notices, member messages, meeting notices and notifications |
+| Meetings and governance | AGM schedules, attendance, agendas, minutes, resolutions, election administration and approved voting workflows |
+| Reporting | Collection trends, centre comparisons, member activity, payment summaries and operational performance |
+| Support and complaints | Member queries, discrepancy reports, complaints, status tracking and resolution history |
+
+## 33.4 Farmer-to-cooperative connection
+
+A farmer using Mylkio Farm could request or accept a connection to their cooperative. The cooperative should verify membership before enabling member-specific information sharing.
+
+With appropriate authorization, the connection could support:
+
+- Viewing cooperative announcements and meeting notices.
+- Viewing the farmer's own recorded deliveries and member statements.
+- Receiving payment and deduction notifications.
+- Comparing the farmer's own farm records with cooperative statements.
+- Submitting a discrepancy or member query.
+- Accessing approved documents and meeting outcomes.
+- Participating in eligible polls or voting processes.
+- Sharing selected milk records from Mylkio Farm with the cooperative.
+
+The system must distinguish between farmer-entered records and cooperative-confirmed records. It should show the source and status of each record rather than silently treating the two as identical.
+
+## 33.5 Transparency, accountability and anti-fraud-by-design
+
+Mylkio should support better accountability through controls and traceability. It must never claim to make fraud impossible or guarantee that an organization is fraud-proof.
+
+Proposed controls:
+
+### Audit trail
+
+Record important actions with the acting user, timestamp, affected record, action type, original value where appropriate, new value and reason. Audit records should be protected from ordinary editing or deletion.
+
+### Append-only financial history
+
+For financial and milk-collection records, corrections should be represented by reversals, adjustments or replacement records with clear links to the original. Avoid silent overwrites and hard deletion.
+
+### Separation of duties
+
+Support configurable responsibilities. For example:
+
+- A collection clerk records deliveries.
+- A supervisor reviews exceptions.
+- An accountant prepares a payment schedule.
+- An authorized approver approves the schedule.
+- An auditor reviews records without changing them.
+
+### Approval workflows
+
+Configurable approval thresholds for sensitive actions, payment schedules, adjustments and changes to member records. High-risk actions may require more than one authorized person.
+
+### Member visibility
+
+Members should be able to inspect their own delivery records, statements, deductions and payment history, and raise discrepancies through a traceable process.
+
+### Reconciliation and anomaly reporting
+
+Compare collection records, member statements, payment schedules and recorded disbursements. Flag unusual differences, duplicate references, unexpected changes and unresolved discrepancies for human review.
+
+### Governance records
+
+Store approved meeting notices, agendas, minutes, resolutions and election outcomes with appropriate access controls and version history.
+
+## 33.6 Important scope and compliance boundaries
+
+- Mylkio Cooperative is initially an operational record-keeping, communication and accountability tool.
+- It should not be represented as a regulated banking platform or a replacement for a SACCO's core banking system.
+- Lending, deposits, member share management, financial products and payment custody require separate legal, regulatory, security and integration assessment.
+- Payment initiation and automated disbursement are not implied by payment records or reconciliation features.
+- Cooperative access to farm data requires clear authorization, purpose limitation and appropriate data-sharing agreements.
+- Audit logs improve traceability but do not independently prove that the underlying information is true.
+
+## 33.7 Adoption and distribution opportunity
+
+The cooperative module creates two potential acquisition paths:
+
+1. **Farmer-led adoption:** individual farmers start using Mylkio Farm and encourage their cooperative to adopt Mylkio Cooperative.
+2. **Institution-led adoption:** a cooperative adopts Mylkio and invites or onboards its registered members, introducing Mylkio Farm to a larger group.
+
+Group onboarding, training and member invitations could become important distribution capabilities. Cooperative adoption should be validated through interviews and pilot agreements before building the full institutional feature set.
+
+---
+
+# 34. Mylkio Marketplace: Dairy Products, Livestock and Services
+
+## 34.1 Purpose
+
+Mylkio Marketplace is a proposed industry-specific discovery and commerce layer connecting dairy farmers with suppliers, buyers and service providers.
+
+It applies the VersalyLabs principle of bringing customers closer to businesses to the dairy industry. The marketplace should help a farmer discover relevant products and services without having to rely entirely on personal contacts or scattered social-media posts.
+
+## 34.2 Proposed marketplace categories
+
+| Category | Example listings |
+| --- | --- |
+| Dairy animals | Cows, heifers, calves, breeding bulls and other livestock |
+| Milk and dairy products | Available milk, bulk milk offers and other dairy products |
+| Equipment | Milking machines, milk coolers, milk cans, weighing scales and farm equipment |
+| Feeds and fodder | Napier grass, hay, silage, concentrates, minerals and feed suppliers |
+| Veterinary products | Animal health products, medicines, supplements and veterinary supplies |
+| Professional services | Veterinary services, artificial insemination, nutrition consultations and farm services |
+| Farm infrastructure | Water systems, housing equipment, fencing and related supplies |
+| Farm inputs | Seeds, fertilizers and other relevant agricultural inputs |
+
+Category availability should be phased. Each category may require different verification, listing information, moderation and regulatory controls.
+
+## 34.3 Seller types
+
+- Individual dairy farmers.
+- Agricultural and veterinary shops.
+- Feed and fodder suppliers.
+- Livestock breeders and sellers.
+- Equipment dealers and manufacturers.
+- Veterinary and agricultural professionals.
+- Cooperatives and other approved organizations.
+
+## 34.4 Listing and discovery features
+
+Proposed capabilities:
+
+- Seller profiles and business information.
+- Product/service categories and search.
+- Location and service-area filters.
+- Product or listing photos.
+- Descriptions, prices or price ranges where available.
+- Availability and listing status.
+- Seller contact and enquiry options.
+- Saved listings and seller follows.
+- Featured listings and sponsored placements.
+- Reporting, moderation and listing verification.
+- Enquiry and order status tracking where supported.
+
+A listing should clearly identify whether the seller is verified, whether a price is indicative, and whether availability has been recently confirmed. Mylkio should not imply that it has inspected an animal, product or seller unless a defined verification process has actually taken place.
+
+## 34.5 Initial marketplace transaction model
+
+The first marketplace release should favor discovery and direct enquiries rather than attempting to build a full logistics, escrow and payments platform immediately.
+
+Suggested initial flow:
+
+1. Seller publishes a listing.
+2. Farmer discovers it through category, search or location.
+3. Farmer views listing and seller details.
+4. Farmer contacts the seller or submits an enquiry.
+5. Buyer and seller agree on price, inspection, collection or delivery directly.
+6. Listing and enquiry status can be updated where useful.
+
+Later phases may introduce platform-assisted orders, payment integrations, delivery coordination, transaction history, dispute handling and commissions. These require clear responsibility, consumer protection, refund, fraud and operational policies.
+
+## 34.6 Dukaset integration
+
+A major strategic opportunity is to connect Mylkio Marketplace with Dukaset, VersalyLabs' commerce and business-management product.
+
+Example: a veterinary shop uses Dukaset to manage its business and uses Mylkio as an industry-specific discovery channel.
+
+Potential integration:
+
+- Dukaset remains the source of truth for the seller's business inventory and operational records.
+- The seller explicitly connects an eligible Dukaset catalogue or selected products to Mylkio.
+- Product descriptions, prices and availability can synchronize through authenticated APIs or webhooks.
+- Mylkio displays the seller's relevant products to dairy-focused buyers.
+- Enquiries or orders can be passed back to the seller's Dukaset workflow.
+- The seller manages business operations in Dukaset rather than maintaining two unrelated inventories.
+
+The integration should be opt-in, permissioned, observable and resilient to synchronization failures. It should define which system owns each field, how stock changes are handled, how deleted or unavailable products are reflected, and how duplicate or stale listings are prevented.
+
+The same integration layer could eventually support other relevant VersalyLabs products.
+
+## 34.7 Marketplace monetization hypotheses
+
+Potential revenue models:
+
+- Free basic listings to establish marketplace supply.
+- Paid featured or promoted listings.
+- Premium seller storefronts.
+- Business subscriptions for advanced marketplace tools.
+- Sponsored category placements.
+- Commission on completed transactions, if Mylkio supports and can verify the transaction.
+- Lead-generation fees for qualified enquiries, if transparent and accepted by users.
+
+Initial recommendation: begin with free basic listings and optional paid visibility after marketplace activity is established. Do not assume that sellers will pay before demonstrating meaningful buyer demand.
+
+## 34.8 Trust, safety and regulated categories
+
+Livestock, veterinary products, medicines, food products and professional services need category-specific rules.
+
+Before enabling a category, define:
+
+- Seller and professional verification requirements.
+- Listing eligibility and required disclosures.
+- Prohibited products and activities.
+- Applicable Kenyan legal and regulatory requirements.
+- Animal welfare and livestock-sale considerations.
+- Medicine and veterinary-product restrictions.
+- Food safety and traceability expectations where applicable.
+- Reporting, moderation and takedown processes.
+- Buyer and seller responsibilities and dispute handling.
+
+Mylkio should not become an unmoderated classifieds board for high-risk products or services.
+
+---
+
+# 35. Mylkio Community: Farmer Knowledge and Industry Network
+
+## 35.1 Purpose
+
+Mylkio Community is intended to make practical dairy-farming knowledge easier to share. Farmers can learn from other farmers, ask questions, exchange experiences and discover relevant information.
+
+The existing project already includes community groups as documented in the as-built sections. The broader community vision below is an expansion of that foundation, not a statement that every capability is already implemented.
+
+## 35.2 Proposed capabilities
+
+### Discussion and posts
+
+- Create text posts and questions.
+- Attach photos and videos where supported.
+- Comment and reply.
+- React to and bookmark useful posts.
+- Follow contributors and topics.
+- Search discussions.
+- Report inappropriate or misleading content.
+
+### Topic communities
+
+Possible categories:
+
+- Animal health and welfare.
+- Feeding, fodder and nutrition.
+- Milk production and quality.
+- Breeding, genetics and calving.
+- Calf rearing.
+- Farm management and profitability.
+- Equipment and technology.
+- Cooperative operations.
+- Dairy business and markets.
+- General dairy farming.
+
+### Regional communities
+
+Location-based groups could help farmers share locally relevant information, such as:
+
+- Kiambu Dairy Farmers.
+- Nakuru Dairy Farmers.
+- Uasin Gishu Dairy Farmers.
+- Nyandarua Dairy Farmers.
+- Meru Dairy Farmers.
+
+Location should be optional and coarse-grained by default. Public posts must not reveal a farm's exact address or sensitive location details without explicit consent.
+
+### Professional participation
+
+Verified veterinarians, animal nutritionists, agricultural professionals, researchers and approved organizations could participate through professional profiles.
+
+Professional verification should be based on a defined process and must not be represented by a purchasable badge alone.
+
+### News and educational publishing
+
+Potential editorial content:
+
+- Kenyan dairy-industry news.
+- Milk-market and pricing information, with source and date.
+- Agricultural research summaries.
+- Government and regulatory updates.
+- New dairy technologies.
+- Training opportunities and events.
+- Cooperative and partner announcements.
+- Practical educational guides.
+
+Content should distinguish news, opinion, user-generated experience and qualified professional guidance.
+
+## 35.3 Farmer profiles and reputation
+
+Potential public profile fields, controlled by the user:
+
+- Display name or farm name.
+- General location.
+- Farming interests and experience.
+- Public posts and contributions.
+- Followed topics.
+- Verified professional or organization status where applicable.
+
+Possible contribution indicators include helpful answers, accepted solutions, useful educational contributions and community participation. Reputation should not imply that a person is medically or technically qualified unless independently verified.
+
+## 35.4 Moderation and community safety
+
+Community features require:
+
+- Community rules and acceptable-use policy.
+- Reporting and moderation queues.
+- Spam and abuse controls.
+- Admin and moderator permissions.
+- Handling of misinformation and unsafe animal-treatment advice.
+- Clear separation between personal experience and professional guidance.
+- Privacy controls for profiles, photos and locations.
+- Procedures for urgent animal-health or disease reports.
+
+Disease and outbreak reporting must follow a qualified review and escalation process. Public reports should not expose personal or farm information unnecessarily, and Mylkio must not present unverified reports as confirmed outbreaks.
+
+---
+
+# 36. Mylkio Connect: Farm Visits, Mentorship and Professional Services
+
+## 36.1 Purpose
+
+Mylkio Connect is a proposed layer for turning digital discovery into useful real-world learning and service relationships.
+
+Farmers should be able to discover other farms willing to host visits, learn from experienced farmers, book qualified professionals and find relevant agricultural events.
+
+## 36.2 Farm visits and demonstrations
+
+Participating farms could publish visit profiles containing:
+
+- Farm name and general location.
+- Farming focus or specialization.
+- Herd or production information voluntarily shared.
+- Demonstrations offered.
+- Visitor capacity and eligibility.
+- Available dates and times.
+- Visit duration and fees, if any.
+- Visitor requirements and safety instructions.
+
+A visitor flow could be:
+
+1. Discover participating farms.
+2. Review the farm's profile and available learning experiences.
+3. Request a visit and propose a date.
+4. Host accepts, declines or suggests another date.
+5. Both parties receive confirmation and visit instructions.
+6. The visit is completed and feedback may be submitted.
+
+Exact farm addresses should be disclosed only after the host accepts a booking and agrees to share them. Farms should be able to screen requests, set visitor limits and cancel visits.
+
+Potential demonstrations include milking practices, calf management, feed preparation, silage making, breeding management, farm record keeping and dairy business operations.
+
+## 36.3 Mentorship
+
+Experienced farmers could offer structured mentorship in areas such as:
+
+- Herd management.
+- Milk production improvement.
+- Feeding and fodder planning.
+- Breeding and genetics.
+- Calf rearing.
+- Farm profitability.
+- Cooperative participation.
+- Farm expansion and investment planning.
+
+Mentors should define their experience, availability, session format and any fees. Mylkio should avoid presenting informal mentorship as a substitute for veterinary, legal or financial professional advice.
+
+## 36.4 Professional service discovery and bookings
+
+Potential providers:
+
+- Veterinarians.
+- Artificial insemination providers.
+- Animal nutritionists.
+- Hoof-trimming providers.
+- Farm consultants.
+- Milking-equipment technicians.
+- Dairy infrastructure installers and maintenance providers.
+
+Potential capabilities:
+
+- Professional profiles and verification.
+- Service descriptions and service areas.
+- Availability and booking requests.
+- Enquiry and appointment status.
+- Reviews after completed engagements, with moderation.
+- Optional payments in a later phase.
+
+Professional credentials, scope of practice and any applicable licensing requirements must be checked before a provider is promoted as verified.
+
+## 36.5 Events and training
+
+An events calendar could include:
+
+- Agricultural exhibitions.
+- Dairy workshops.
+- Cooperative AGMs.
+- Veterinary camps.
+- Farm open days.
+- Farmer field days.
+- Training courses.
+- Product demonstrations.
+- Research and industry conferences.
+
+Event organizers could be farmers, cooperatives, training institutions, agricultural organizations, suppliers or Mylkio administrators.
+
+---
+
+# 37. Mylkio Intelligence: AI and Data-Assisted Features
+
+## 37.1 Purpose
+
+Mylkio Intelligence is a proposed intelligence layer across the ecosystem. It should use permissioned Mylkio data and curated knowledge to help users understand their records, discover relevant information and make better-informed decisions.
+
+It should not be treated as a standalone chatbot disconnected from the product's data.
+
+## 37.2 Farm assistant
+
+A farmer could ask questions such as:
+
+- How much milk did I produce last month?
+- How much did I sell, and how much remains unpaid?
+- Which cows have declining recorded production?
+- Which cows have upcoming reminders?
+- What were my largest expense categories?
+- How has my milk production changed over the last three months?
+- Which records should I review?
+
+The assistant should calculate answers from actual records, explain the date range and assumptions, and link back to the underlying records or report. It must distinguish missing data from zero values and avoid presenting estimates as confirmed facts.
+
+## 37.3 Farm insights
+
+Potential features:
+
+- Milk production trends.
+- Cow-level production comparisons.
+- Unusual changes in recorded production.
+- Expense and cost-per-litre trends.
+- Outstanding buyer balances.
+- Upcoming herd-care tasks.
+- Data-quality warnings.
+- Summaries of farm performance.
+
+Predictive features should be introduced only after there is enough reliable data and appropriate domain validation. Any prediction should show its basis and limitations.
+
+## 37.4 Cooperative assistant
+
+For authorized cooperative users, potential questions include:
+
+- How much milk was collected this month?
+- Which collection centres have changed most compared with the previous period?
+- How many member statements remain unreconciled?
+- Which payment schedules have outstanding approvals?
+- Which members have unresolved delivery discrepancies?
+- Generate a monthly collection summary.
+
+The assistant must enforce the same organization, role and record-level permissions as the underlying application. It must not reveal one farmer's private records to another farmer or to an unauthorized cooperative user.
+
+## 37.5 Marketplace discovery assistant
+
+A farmer could ask:
+
+- Where can I find a milking machine near me?
+- Show available dairy heifers in Nakuru within my budget.
+- Find feed suppliers serving my area.
+- Which nearby providers offer artificial insemination?
+
+The assistant should search current, eligible listings and clearly show seller, location, price and listing freshness where available. It must not invent inventory, availability, seller credentials or reviews.
+
+## 37.6 Agricultural knowledge assistant
+
+A curated knowledge assistant could help explain general dairy farming concepts using credible agricultural and veterinary sources.
+
+Requirements:
+
+- Prefer reputable and locally relevant sources.
+- Show source attribution and, where possible, publication or review dates.
+- Separate general educational information from professional diagnosis.
+- Escalate urgent animal-health concerns to qualified veterinary professionals.
+- Avoid unsupported medicine, dosage and treatment instructions.
+- Keep clinical content behind an expert review process.
+
+## 37.7 AI governance and implementation
+
+- Use explicit permissions and data minimization.
+- Do not use one user's private farm data to answer another user's questions.
+- Provide a way to inspect the records behind numerical answers.
+- Log relevant AI actions without unnecessarily retaining sensitive prompts or records.
+- Evaluate accuracy using representative Kenyan dairy-farming scenarios.
+- Provide fallback behavior when the AI service is unavailable.
+- Do not make the existing rules-based vet symptom checker sound like an AI system; its current implementation is described in section 27.
+- AI photo analysis, diagnosis and autonomous treatment recommendations are not part of the initial scope.
+
+---
+
+# 38. VersalyLabs Product Integration: Mylkio and Dukaset
+
+## 38.1 Strategic opportunity
+
+Mylkio and Dukaset address different but complementary needs.
+
+- Mylkio provides dairy-industry-specific workflows and discovery.
+- Dukaset provides business-management and commerce workflows for retailers, wholesalers and other businesses.
+
+A veterinary shop, animal-feed supplier or equipment dealer could use Dukaset to manage its business while using Mylkio as a specialized channel to reach dairy farmers.
+
+This creates value for the seller and makes Mylkio Marketplace more useful to farmers.
+
+## 38.2 Example integration
+
+1. A veterinary shop operates its inventory, sales and customer records in Dukaset.
+2. The business opts in to a Mylkio seller profile.
+3. The seller chooses which eligible products to publish on Mylkio.
+4. Dukaset shares approved catalogue, price and availability updates through a secure integration.
+5. A farmer discovers a product on Mylkio and submits an enquiry or order.
+6. The enquiry or order is made available to the seller in the appropriate Dukaset workflow.
+7. The seller handles the sale through their agreed business process.
+
+## 38.3 Shared integration principles
+
+VersalyLabs should consider a shared integration layer with:
+
+- Authenticated APIs.
+- Webhooks and retry handling.
+- Explicit business connection and revocation.
+- Field-level data ownership.
+- Product and seller identifiers.
+- Inventory and availability synchronization.
+- Audit logs for integration actions.
+- Rate limits and abuse controls.
+- Error visibility and reconciliation.
+- Consent and data-sharing documentation.
+
+Do not tightly couple Mylkio's database to Dukaset's internal schema. Each product should remain independently deployable and maintainable.
+
+## 38.4 Future cross-product opportunities
+
+The integration pattern could eventually support other relevant VersalyLabs products and external business systems. Cross-product promotion should remain relevant and permissioned; users should not be forced to create accounts for unrelated products to use Mylkio.
+
+---
+
+# 39. Business Model and Monetization Hypotheses
+
+The expanded ecosystem creates multiple possible customer groups and revenue streams. These are hypotheses for validation, not approved prices or proven willingness to pay.
+
+| Customer group | Potential revenue model |
+| --- | --- |
+| Individual farmers | Free entry tier and paid farm-management subscriptions |
+| Larger farms | Higher-tier subscriptions, team access and advanced reporting |
+| Cooperatives | Institutional subscription, onboarding and support |
+| SACCOs | Separately scoped institutional software, subject to legal and regulatory review |
+| Marketplace sellers | Premium storefronts, featured listings and business subscriptions |
+| Advertisers and suppliers | Clearly labelled sponsored placements |
+| Service providers | Premium profiles or transparent booking commissions |
+| Training and event organizers | Event promotion, ticketing or booking fees |
+| Institutional partners | Sponsored farmer access, program subscriptions and integrations |
+| Advanced users | Premium AI and analytics features |
+
+## 39.1 Farmer pricing
+
+The existing Mylkio Farm plans and pricing implementation remain as recorded in the as-built sections. The following are additional strategic hypotheses, not replacements for the implemented pricing:
+
+- Free/basic access may help grow the farmer network.
+- Paid plans can unlock more advanced farm-management functionality.
+- Cooperatives or institutional partners may sponsor subscriptions for members.
+- Advanced AI or analytics may become a paid extra only after usefulness and operating costs are validated.
+
+## 39.2 Indicative marketplace pricing hypotheses
+
+Potential experiments:
+
+- Basic listings: free.
+- Premium storefront: approximately KSh 500–1,500 per month.
+- Featured listing: fixed fee for a defined promotion period.
+- Completed transaction commission: only if the platform supports and can reliably identify the transaction.
+
+These figures are discussion starting points only. Validate supplier economics, listing conversion, willingness to pay and marketplace demand before implementation.
+
+## 39.3 Cooperative pricing
+
+Institutional pricing should be based on factors such as:
+
+- Number of members.
+- Number of collection centres.
+- Monthly milk volume or operational scale.
+- Required modules.
+- User and role count.
+- Data migration and onboarding requirements.
+- Support and training needs.
+- Integrations and reporting requirements.
+
+A cooperative quote should include implementation and ongoing support costs rather than assuming that a single low monthly subscription will cover all institutional needs.
+
+## 39.4 Marketplace liquidity before monetization
+
+The marketplace needs relevant supply and active buyers. Early monetization should not discourage participation before the platform demonstrates value.
+
+Recommended initial approach:
+
+1. Free basic listings.
+2. Build and measure relevant buyer traffic.
+3. Track enquiries and seller response rates.
+4. Introduce optional paid visibility.
+5. Test subscriptions or commissions only where value is measurable.
+
+---
+
+# 40. Go-to-Market and Network Growth
+
+## 40.1 Start with a focused geography and customer segment
+
+The initial market remains Kenyan dairy farmers. Do not attempt nationwide institutional deployment before the product has been validated with real farmers and at least one suitable partner.
+
+The first geographic and customer segments should be chosen using actual access to pilot farms, cooperative relationships, connectivity conditions and willingness to participate.
+
+## 40.2 Farmer-led growth
+
+- Offer a useful basic farm-management experience.
+- Make it easy to invite another farmer.
+- Let farmers share useful public content and marketplace listings.
+- Provide practical onboarding and local-language support.
+- Encourage community participation without forcing it.
+
+## 40.3 Cooperative-led growth
+
+- Identify a small number of potential pilot cooperatives.
+- Map their current member, collection and payment workflows.
+- Demonstrate how Mylkio addresses a specific operational problem.
+- Agree on data ownership, permissions, onboarding and support.
+- Start with a limited workflow before expanding.
+- Let the cooperative invite members who consent to join.
+
+## 40.4 Supplier-led growth
+
+- Recruit relevant veterinary shops, feed suppliers and equipment dealers.
+- Offer low-friction basic listings.
+- Where appropriate, onboard businesses already using Dukaset.
+- Measure listing quality, freshness, enquiries and seller response.
+- Expand categories only after moderation and compliance processes are ready.
+
+## 40.5 Community and content-led growth
+
+- Publish useful, well-sourced dairy-farming resources.
+- Encourage expert contributions.
+- Create regional groups when there is enough activity to keep them useful.
+- Organize farm visits, demonstrations and field days.
+- Use search-friendly educational content to attract farmers who are researching specific problems.
+
+## 40.6 Network effects
+
+The ecosystem can reinforce itself:
+
+- More farmers make the platform more valuable to cooperatives and suppliers.
+- More cooperatives create a clearer reason for their members to join.
+- More suppliers improve marketplace choice.
+- More useful community contributions increase repeat visits.
+- More farm visits and professional services make Mylkio useful beyond record keeping.
+- Better permissioned data can improve insights and discovery.
+
+These network effects are not automatic. They depend on trust, active participation, quality supply, reliable records and useful matching.
+
+---
+
+# 41. Proposed Product Roadmap
+
+The roadmap below is strategic and indicative. It does not replace the completed engineering roadmap in the as-built record. Existing features may be reused, but every expansion requires discovery, technical design and acceptance criteria.
+
+| Stage | Focus | Candidate deliverables | Exit criteria |
+| --- | --- | --- | --- |
+| Foundation | Validate and strengthen Mylkio Farm | Supervised farmer pilots, real-device testing, usability fixes, reliable data and onboarding | Farmers complete core workflows and demonstrate recurring use |
+| Community expansion | Grow the farmer network | Profiles, discussion improvements, regional groups, moderation, educational publishing | Active participation and moderation capacity are demonstrated |
+| Marketplace MVP | Enable supplier and farmer discovery | Seller profiles, listings, search, location filters, enquiries and reporting | Real sellers maintain listings and buyers submit useful enquiries |
+| Cooperative pilot | Validate institutional workflows | Member records, collection workflows, statements, reconciliation, announcements and audit trail | A partner validates workflows and agrees to a supervised pilot |
+| Connect | Facilitate real-world learning and services | Farm visit profiles, visit requests, professional directory and events | Hosts/providers and farmers complete successful engagements |
+| Intelligence | Add grounded AI and analytics | Farm Q&A, report summaries, marketplace discovery and curated knowledge assistant | Accuracy, permissions, usefulness and operating costs pass evaluation |
+| Ecosystem integrations | Connect VersalyLabs products | Dukaset catalogue integration and shared integration infrastructure | Reliable synchronization, clear data ownership and real seller adoption |
+
+## 41.1 Prioritization rules
+
+When choosing the next development cycle, assess each feature against:
+
+1. Evidence of customer demand.
+2. Number of users who benefit.
+3. Frequency and importance of the problem.
+4. Revenue or distribution potential.
+5. Implementation effort and maintenance burden.
+6. Legal, privacy and operational risk.
+7. Dependencies on data, integrations or third parties.
+8. Whether it strengthens the existing farm-management foundation.
+
+Do not start all modules simultaneously. A small, working feature with real users is preferable to a broad collection of unfinished modules.
+
+---
+
+## 41.2 Remaining phases (engineering plan, 6 December 2026)
+
+Phases 1–9 and their follow-ups are built (sections 13 and 20–31). The phases below continue the numbering. They fold together three sources:
+- the ecosystem stages in the table above;
+- the Kenyan dairy market research of November 2026, summarised under each phase;
+- the open items in section 30.
+
+They follow the prioritisation rules in 41.1. One phase at a time; each starts with discovery and a written design in `docs/`, and ships with migrations and tests. A phase may move earlier only when its precondition is met. For example, Phase 13 moves up if a cooperative signs a pilot.
+
+Market findings these phases answer (sources in the research notes):
+- Farmers keep only about KSh 10–14 a litre, and feed is 55–70% of costs.
+- Co-ops pay monthly in arrears, and arrears build up: New KCC owed Rift farmers about KSh 300m in 2025.
+- About half of milk income is cash or credit to local buyers.
+- Calving intervals run 16–21 months, against a 12-month target.
+- Antibiotic residues appear in 10–29% of milk samples, and fake vet drugs are common.
+- Lack of collateral is the top barrier to credit.
+- Willingness to pay is low at the smallest farms.
+
+### In review (not yet merged)
+
+| Pull request | What | Plan |
+| --- | --- | --- |
+| #40 | Homepage redesign and the app on the website theme (Quicksand, forest, milk-white and slip yellow) | All |
+| #41 | Money owed: who owes what and how late; lateness bars and co-op deductions breakdown | All; breakdown on Farmer and up |
+| #42 | Feed cost per litre, margin over feed, feed type and quantity on feed expenses | Farmer and up |
+
+They are stacked: merge #40, then #41, then #42. No database migration is needed.
+
+### Phase 10: Foundation and pilot (ecosystem stage "Foundation")
+
+Goal: real farmers use Mylkio Farm every week, on real phones, with their data safe.
+
+- **People, not code (section 30):**
+  - backups, with a restore test;
+  - a real-phone test on a low-cost Android;
+  - Neon Auth production email settings;
+  - a lawyer's review of Privacy and Terms, and Data Protection (ODPC) registration;
+  - a veterinarian's review of the vet guide, which also opens outbreak reporting on live farms;
+  - a native-speaker review of the Kiswahili;
+  - confirming the support phone number;
+  - housekeeping: delete the old `before-0012` snapshot, rotate the database password, change the test-account passwords;
+  - confirming that the morning phone reminder arrives on a real phone.
+- **Pricing decisions** (section 39.1, and the research):
+  - Starter's KSh 700 is about 10–14% of a 3-cow farm's margin. Choose between a lower price, a free records-only tier, or co-op-sponsored seats.
+  - Lengthen the trial from 14 to 30–45 days, so one co-op pay cycle is reconciled before paying.
+  - Consider a higher Farm Pro price above about 60 cows.
+  - Show the price in litres ("about a litre a day").
+- **Supervised pilots** with 10–30 farms in one county, measured with the farmer metrics in 42.1.
+- **Brand:** done. The company name is VersalyLabs on the website, in the app and in Privacy and Terms (changed 6 December 2026).
+- **Exit:** farmers complete the core workflows and come back after 30 and 90 days.
+
+### Phase 11: Farm depth, giving the paid plans a money reason (strengthens "Foundation")
+
+Goal: each paid plan saves a farm more than it costs. Mostly Farmer and Farm Pro.
+
+| Feature | Plan | Size | Builds on |
+| --- | --- | --- | --- |
+| Breeding helper: watch for a cow coming back on heat, pregnancy-check and dry-off reminders, conception rate by inseminator or bull | Farmer | S–M | Fertility flags |
+| "Milk safe to sell" date per treatment, a log of drug batches and where they were bought, a mastitis test log | All | S | Withdrawal warnings |
+| Official animal ID and vaccination record (recorded by hand; no claim of a link to KIAMIS or ANITRAC) | All | S | Cow profiles |
+| Fodder stock and "days of feed left" for the dry season | Farmer | M | Feed types and quantities (#42), seasonal calendar |
+| Milk income statement for a lender, 6–12 months, shareable | Farm Pro; one-off purchase on lower plans | S | Farm report |
+| SMS reminders (finish them), and workers recording milk by SMS | Farmer | M | Reminders; SMS is marked "coming soon" |
+| M-Pesa billing: STK push or paybill, weekly, monthly, annual or seasonal plans, a dry-season pause | All | M | Billing (section 23) |
+| Backlog from section 30 | Mixed | S each | Existing screens |
+
+The section 30 backlog items are: an undo button for allocations; household delivery calendars and skipped deliveries; calf weights and weaning; leaving a farm and transferring ownership; per-person activity reports; a database role with row-level security.
+
+- **Do not build:** a ration calculator; AI or photo diagnosis; in-house loans or insurance.
+- **Exit:** paying farms use the Farmer features weekly, and fewer farms cancel after the trial.
+
+### Phase 12: Community expansion (ecosystem stage "Community expansion")
+
+Already live: SACCO and area groups, invitation links, discussion, outbreak reports (closed on live farms until a vet approves the guide), moderation, official alerts, and alerts as phone notifications.
+
+- Topic communities: health, feeding, breeding, calf rearing, milk quality, markets.
+- Opt-in regional groups by county. Location stays coarse and is never an exact farm address.
+- Farmer profiles the user controls, bookmarks and following, and search.
+- Photos in posts. This needs moderation, storage and a privacy review. Then update `tests/landing-content.test.ts`, which today forbids the website from claiming photos.
+- Verified professional participation, using a defined verification process, never a paid badge.
+- Editorial publishing: news, and milk prices with source and date, kept apart from opinion and experience.
+- **Precondition:** moderation capacity (staff time, rules, the report queue) is in place before groups open beyond staff-created ones.
+- **Exit:** active contributors weekly, and questions answered within a day (42.4).
+
+### Phase 13: Cooperative pilot (ecosystem stage "Cooperative pilot")
+
+**Precondition:** one dairy cooperative signs a supervised pilot and a data-sharing agreement. Not a SACCO's financial services.
+
+- Organisation model: cooperative, branches and collection centres, memberships, granular roles (manager, clerk, accountant, board member, auditor). Design permissions before screens (43.3).
+- Farmer-to-cooperative connection with membership verification and explicit consent.
+- Member statements the co-op publishes, set beside the farmer's own records. Each record shows its source: farmer-entered or co-op-confirmed. This builds on the farmer-side statements, reconciliation and Money owed (#41).
+- Discrepancy queries with status and history; announcements and meeting notices, reusing official alerts and phone notifications.
+- Accountability: an append-only audit trail; corrections by reversal, never overwrite; separation of duties; approval of payment schedules.
+- Connect before replacing: import statements from the co-op's existing system (EasyMa, DairyWorks and the like) instead of rebuilding weighing scales and payroll.
+- Pricing per 39.3: members, collection centres, modules, onboarding and support.
+- **Deferred:** SACCO lending, deposits and shares; payment initiation; voting.
+- **Exit:** the partner validates the workflows, and discrepancies are raised and resolved in the app.
+
+### Phase 14: Marketplace MVP (ecosystem stage "Marketplace MVP")
+
+- Seller profiles, listings, search, county filters, photos, enquiries by call, WhatsApp or form, reporting and takedown.
+- Start with low-risk categories: feeds and fodder, then equipment, then services.
+- Livestock and veterinary medicines wait until their rules exist (34.8).
+- Labels on every listing: verified seller or not, price indicative or fixed, availability last confirmed on a date.
+- Free basic listings. Paid visibility only after enquiries are measured (39.4).
+- Links from the farm app where they help, for example from the feed cost card to feed suppliers in the farmer's county.
+- **Exit:** real sellers keep listings fresh and buyers send useful enquiries (42.3).
+
+### Phase 15: Connect (ecosystem stage "Connect")
+
+- A professional directory and booking requests, extending "Vets near you": AI providers, nutritionists, hoof trimmers, milking-equipment technicians. Credentials are checked before "verified" is shown.
+- An events calendar: field days, AGMs, vet camps, training.
+- Farm-visit profiles and visit requests. The exact address is shared only after the host accepts.
+- Mentorship listings, clearly labelled as not professional advice.
+- **Exit:** completed visits, bookings and event sign-ups (42.4).
+
+### Phase 16: Intelligence (ecosystem stage "Intelligence")
+
+- A farm assistant that answers from the farm's own records using the existing calculations: production, money owed, feed cost, cost per litre, milk drop and reminders. Every answer shows its date range and links to the records behind it.
+- Monthly plain-language summaries and data-quality warnings.
+- Later, after Phases 13 and 14: a cooperative assistant under the same role permissions, and a marketplace discovery assistant that never invents listings.
+- A curated knowledge assistant only behind expert review. No photo diagnosis or treatment advice (37.7).
+- **Exit:** numerical answers match the records, the permission tests pass, and the cost per useful answer is known (42.5).
+
+### Phase 17: Ecosystem integrations (ecosystem stage "Ecosystem integrations")
+
+- A shared integration layer: authenticated APIs, webhooks with retries, explicit connection and revocation, field ownership, an audit log.
+- Dukaset catalogue sync for marketplace sellers who opt in, with Dukaset as the source of truth for stock and price.
+- Payment-provider integrations shared across products where it is safe.
+- **Precondition:** real Dukaset sellers want to list on Mylkio.
+
+### Order at a glance
+
+```
+In review  #40 theme → #41 Money owed → #42 Feed cost
+Phase 10   Foundation and pilot (people tasks, pricing, pilots)
+Phase 11   Farm depth (breeding, milk-safe date, fodder, lender statement, SMS, M-Pesa)
+Phase 12   Community expansion
+Phase 13   Cooperative pilot        ← moves up as soon as a co-op signs
+Phase 14   Marketplace MVP
+Phase 15   Connect
+Phase 16   Intelligence
+Phase 17   Ecosystem integrations (Dukaset)
+```
+
+---
+
+# 42. Validation and Success Metrics
+
+## 42.1 Farmer product metrics
+
+- Farmers invited, registered and activated.
+- Percentage completing farm setup.
+- Time required to record daily milk.
+- Weekly active farms.
+- Frequency of milk and herd-care record entry.
+- Reminder completion and overdue rates.
+- Percentage of farmers returning after 30 and 90 days.
+- Support requests and onboarding assistance required.
+- Data synchronization failures and unresolved conflicts.
+
+## 42.2 Cooperative metrics
+
+- Cooperatives in discovery, pilot and active use.
+- Members onboarded and verified.
+- Percentage of deliveries recorded digitally.
+- Statement reconciliation completion.
+- Number and age of unresolved discrepancies.
+- Payment schedule approval time.
+- Member usage of statements and announcements.
+- Administrative time saved, measured with partner input.
+
+## 42.3 Marketplace metrics
+
+- Active sellers and verified sellers.
+- Active listings by category and location.
+- Listing freshness and availability accuracy.
+- Search-to-listing views.
+- Enquiries per listing.
+- Seller response rate and response time.
+- Enquiry-to-transaction conversion where measurable.
+- Repeat buyers and sellers.
+- Reports, takedowns and disputed listings.
+
+## 42.4 Community and Connect metrics
+
+- Weekly active contributors.
+- Questions receiving useful responses.
+- Time to first helpful response.
+- Returning community members.
+- Active regional groups.
+- Farm visit requests and completed visits.
+- Professional booking requests and completed engagements.
+- Event registrations and attendance.
+
+## 42.5 Intelligence metrics
+
+- Successful answer rate on evaluated questions.
+- Numerical answer correctness against source records.
+- Percentage of answers with traceable supporting records.
+- User-rated usefulness.
+- Escalation rate for veterinary or other professional questions.
+- Unauthorized-data-access test results.
+- Cost per useful interaction.
+
+Metrics should be instrumented only where collection is necessary and transparent. Avoid collecting sensitive data merely because it may be useful for future analytics.
+
+---
+
+# 43. Data, Identity, Permissions and Platform Architecture Considerations
+
+The existing architecture and sync implementation are documented in the as-built sections. The ecosystem expansion introduces additional entities and permission boundaries that must be designed before implementation.
+
+## 43.1 Likely domain entities
+
+Potential new entities include:
+
+- Organizations.
+- Organization branches and collection centres.
+- Organization memberships.
+- Cooperative roles and permissions.
+- Member verification records.
+- Milk collection entries.
+- Statements and reconciliation records.
+- Approval workflows.
+- Audit events.
+- Marketplace sellers and storefronts.
+- Listings and listing categories.
+- Enquiries and orders.
+- Professional profiles and credentials.
+- Community profiles and posts.
+- Groups and moderation records.
+- Farm visit hosts and bookings.
+- Events and registrations.
+- Integration connections and synchronization logs.
+- AI interaction metadata and source references.
+
+These are conceptual entities, not a prescribed database schema. They should be refined through domain modeling and migration planning.
+
+## 43.2 Identity and account model
+
+A person may participate in more than one context: as a farm owner, cooperative member, employee, seller, professional or community participant.
+
+Avoid creating unnecessary duplicate accounts for each role. Consider a shared identity with separately authorized memberships, organization roles and farm access.
+
+A person's access to one farm or organization must not imply access to another.
+
+## 43.3 Permission boundaries
+
+At minimum, distinguish:
+
+- Personal account data.
+- Private farm records.
+- Farm-team records.
+- Cooperative operational records.
+- Member-specific cooperative records.
+- Organization-wide reports.
+- Public marketplace listings.
+- Private seller business records.
+- Public community content.
+- Private messages and enquiries.
+- Professional credentials and verification records.
+- Platform administration data.
+
+Use least privilege, server-side authorization and explicit consent for data sharing. Do not rely only on hiding interface elements.
+
+## 43.4 Shared infrastructure
+
+Potential shared services:
+
+- Authentication and identity.
+- Organization and membership management.
+- Notifications.
+- File and media handling.
+- Search and discovery.
+- Location and service-area handling.
+- Payment-provider integrations.
+- Audit and activity records.
+- API and webhook infrastructure.
+- Analytics and reporting.
+- AI gateway and retrieval services.
+
+Reuse should be deliberate. A shared service must not create unnecessary coupling or weaken the security boundaries between products.
+
+---
+
+# 44. Legal, Privacy, Safety and Operational Considerations
+
+The ecosystem expansion increases the amount and variety of information handled by Mylkio. Each new module requires its own review.
+
+Key areas:
+
+- Kenya Data Protection Act, 2019 and applicable regulations.
+- Data controller and processor responsibilities.
+- Consent, purpose limitation and data minimization.
+- Data-sharing agreements with cooperatives and partners.
+- Retention, correction, export and deletion processes.
+- Security incident response.
+- Marketplace seller and listing terms.
+- Consumer protection and dispute handling.
+- Veterinary professional and product verification.
+- Animal welfare and livestock listing safeguards.
+- Applicable controls for veterinary medicines and other regulated products.
+- Payment-provider and financial-services compliance.
+- Event and farm-visit safety and liability.
+- Community moderation and harmful-content policies.
+- AI transparency, evaluation and human escalation.
+
+Legal and regulatory requirements must be confirmed with qualified Kenyan professionals before the relevant functionality is launched. A feature being technically possible does not mean it is legally or operationally ready.
+
+---
+
+# 45. Open Strategic Questions
+
+These questions should be resolved through product discovery and partner conversations. They are not assumed decisions.
+
+1. Should the first cooperative pilot target a dairy cooperative, a dairy-focused SACCO, or an organization that operates both structures?
+2. Which cooperative workflows create the greatest immediate value: member records, milk collection, statements, payment reconciliation, governance or communication?
+3. Which records should synchronize between Mylkio Farm and a cooperative, and what consent should be required?
+4. Which marketplace category has the strongest initial supply and buyer demand?
+5. Should the first marketplace experience be listings and enquiries only, or is there a pilot partner who needs order management?
+6. Which sellers are likely to use Dukaset, and which external systems will need integration?
+7. What verification is appropriate for livestock sellers, veterinary professionals, veterinary products and other high-risk categories?
+8. Should community access be open to all registered users, or should some groups require verified farmer or professional status?
+9. What safeguards and screening should apply to farm visits and mentorship?
+10. Which Mylkio Intelligence questions can be answered reliably from existing data?
+11. Which partner could sponsor access for a group of farmers?
+12. What is the smallest paid institutional pilot that can be delivered and supported well?
+
+---
+
+# 46. Current Status Versus Proposed Ecosystem Scope
+
+This distinction is important for product planning, investor discussions and coding-agent instructions.
+
+| Area | Status as represented in this document |
+| --- | --- |
+| Mylkio Farm | Existing implemented product; see sections 1–31 for the recorded as-built details and known gaps |
+| Existing community groups | Partially implemented; see sections 26, 28, 30 and the detailed community-group documents |
+| Full cooperative management portal | Proposed; not represented as complete |
+| Cooperative member statements and collection workflows | Existing farmer-side cooperative delivery and statement workflows are built; organization-side cooperative administration is proposed |
+| Cooperative governance and multi-level approvals | Proposed |
+| Full Mylkio Marketplace | Proposed; not represented as built |
+| Dukaset-to-Mylkio catalogue integration | Proposed |
+| Expanded farmer community and editorial platform | Proposed expansion beyond existing group functionality |
+| Farm visit booking and mentorship | Proposed |
+| Professional booking marketplace | Proposed |
+| Mylkio Intelligence AI assistant | Proposed; the existing vet symptom checker is rules-based, not AI |
+| Cross-product VersalyLabs integration layer | Strategic architecture direction; implementation scope to be designed |
+
+## 46.1 Instructions for future development work
+
+When using this overview to plan or implement changes:
+
+- Inspect the current repository, migrations, tests and relevant `docs/` files before assuming the status of an existing feature.
+- Treat sections 1–31 as the recorded November 2026 as-built baseline, not a guarantee that no later code changes have occurred.
+- Treat sections 32–46 as proposed strategic direction unless a later implementation record explicitly changes the status. Section 41.2 is the agreed engineering order for the remaining phases.
+- Do not silently mark proposed features as built.
+- Do not implement the entire ecosystem in one development cycle.
+- Preserve existing offline-first farm workflows, record integrity, permissions and data isolation.
+- Design new organization and marketplace permissions before building their user interfaces.
+- Use migrations and tests for every persistent data change.
+- Update this overview and the relevant detailed `docs/` files after each meaningful release.
+- Record what is implemented, what is partially implemented, what is deferred and what still needs real-world validation.
+
+---
+
+# 47. Document Maintenance
+
+This document now combines the existing product specification and as-built record with a proposed long-term ecosystem strategy.
+
+For future revisions:
+
+1. Update the as-built status only after checking the code, database migrations and deployed environment.
+2. Keep strategic proposals visibly separate from implemented functionality.
+3. Record product decisions and their evidence.
+4. Update the roadmap based on pilot feedback and validated demand.
+5. Keep detailed technical implementation documents in `docs/` and link them from section 31.
+6. Review pricing hypotheses, legal assumptions and integration dependencies before presenting them as commitments.
+
+**Current strategic direction:** Mylkio's foundation is dairy farm management. Its long-term opportunity is to connect the wider dairy farming industry through cooperative tools, marketplace discovery, farmer community, real-world services and permissioned intelligence.
+

@@ -51,7 +51,7 @@ const PLAN_COPY: Record<SelfServePlanId, { headline: string; blurb: string; poin
 const CUSTOM_PLAN_SUBJECT = 'Custom plan:';
 
 const checklistText = (contact: { phone: string; email: string }) => `MYLKIO FREE DAIRY FARM RECORD-KEEPING CHECKLIST
-Developed by Versaly Labs for Kenyan Dairy Farmers
+Developed by VersalyLabs for Kenyan Dairy Farmers
 ==================================================
 
 DAILY OPERATIONS:
@@ -283,7 +283,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-chit font-display text-xl font-bold text-forest">M</span>
             <span className="leading-tight">
               <span className={`block font-display text-xl font-bold tracking-tight ${solidHeader ? 'text-charcoal' : 'text-white'}`}>Mylkio</span>
-              <span className={`hidden whitespace-nowrap text-xs font-semibold xl:block ${solidHeader ? 'text-charcoal-muted' : 'text-white/70'}`}>by Versaly, for Kenyan dairy</span>
+              <span className={`hidden whitespace-nowrap text-xs font-semibold xl:block ${solidHeader ? 'text-charcoal-muted' : 'text-white/70'}`}>by VersalyLabs, for Kenyan dairy</span>
             </span>
           </a>
 
@@ -884,7 +884,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-chit font-display text-xl font-bold text-forest">M</span>
                 <span className="font-display text-xl font-bold">Mylkio</span>
               </div>
-              <p className="mt-4 max-w-xs leading-relaxed text-white/70">Smarter dairy farming, made simple. Mylkio is developed by Versaly, building practical software for Kenyan dairy farmers.</p>
+              <p className="mt-4 max-w-xs leading-relaxed text-white/70">Smarter dairy farming, made simple. Mylkio is developed by VersalyLabs, building practical software for Kenyan dairy farmers.</p>
             </div>
             <nav aria-label="Footer">
               <p className="font-bold text-chit">Explore</p>
@@ -903,7 +903,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
             </div>
           </div>
           <div className="mt-12 flex flex-col gap-2 border-t border-white/15 pt-6 text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between">
-            <span>© {new Date().getFullYear()} Mylkio by Versaly. Built for Kenyan dairy farmers.</span>
+            <span>© {new Date().getFullYear()} Mylkio by VersalyLabs. Built for Kenyan dairy farmers.</span>
             <span className="flex flex-wrap gap-x-5 gap-y-1">
               <a href="/privacy" className="link-slide whitespace-nowrap hover:text-white">Privacy notice</a>
               <a href="/terms" className="link-slide whitespace-nowrap hover:text-white">Terms of use</a>

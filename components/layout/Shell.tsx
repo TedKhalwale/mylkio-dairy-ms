@@ -81,7 +81,7 @@ export const Shell: React.FC<ShellProps> = ({
           </div>
           <div>
             <span className="block font-bold text-xl text-white tracking-tight">Mylkio</span>
-            <p className="text-xs text-white/60 font-semibold">by Versaly</p>
+            <p className="text-xs text-white/60 font-semibold">by VersalyLabs</p>
           </div>
         </div>
 

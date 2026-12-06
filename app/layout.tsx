@@ -4,7 +4,7 @@ import "./globals.css";
 import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import { SiteContentProvider } from "@/components/site/SiteContentProvider";
 
-// Quicksand is the Versaly brand face. It is a variable font (300–700): one file covers every weight.
+// Quicksand is the VersalyLabs brand face. It is a variable font (300–700): one file covers every weight.
 const quicksand = Quicksand({
   subsets: ["latin"],
   display: "swap",

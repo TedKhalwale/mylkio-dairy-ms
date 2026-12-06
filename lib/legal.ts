@@ -31,7 +31,7 @@ export const PRIVACY: LegalDocument = {
     {
       heading: 'Who we are',
       paragraphs: [
-        'Mylkio is a dairy farm management system for Kenyan farmers, made by Versaly. In this notice, "we" means the team at Versaly that runs Mylkio, and we are responsible for the personal information described here.',
+        'Mylkio is a dairy farm management system for Kenyan farmers, made by VersalyLabs. In this notice, "we" means the team at VersalyLabs that runs Mylkio, and we are responsible for the personal information described here.',
         `You can reach us about anything in this notice at ${SUPPORT_EMAIL}.`,
       ],
     },
@@ -73,7 +73,7 @@ export const PRIVACY: LegalDocument = {
       ],
       paragraphs: [
         'We do not sell your information. We do not use it for advertising. We do not show one farm\'s records to another farm.',
-        'Our administration screens show account details (name, phone, farm, plan, payments, how many cows you keep, when you last used Mylkio). They do not show your milk, herd, health or sales records. Because we run the system, a small number of authorised Versaly staff could technically reach stored records to fix a fault or meet a legal duty; we do that only when needed.',
+        'Our administration screens show account details (name, phone, farm, plan, payments, how many cows you keep, when you last used Mylkio). They do not show your milk, herd, health or sales records. Because we run the system, a small number of authorised VersalyLabs staff could technically reach stored records to fix a fault or meet a legal duty; we do that only when needed.',
       ],
     },
     {

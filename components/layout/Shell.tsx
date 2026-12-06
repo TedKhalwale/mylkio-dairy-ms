@@ -3,6 +3,7 @@
 import React from 'react';
 import { planPillLabel } from '@/lib/billing';
 import { formatKshPerMonth } from '@/lib/money';
+import { planPriceLabel } from '@/lib/plans';
 import { Language, Farm, UserAccount } from '@/types';
 import { translations } from '@/lib/translations';
 import { ROLE_LABEL, roleOrOwner, tabsFor, type AppTab } from '@/lib/team';
@@ -135,7 +136,7 @@ export const Shell: React.FC<ShellProps> = ({
                 {planPillLabel(user.subscription, lang === 'sw' ? 'sw' : 'en')}
               </span>
               <span className="font-bold text-white">
-                {formatKshPerMonth(user.subscription.monthlyPriceKsh || 0, true)}
+                {(user.subscription.monthlyPriceKsh || 0) > 0 ? formatKshPerMonth(user.subscription.monthlyPriceKsh || 0, true) : planPriceLabel(0, lang === 'sw' ? 'sw' : 'en')}
               </span>
             </div>
           )}

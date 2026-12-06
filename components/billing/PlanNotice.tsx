@@ -25,7 +25,7 @@ export function PlanNotice({ subscription, farmName }: { subscription?: (Billing
   const [lang] = useLanguage();
   if (!subscription) return null;
   const state = billingState(subscription);
-  if (state === 'complimentary' || state === 'trial' || state === 'paid') return null;
+  if (state === 'complimentary' || state === 'free' || state === 'trial' || state === 'paid') return null;
 
   const t = BILLING_COPY[lang].notice;
   const plan = PLANS[subscription.plan as PlanId];

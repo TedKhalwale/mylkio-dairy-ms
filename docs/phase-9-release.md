@@ -61,7 +61,7 @@ Not done: concurrent load from many phones at once, and a test over a real mobil
 
 - Neon's **history window on this project is 6 hours** (free plan). Point-in-time restore cannot recover from a mistake noticed the next day. **No snapshots exist.**
 - Phones hold their own copy plus a downloadable backup, and each phone can restore, which is a second safety net, but a phone that has never backed up and has gone offline is not covered.
-- **Before the pilot grows:** either move to a plan with a longer history window (7 days or more), or take a Neon snapshot on a schedule (at minimum before each database change and weekly). Until then, keep this risk in mind and remind farmers to use Settings, "Download backup".
+- **Decided 6 December 2026:** stay on the free plan and take snapshots before each database change and weekly. The routine is in `docs/backups.md`. Remind farmers to use Settings, "Download backup".
 - Test one real restore from a snapshot into a new branch before relying on it.
 
 ## 5. Tests on real phones (to do by a person)

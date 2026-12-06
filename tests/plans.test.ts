@@ -15,13 +15,15 @@ describe('plans', () => {
     });
   });
 
-  it('has the agreed prices', () => {
-    expect([PLANS.starter.priceKsh, PLANS.farmer.priceKsh, PLANS.farm_pro.priceKsh]).toEqual([700, 1300, 2800]);
+  it('has the agreed prices: Starter free, then Farmer and Farm Pro', () => {
+    expect([PLANS.starter.priceKsh, PLANS.farmer.priceKsh, PLANS.farm_pro.priceKsh]).toEqual([0, 1300, 2800]);
+    expect(TRIAL_DAYS).toBe(45);
   });
 
-  it('prices every self-serve plan above zero and in ascending order', () => {
+  it('prices every paid self-serve plan above zero and in ascending order', () => {
     const prices = PLAN_ORDER.map((id) => PLANS[id].priceKsh);
-    expect(prices.every((p) => p > 0)).toBe(true);
+    expect(prices.filter((p) => p === 0)).toHaveLength(1);
+    expect(prices.slice(1).every((p) => p > 0)).toBe(true);
     expect([...prices].sort((a, b) => a - b)).toEqual(prices);
   });
 
@@ -35,7 +37,7 @@ describe('plans', () => {
 
   it('writes the same prices into the FAQ sentence, with thousands separators', () => {
     const text = pricingSentence();
-    expect(text).toContain('KSh 700/month');
+    expect(text).toContain('Starter is free for up to 5 cows');
     expect(text).toContain('KSh 1,300/month');
     expect(text).toContain('KSh 2,800/month');
     expect(text).toMatch(/Custom plan/);

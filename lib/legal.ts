@@ -5,7 +5,7 @@
 
 import { SUPPORT_EMAIL } from './contact';
 
-export const LEGAL_UPDATED = '23 November 2026';
+export const LEGAL_UPDATED = '6 December 2026';
 
 export interface LegalSection { heading: string; paragraphs?: string[]; bullets?: string[] }
 export interface LegalDocument { title: string; summary: string; sections: LegalSection[] }
@@ -139,7 +139,7 @@ export const TERMS: LegalDocument = {
     {
       heading: 'Plans, the free trial and payment',
       bullets: [
-        'Every new farm starts with a 14-day free trial. Plans and monthly prices are shown on our website, in Kenya shillings.',
+        'The Starter plan is free for up to 5 cows. Farmer and Farm Pro start with a 45-day free trial. Plans and monthly prices are shown on our website, in Kenya shillings.',
         'We do not charge you automatically. You pay us (for example by M-Pesa) when you choose to, and our team records your payment. Your plan then runs to the date shown in Settings.',
         'If your free trial ends, or a payment is more than a week late, or you cancel, the symptom checker and the vet finder pause. Everything else keeps working. We never lock you out of your records: they stay available and you can always export them.',
         'The number of cows each plan covers is a guide. We may talk to you about a bigger plan if your herd grows, but we will not stop you recording your animals.',

@@ -23,7 +23,7 @@ export const contactSchema = z.object({
 }).strict();
 
 export const pricesSchema = z.object({
-  starter: z.number().int().min(1).max(1_000_000),
+  starter: z.number().int().min(0).max(1_000_000), // Starter is free: kept for old saved values, never shown
   farmer: z.number().int().min(1).max(1_000_000),
   farm_pro: z.number().int().min(1).max(1_000_000),
 }).strict();
@@ -104,7 +104,7 @@ export const phoneHref = (contact: SiteContact) => (digitsOnly(contact.phone).le
 
 /** The price of a plan, from the saved prices. */
 export const priceOf = (prices: SitePrices, plan: PlanId | string): number =>
-  (prices as Record<string, number>)[plan] ?? PLANS[plan as PlanId]?.priceKsh ?? 0;
+  plan === 'starter' ? 0 : (prices as Record<string, number>)[plan] ?? PLANS[plan as PlanId]?.priceKsh ?? 0;
 
 export const PLAN_IDS = PLAN_ORDER;
 

@@ -44,6 +44,19 @@ describe('where a farm stands', () => {
   });
 });
 
+describe('the free Starter plan', () => {
+  it('shows its trial while it runs, then is simply free: never ended, due or overdue', () => {
+    expect(billingState(sub('trial', 12, 'starter'), NOW)).toBe('trial');
+    expect(billingState(sub('trial', -1, 'starter'), NOW)).toBe('free');
+    expect(billingState(sub('active', -40, 'starter'), NOW)).toBe('free');
+    expect(billingState(sub('past_due', 3, 'starter'), NOW)).toBe('free');
+    expect(billingState(sub('cancelled', 3, 'starter'), NOW)).toBe('cancelled');
+    expect(needsFollowUp('free')).toBe(false);
+    expect(describeBilling(sub('active', -40, 'starter'), NOW)).toMatch(/Starter is free/);
+    expect(featuresFor(sub('active', -40, 'starter'), NOW)).toEqual(PLANS.starter.features);
+  });
+});
+
 describe('when the paid extras pause', () => {
   it('pauses them the moment a trial ends, with no grace', () => {
     expect(extrasLapsed(sub('trial', 1), NOW)).toBe(false);

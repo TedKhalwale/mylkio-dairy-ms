@@ -113,7 +113,7 @@ Cooperative data integrations, automated M-Pesa collection/reconciliation (the m
 
 **As built:**
 - **Sign-up is invitation-only during the pilot.** A farm can be created only with a code from the `SIGNUP_INVITE_CODES` setting (remove a code to revoke it). Codes should be long and random; wrong tries are limited (8 per account and 30 per network address in 15 minutes, see section 22).
-- Sign-up form: name, phone (M-Pesa), farm name, county, sub-county, email, password (12 or more characters), plan choice, agreement to Terms and Privacy. Every new farm gets a **14-day free trial** with the full Farmer feature set, and starts clean with no demo data.
+- Sign-up form: name, phone (M-Pesa), farm name, county, sub-county, email, password (12 or more characters), plan choice, agreement to Terms and Privacy. Every new farm gets a **45-day free trial** with the full Farmer feature set (14 days until 6 December 2026), and starts clean with no demo data. A Starter farm stays free after its trial.
 - **"Explore the demo farm"** on the sign-in box opens a local-only sample farm (Green Hills Dairy Farm, Nakuru) with a full previous month of deliveries, a statement and bills. Demo data never leaves the phone.
 - **Language switch (EN / SW)** is on the sign-in box and in the app header.
 - Email verification at sign-up is **off** for the pilot (Neon's shared sender supports codes, not links, and the app has no code-entry screen). Password reset by email is on (section 21).
@@ -214,7 +214,7 @@ Top cards: today's milk (and change vs recent average where data exists), milk s
 
 ## 8. Key User Workflows
 
-- **A. First-time farmer:** sign up with an invitation code, choose a plan (14-day trial), land on Home, record the first farm-total milk without adding cows.
+- **A. First-time farmer:** sign up with an invitation code, choose a plan (45-day trial; Starter is free), land on Home, record the first farm-total milk without adding cows.
 - **B. Daily milk recording:** Milk, enter litres by farm total or cow, saved on the device at once, uploaded when a connection exists.
 - **C. Cooperative payment cycle:** daily deliveries, then at statement time enter the co-op's figures; the form compares them with the farm's records and shows discrepancies; record the payment and allocate it.
 - **D. Vaccination follow-up:** log it, enter the vet's next due date, get the reminder, complete it and keep history.
@@ -293,7 +293,7 @@ Positioning: “Know your cows, your milk, and who owes you—in one simple plac
 
 | Plan | Price | Herd guide | Includes |
 | --- | --- | --- | --- |
-| Starter | 700 | up to 5 cows | Everything in the core app, emergency-signs guide, seasonal calendar |
+| Starter | Free (KSh 700 until 6 December 2026) | up to 5 cows | Everything in the core app, emergency-signs guide, seasonal calendar |
 | Farmer | 1,300 | up to 25 cows | Starter plus the symptom checker (hidden until a vet approves the guide) |
 | Farm Pro | 2,800 | no limit | Farmer plus the vet finder and **team logins** (owner plus five managers/workers) |
 | Custom | quoted per farm | no limit | Every Farm Pro feature; price, note and team size agreed per farm and set by an administrator. Never chosen at sign-up: the website and sign-up box show "Talk to us" |
@@ -318,7 +318,7 @@ Positioning: “Know your cows, your milk, and who owes you—in one simple plac
 
 The trial keeps the Farmer set. When a trial has ended, a payment is over 7 days late or the plan is cancelled, every paid extra pauses and the farm falls back to the Starter set; records stay readable and exportable. A feature the plan lacks shows one calm line where it would appear ("Cost per litre is part of the Farmer plan." with a link to Settings), never a pop-up. Plan descriptions on the website, sign-up box and Settings are generated from the same table and mark a feature "coming soon" until its screen is built (`FEATURES_COMING_SOON`, removed one by one as each ships), and the symptom checker "coming after vet review" until a vet approves it.
 
-A **14-day free trial** gives every new farm the Farmer features. Annual (10 months' price for 12) and quarterly options from the original hypothesis are **not built**: billing is monthly and recorded by hand. Pricing remains a validation hypothesis, not a validated willingness to pay. A saved price applies only to new subscriptions and plan changes; nobody is re-billed.
+A **45-day free trial** (14 days until 6 December 2026) gives every new farm the Farmer features; a Starter farm then stays on the free Starter plan. Annual (10 months' price for 12) and quarterly options from the original hypothesis are **not built**: billing is monthly and recorded by hand. Pricing remains a validation hypothesis, not a validated willingness to pay. A saved price applies only to new subscriptions and plan changes; nobody is re-billed.
 
 Cooperative partnership ideas (group onboarding days, co-branding, referral reward, aggregate dashboard, volume pricing after about 50 paying farmers) are **not built** and stay conditional on partner demand and farmer consent. Do not promise guaranteed yield or profits.
 
@@ -383,7 +383,7 @@ Onboarding completion, time to first milk record, weekly active farms and milk-r
 | --- | --- |
 | Backend | Neon Postgres and Neon Auth (replaced Supabase on 8 November 2026) |
 | Sync | One record at a time with an outbox, not whole categories; append-only money and milk records |
-| Billing | Manual: administrator records each payment received; no M-Pesa API; trial 14 days; 7-day grace |
+| Billing | Manual: administrator records each payment received; no M-Pesa API; trial 45 days (from migration 0017); Starter free; 7-day grace |
 | Records during non-payment | **Never locked or hidden.** Only paid extras (symptom checker, vet finder) pause |
 | Sign-up | Invitation-only farm creation during the pilot |
 | Vet guide | Rules-based, sourced, offline symptom checker (not AI); photo is for the vet, never analysed; hidden on production until a vet approves |
@@ -1420,11 +1420,12 @@ Goal: real farmers use Mylkio Farm every week, on real phones, with their data s
   - confirming the support phone number;
   - housekeeping: delete the old `before-0012` snapshot, rotate the database password, change the test-account passwords;
   - confirming that the morning phone reminder arrives on a real phone.
-- **Pricing decisions** (section 39.1, and the research):
-  - Starter's KSh 700 is about 10–14% of a 3-cow farm's margin. Choose between a lower price, a free records-only tier, or co-op-sponsored seats.
-  - Lengthen the trial from 14 to 30–45 days, so one co-op pay cycle is reconciled before paying.
-  - Consider a higher Farm Pro price above about 60 cows.
-  - Show the price in litres ("about a litre a day").
+- **Pricing decisions** (made 6 December 2026; built locally with migration 0017, not yet applied):
+  - **Starter is free**: records, reminders, offline use and export, up to 5 cows. It never comes due. (It was KSh 700, about 10–14% of a 3-cow farm's margin.)
+  - **The trial is 45 days**, so one co-op pay cycle is reconciled before paying. Farms on a trial when 0017 runs get 45 days from their start.
+  - **Farm Pro stays KSh 2,800**; revisit a large-herd price after the pilot.
+  - Still open: showing the price in litres ("about a litre a day"); co-op-sponsored seats come with Phase 13.
+- **Backups:** stay on Neon's free plan and take snapshots: one before every database change, and one weekly (`docs/backups.md`).
 - **Supervised pilots** with 10–30 farms in one county, measured with the farmer metrics in 42.1.
 - **Brand:** done. The company name is VersalyLabs on the website, in the app and in Privacy and Terms (changed 6 December 2026).
 - **Exit:** farmers complete the core workflows and come back after 30 and 90 days.

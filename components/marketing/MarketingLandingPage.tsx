@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { farmToday } from '@/lib/dates';
-import { PLANS, PLAN_ORDER, TRIAL_DAYS, formatKsh, type PlanId, type SelfServePlanId } from '@/lib/plans';
+import { PLANS, PLAN_ORDER, TRIAL_DAYS, planPriceLabel, type PlanId, type SelfServePlanId } from '@/lib/plans';
 import { hasDialableNumber } from '@/lib/contact';
 import { planFeatureLines } from '@/lib/plan-copy';
 import {
@@ -632,7 +632,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7"><SectionHeading title="Simple pricing for farms of every size." /></div>
             <p className="max-w-md text-lg leading-relaxed text-charcoal-light lg:col-span-5 lg:justify-self-end">
-              Every plan starts with a {TRIAL_DAYS}-day free trial. Pay monthly once it ends.
+              Starter is free. Farmer and Farm Pro start with a {TRIAL_DAYS}-day free trial; pay monthly once it ends.
             </p>
           </div>
           <div className="mt-12 grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-4">
@@ -650,8 +650,8 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
                   <p className={`mt-1 text-sm ${on ? 'text-white/75' : 'text-charcoal-muted'}`}>{copy.blurb}</p>
 
                   <p className={`mt-6 flex items-baseline gap-1.5 whitespace-nowrap border-y py-5 ${on ? 'border-white/15' : 'border-rule'}`}>
-                    <span className="font-display text-[2.25rem] font-bold leading-none tracking-tight tabular-nums">{formatKsh(priceOf(prices, id))}</span>
-                    <span className={`text-sm ${on ? "text-white/70" : "text-charcoal-muted"}`}>a month</span>
+                    <span className="font-display text-[2.25rem] font-bold leading-none tracking-tight tabular-nums">{planPriceLabel(priceOf(prices, id))}</span>
+                    <span className={`text-sm ${on ? "text-white/70" : "text-charcoal-muted"}`}>{priceOf(prices, id) > 0 ? 'a month' : 'for good'}</span>
                   </p>
 
                   <ul className="mt-6 flex-1 space-y-3">
@@ -664,7 +664,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
                   </ul>
 
                   <button onClick={() => startTrial(id)} className={`btn btn-lg mt-8 w-full ${on ? CHIT_BTN : 'btn-secondary'}`}>
-                    Start {TRIAL_DAYS}-day free trial
+                    {priceOf(prices, id) > 0 ? `Start ${TRIAL_DAYS}-day free trial` : 'Start free'}
                   </button>
                 </article>
               );

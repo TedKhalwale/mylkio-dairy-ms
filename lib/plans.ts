@@ -2,7 +2,9 @@
 // and admin screens. The database also stores the price when a farm is created or its plan changes
 // (`provision_farm` and `admin_update_subscription`); tests/plans.test.ts fails if the two disagree.
 
-import { extrasLapsed } from './billing';
+import { extrasLapsed, isFreePlan } from './billing';
+
+export { isFreePlan };
 import { formatKsh } from './money';
 
 export { formatKsh };
@@ -82,7 +84,8 @@ const FARM_PRO_FEATURES: PlanFeatures = {
 };
 
 export const PLANS: Record<PlanId, Plan> = {
-  starter: { id: 'starter', name: 'Starter', priceKsh: 700, cowLimit: 5, features: STARTER_FEATURES },
+  // Free: the farm records, reminders, offline use and export, for up to 5 cows. It never expires and never asks for payment.
+  starter: { id: 'starter', name: 'Starter', priceKsh: 0, cowLimit: 5, features: STARTER_FEATURES },
   farmer: { id: 'farmer', name: 'Farmer', priceKsh: 1300, cowLimit: 25, features: FARMER_FEATURES },
   farm_pro: { id: 'farm_pro', name: 'Farm Pro', priceKsh: 2800, cowLimit: null, features: FARM_PRO_FEATURES },
   // Quoted per farm: the real price lives on the farm's subscription (`monthlyPriceKsh`), so this one is 0.
@@ -126,10 +129,14 @@ export const canUse = (subscription: { plan: string; status?: string; renewsAt?:
   featuresFor(subscription)[feature];
 
 export const PLAN_ORDER: SelfServePlanId[] = ['starter', 'farmer', 'farm_pro'];
-export const TRIAL_DAYS = 14;
+/** Long enough for one co-op pay cycle to be reconciled before a farm pays (Phase 10 decision, 6 December 2026). */
+export const TRIAL_DAYS = 45;
 
-/** "KSh 700/month for up to 5 cows, KSh 1,300/month … and KSh 2,800/month …" for the FAQ. */
+/** A plan's price as people read it: "Free" for nothing, else "KSh 1,300". */
+export const planPriceLabel = (priceKsh: number, lang: 'en' | 'sw' = 'en') => (priceKsh > 0 ? formatKsh(priceKsh) : lang === 'sw' ? 'Bure' : 'Free');
+
+/** "Starter is free for up to 5 cows. Farmer is KSh 1,300/month … Farm Pro KSh 2,800/month …" for the FAQ. */
 export function pricingSentence(prices: Record<SelfServePlanId, number> = { starter: PLANS.starter.priceKsh, farmer: PLANS.farmer.priceKsh, farm_pro: PLANS.farm_pro.priceKsh }) {
   const { starter, farmer } = PLANS;
-  return `Plans start at ${formatKsh(prices.starter)}/month for up to ${starter.cowLimit} cows, ${formatKsh(prices.farmer)}/month for growing farms (up to ${farmer.cowLimit} cows), and ${formatKsh(prices.farm_pro)}/month for larger commercial herds. For a cooperative or a very large farm we quote a Custom plan: talk to us.`;
+  return `Starter is free for up to ${starter.cowLimit} cows: your farm records, reminders, working offline and export. Farmer is ${formatKsh(prices.farmer)}/month for growing farms (up to ${farmer.cowLimit} cows), and Farm Pro is ${formatKsh(prices.farm_pro)}/month for larger commercial herds. For a cooperative or a very large farm we quote a Custom plan: talk to us.`;
 }

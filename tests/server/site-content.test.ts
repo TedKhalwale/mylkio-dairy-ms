@@ -70,7 +70,7 @@ describe('plan prices', () => {
   it('record the built-in price on a new subscription until the administrator saves a different one', async () => {
     expect((await subscription('amina')).monthlyPriceKsh).toBe(1300);
     await adminUpdateSubscription(db, 'boss', await farmOf('baraka'), 'starter', 'active');
-    expect((await subscription('baraka')).monthlyPriceKsh).toBe(700);
+    expect((await subscription('baraka')).monthlyPriceKsh).toBe(0); // Starter is free
   });
 
   it('apply to new sign-ups and plan changes, never to existing subscriptions', async () => {
@@ -83,9 +83,10 @@ describe('plan prices', () => {
   });
 
   it('fall back to the built-in price if the saved value is damaged', async () => {
-    await pg.query(`update public.site_content set value = '{"starter":"cheap"}'::jsonb where key = 'prices'`);
-    const { rows } = await pg.query<{ p: number }>(`select public.plan_price('starter') as p`);
-    expect(rows[0].p).toBe(700);
+    await pg.query(`update public.site_content set value = '{"farmer":"cheap","starter":600}'::jsonb where key = 'prices'`);
+    const { rows } = await pg.query<{ p: number; s: number }>(`select public.plan_price('farmer') as p, public.plan_price('starter') as s`);
+    expect(rows[0].p).toBe(1300);
+    expect(rows[0].s).toBe(0); // Starter is free whatever was once saved for it
     await adminResetSiteContent(db, 'boss', 'prices');
   });
 });
@@ -102,7 +103,8 @@ describe('what the website accepts', () => {
 
   it('rejects prices that are not whole positive amounts', () => {
     expect(pricesSchema.safeParse({ starter: 500, farmer: 1000, farm_pro: 2500 }).success).toBe(true);
-    expect(pricesSchema.safeParse({ starter: 0, farmer: 1000, farm_pro: 2500 }).success).toBe(false);
+    expect(pricesSchema.safeParse({ starter: 0, farmer: 1000, farm_pro: 2500 }).success).toBe(true); // Starter is free
+    expect(pricesSchema.safeParse({ starter: 0, farmer: 0, farm_pro: 2500 }).success).toBe(false);
     expect(pricesSchema.safeParse({ starter: 50.5, farmer: 1000, farm_pro: 2500 }).success).toBe(false);
     expect(pricesSchema.safeParse({ starter: -5, farmer: 1000, farm_pro: 2500 }).success).toBe(false);
   });

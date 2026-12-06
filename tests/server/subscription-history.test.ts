@@ -47,7 +47,7 @@ describe('the history of plan, price and status changes', () => {
     await adminUpdateSubscription(db, 'boss', farmOf.baraka, 'custom', 'active', { monthlyPriceKsh: 9500, note: 'Quarterly invoice', teamLimit: 8 });
     const [row] = await history(farmOf.baraka);
     expect(describeChange(row.before, row.after)).toEqual([
-      'Plan: Starter to Custom', 'Status: Free trial to Paid', 'Price: KSh 700 a month to KSh 9,500 a month', 'Logins: the plan default to 8', 'Agreed with the farm: "Quarterly invoice"',
+      'Plan: Starter to Custom', 'Status: Free trial to Paid', 'Price: free to KSh 9,500 a month', 'Logins: the plan default to 8', 'Agreed with the farm: "Quarterly invoice"',
     ]);
     await adminUpdateSubscription(db, 'boss', farmOf.baraka, 'custom', 'active', { monthlyPriceKsh: 11_000 });
     const [again] = await history(farmOf.baraka);

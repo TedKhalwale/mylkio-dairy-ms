@@ -14,12 +14,13 @@ const plural = (n: number, one: string, many: (n: number) => string) => (n === 1
 export const BILLING_COPY = {
   en: {
     stateLabel: {
-      complimentary: 'Platform account', trial: 'Free trial', trial_ending: 'Trial ending soon', trial_ended: 'Trial ended',
+      complimentary: 'Platform account', free: 'Free plan', trial: 'Free trial', trial_ending: 'Trial ending soon', trial_ended: 'Trial ended',
       paid: 'Paid', due_soon: 'Payment due soon', overdue: 'Payment overdue', cancelled: 'Cancelled',
     },
     pill: { trial: 'Free trial', trial_ended: 'Trial ended', overdue: 'Payment overdue', cancelled: 'Cancelled', plan: (name: string) => `${name} Plan` },
     describe: {
       complimentary: 'Platform account',
+      free: 'Starter is free: your records, reminders, working offline and export, for as long as you like.',
       cancelled: 'This plan was cancelled. Your records are still here and you can export them.',
       trialUnknown: 'Free trial',
       trial: (left: number, date: string) => `Free trial: ${left <= 0 ? 'ends today' : `${plural(left, '1 day', (n) => `${n} days`)} left`} (ends ${date})`,
@@ -50,12 +51,13 @@ export const BILLING_COPY = {
   },
   sw: {
     stateLabel: {
-      complimentary: 'Akaunti ya jukwaa', trial: 'Majaribio bila malipo', trial_ending: 'Majaribio yanaisha karibuni', trial_ended: 'Majaribio yameisha',
+      complimentary: 'Akaunti ya jukwaa', free: 'Mpango wa bure', trial: 'Majaribio bila malipo', trial_ending: 'Majaribio yanaisha karibuni', trial_ended: 'Majaribio yameisha',
       paid: 'Imelipwa', due_soon: 'Malipo yanakaribia', overdue: 'Malipo yamechelewa', cancelled: 'Imefutwa',
     },
     pill: { trial: 'Majaribio bila malipo', trial_ended: 'Majaribio yameisha', overdue: 'Malipo yamechelewa', cancelled: 'Imefutwa', plan: (name: string) => `Mpango wa ${name}` },
     describe: {
       complimentary: 'Akaunti ya jukwaa',
+      free: 'Starter ni bure: rekodi zako, vikumbusho, kufanya kazi bila intaneti na kupakua data, kwa muda wote unaotaka.',
       cancelled: 'Mpango huu ulifutwa. Rekodi zako bado ziko hapa na unaweza kuzipakua.',
       trialUnknown: 'Majaribio bila malipo',
       trial: (left: number, date: string) => `Majaribio bila malipo: ${left <= 0 ? 'yanaisha leo' : `siku ${left} zimebaki`} (yanaisha ${date})`,

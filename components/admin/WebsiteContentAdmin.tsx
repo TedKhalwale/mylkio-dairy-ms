@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, ExternalLink, Plus, Trash2 } from 'lucide-react';
 import { buildFaqs, SAMPLE_TESTIMONIALS } from '@/components/marketing/content';
 import { SITE_CONTENT_CHANGED } from '@/components/site/SiteContentProvider';
-import { PLANS, PLAN_ORDER } from '@/lib/plans';
+import { PLANS, PLAN_ORDER, TRIAL_DAYS } from '@/lib/plans';
 import { formatKsh } from '@/lib/money';
 import {
   newItemId, type SiteContact, type SiteContent, type SiteContentKey, type SiteContentMeta, type SiteFaq, type SitePrices, type SiteTestimonial,
@@ -95,13 +95,13 @@ function PricesCard({ loaded, save, reset }: Parent) {
   return <Card title="Subscription prices" savedInfo={loaded.meta.prices ?? null} dirty={dirty} busy={card.busy} error={card.error} done={card.done}
     help="The monthly price of each plan, shown on the website, in the sign-up form and in the cost FAQ. New sign-ups and plan changes you make from the Accounts tab record the current price. Farms that already have a subscription keep the price they were given, so a change here never quietly re-bills anyone."
     onSave={() => void card.save(draft)} onReset={() => void card.reset()}>
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-      {PLAN_ORDER.map((id) => <label key={id}>
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      {PLAN_ORDER.filter((id) => id !== 'starter').map((id) => <label key={id}>
         <span className="field-label">{PLANS[id].name} (KSh per month)</span>
         <input className="field tabular-nums" inputMode="numeric" value={draft[id]} onChange={(e) => setDraft({ ...draft, [id]: Number(e.target.value.replace(/\D/g, '')) || 0 })} />
       </label>)}
     </div>
-    <p className="text-sm text-charcoal-muted">Trial length (14 days) and each plan&apos;s cow limit are fixed in the system, not set here.</p>
+    <p className="text-sm text-charcoal-muted">Starter is free. Trial length ({TRIAL_DAYS} days) and each plan&apos;s cow limit are fixed in the system, not set here.</p>
   </Card>;
 }
 

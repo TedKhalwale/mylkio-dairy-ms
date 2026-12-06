@@ -2,8 +2,8 @@
 
 ## Phase 1 baseline — 27 October 2026
 
-- Repository: https://github.com/versalylabs/mylkio-dairy-ms
-- Public deployment: https://mylkio-dairy-ms.vercel.app/
+- Repository: https://github.com/TedKhalwale/mylkio-dairy-ms
+- Public deployment: https://mylkio-dairy-ms-mu.vercel.app/
 - Baseline commit: `4d4aec2c9b1f4ebe9bf68698ad51dcbb0a2f14b9`.
 - Local `main` and remote `main` matched at inspection; working tree was clean.
 - Upgrade branch: `codex/phase-1-release-foundation`.

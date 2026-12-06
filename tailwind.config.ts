@@ -148,7 +148,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["var(--font-sans)", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
-        // Headlines use the same Versaly face as the body (Quicksand), set heavier and tighter.
+        // Headlines use the same VersalyLabs face as the body (Quicksand), set heavier and tighter.
         display: ["var(--font-sans)", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
       },
       // Fluid type: headings scale smoothly between a 320px phone and a wide desktop,

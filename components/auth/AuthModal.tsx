@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { AppStorage } from '@/lib/storage';
 import { SecureAuth } from '@/lib/auth-client';
-import { PLANS, PLAN_ORDER, TRIAL_DAYS, formatKsh } from '@/lib/plans';
+import { PLANS, PLAN_ORDER, TRIAL_DAYS, planPriceLabel } from '@/lib/plans';
 import { useSiteContent } from '@/components/site/SiteContentProvider';
 import { priceOf } from '@/lib/site-content';
 import { RESET_COPY, RESET_LINK_MINUTES } from '@/lib/password-reset';
@@ -338,7 +338,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         className={`min-h-16 rounded-xl border px-1.5 py-2 text-center transition-all ${plan === id ? 'border-sage bg-sage/10 ring-2 ring-sage/25' : 'border-ivory-border bg-white hover:border-sage-300'}`}
                       >
                         <span className="block whitespace-nowrap text-sm font-semibold text-charcoal">{PLANS[id].name}</span>
-                        <span className="block whitespace-nowrap text-sm font-bold tabular-nums text-sage">{formatKsh(priceOf(prices, id))}</span>
+                        <span className="block whitespace-nowrap text-sm font-bold tabular-nums text-sage">{planPriceLabel(priceOf(prices, id), lang === 'sw' ? 'sw' : 'en')}</span>
                       </button>
                     ))}
                   </div>

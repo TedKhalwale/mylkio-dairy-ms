@@ -10,11 +10,10 @@ import { TeamCard } from './TeamCard';
 import { PhoneRemindersCard } from './PhoneRemindersCard';
 import { FarmReportCard, type FarmReportData } from './FarmReportCard';
 import { ROLE_LABEL, ROLE_SUMMARY, canManageTeam, canSeeBilling, roleOrOwner } from '@/lib/team';
-import { PLANS, type PlanId } from '@/lib/plans';
+import { PLANS, planPriceLabel, type PlanId } from '@/lib/plans';
 import { billingState, describeBilling, stateLabel } from '@/lib/billing';
 import { BILLING_COPY } from '@/lib/app-copy';
 import { supportMessageHref } from '@/lib/contact';
-import { formatKsh } from '@/lib/money';
 import { PLAN_TEXT, planFeatureLines } from '@/lib/plan-copy';
 import { useSiteContent } from '@/components/site/SiteContentProvider';
 import { payMessage } from '@/components/billing/PlanNotice';
@@ -177,7 +176,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-bold text-charcoal">{bc.settings.planWord(plan ? plan.name : user.subscription.plan.replace('_', ' '))}</span>
-                  <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${billing === 'paid' || billing === 'complimentary' || billing === 'trial' ? 'bg-sage/10 text-sage' : 'bg-gold-subtle text-gold-600 border border-gold-border'}`}>
+                  <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${billing === 'paid' || billing === 'complimentary' || billing === 'free' || billing === 'trial' ? 'bg-sage/10 text-sage' : 'bg-gold-subtle text-gold-600 border border-gold-border'}`}>
                     {stateLabel(billing, lang === 'sw' ? 'sw' : 'en')}
                   </span>
                 </div>
@@ -186,8 +185,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 {user.subscription.plan === 'custom' && user.subscription.customNote && <p className="mt-1 text-xs text-charcoal-light">{user.subscription.customNote}</p>}
               </div>
               <div className="text-right">
-                <div className="whitespace-nowrap text-lg font-bold text-sage">{formatKsh(user.subscription.monthlyPriceKsh || 0)}{bc.settings.perMonth}</div>
-                <span className="text-xs text-charcoal-muted">{bc.settings.billedMonthly}</span>
+                <div className="whitespace-nowrap text-lg font-bold text-sage">{planPriceLabel(user.subscription.monthlyPriceKsh || 0, lang === 'sw' ? 'sw' : 'en')}{(user.subscription.monthlyPriceKsh || 0) > 0 ? bc.settings.perMonth : ''}</div>
+                {(user.subscription.monthlyPriceKsh || 0) > 0 && <span className="text-xs text-charcoal-muted">{bc.settings.billedMonthly}</span>}
               </div>
             </div>
             {plan && plan.cowLimit !== null && cowCount !== undefined && (

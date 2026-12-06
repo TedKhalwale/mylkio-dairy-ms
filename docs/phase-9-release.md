@@ -16,7 +16,7 @@ This is the record of what was checked, what was found, and what still needs a p
 | **Plan limits** | Symptom checker and vet finder are limited on the **server** (the vets route uses `featuresFor`), not only in the screens. |
 | **Database access** | Tables have no grants for anyone but the owner role, and the only roles are Neon's own plus the owner. The Neon Data API is not enabled, so nothing can reach the tables except through the app's server and its connection string. See the note below. |
 | **Secrets** | Production has exactly four variables (`DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, `SIGNUP_INVITE_CODES`), all stored as secrets and Production-only. `NEXT_PUBLIC_SHOW_DRAFT_VET_CONTENT` is **not** set there, so draft vet content cannot show. No keys or connection strings are in the repository or its history. |
-| **Neon Auth (production)** | Only `https://mylkio-dairy-ms.vercel.app` is trusted, "Allow Localhost" is off. |
+| **Neon Auth (production)** | Only `https://mylkio-dairy-ms-mu.vercel.app` is trusted, "Allow Localhost" is off. |
 | **Browser code** | No `innerHTML`, `eval` or `dangerouslySetInnerHTML` anywhere. The only outside host the app loads is the Unsplash stock photos. No `console.log` calls. Old plaintext-password accounts in a phone's storage are stripped of the password and removed on first sign-in. |
 | **Errors** | Database errors are never sent to the client (connection strings are removed from logs too). `/api/health` shows technical detail only outside production. |
 | **Uploads and size** | Request bodies are size-capped while reading, not just by the declared length; records over 1 MB and batches over 500 operations are refused. Enquiry form has a honeypot, strict fields and a database rate limit. |
@@ -61,7 +61,7 @@ Not done: concurrent load from many phones at once, and a test over a real mobil
 
 - Neon's **history window on this project is 6 hours** (free plan). Point-in-time restore cannot recover from a mistake noticed the next day. **No snapshots exist.**
 - Phones hold their own copy plus a downloadable backup, and each phone can restore, which is a second safety net, but a phone that has never backed up and has gone offline is not covered.
-- **Before the pilot grows:** either move to a plan with a longer history window (7 days or more), or take a Neon snapshot on a schedule (at minimum before each database change and weekly). Until then, keep this risk in mind and remind farmers to use Settings, "Download backup".
+- **Decided 6 December 2026:** stay on the free plan and take snapshots before each database change and weekly. The routine is in `docs/backups.md`. Remind farmers to use Settings, "Download backup".
 - Test one real restore from a snapshot into a new branch before relying on it.
 
 ## 5. Tests on real phones (to do by a person)

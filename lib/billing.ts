@@ -13,12 +13,16 @@
 import { BILLING_COPY, type Lang } from './app-copy';
 import { formatKshPerMonth } from './money';
 
+/** The plans that cost nothing and so are never due or overdue: Starter. */
+export const isFreePlan = (plan: string | undefined) => plan === 'starter';
+
 export const SOON_DAYS = 7;
 /** How long after the paid-until date the extras keep working. Trials get none. */
 export const GRACE_DAYS = 7;
 
 export type BillingState =
   | 'complimentary' // the platform's own account: no plan to pay for
+  | 'free' // the free Starter plan (after its trial, if any): nothing is ever due
   | 'trial'
   | 'trial_ending'
   | 'trial_ended'
@@ -46,6 +50,8 @@ export function billingState(subscription: BillingSubscription | null | undefine
   if (!subscription || subscription.plan === 'admin') return 'complimentary';
   if (subscription.status === 'cancelled') return 'cancelled';
   const left = daysLeft(subscription, now);
+  // Starter is free: during its trial it shows the trial (with the Farmer extras); after it, simply "free".
+  if (isFreePlan(subscription.plan) && !(subscription.status === 'trial' && (left === null || left >= 0))) return 'free';
   if (subscription.status === 'trial') {
     if (left === null) return 'trial';
     return left < 0 ? 'trial_ended' : left <= SOON_DAYS ? 'trial_ending' : 'trial';
@@ -84,6 +90,7 @@ export function describeBilling(subscription: BillingSubscription, now: Date = n
   const d = BILLING_COPY[lang].describe;
   switch (state) {
     case 'complimentary': return d.complimentary;
+    case 'free': return d.free;
     case 'cancelled': return d.cancelled;
     case 'trial':
     case 'trial_ending': return left === null ? d.trialUnknown : d.trial(left, date);

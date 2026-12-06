@@ -22,7 +22,7 @@ const day = (value: unknown) => {
     ? new Intl.DateTimeFormat('en-KE', { timeZone: 'Africa/Nairobi', day: 'numeric', month: 'short', year: 'numeric' }).format(time)
     : 'none';
 };
-const money = (value: unknown) => (typeof value === 'number' ? `${formatKsh(value)} a month` : 'none');
+const money = (value: unknown) => (typeof value === 'number' ? (value === 0 ? 'free' : `${formatKsh(value)} a month`) : 'none');
 
 /** The lines that changed, in a fixed order. Nothing for a key that did not change. */
 export function describeChange(before: Record<string, unknown>, after: Record<string, unknown>): string[] {

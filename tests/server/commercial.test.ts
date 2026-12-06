@@ -45,6 +45,11 @@ describe('who may use the commercial tools', () => {
 });
 
 describe('recording a payment', () => {
+  it('gives a new farm a 45-day trial, and Starter costs nothing', async () => {
+    expect(await renewsOn(farmOf.amina)).toBe(day(45));
+    expect((await sub(farmOf.baraka) as unknown as { monthlyPriceKsh: number }).monthlyPriceKsh).toBe(0);
+  });
+
   it('turns a trial into a paid plan and starts the paid month where the trial ends', async () => {
     const trialEnds = await renewsOn(farmOf.amina);
     expect((await sub(farmOf.amina)).status).toBe('trial');

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { farmToday } from '@/lib/dates';
-import { PLANS, PLAN_ORDER, TRIAL_DAYS, formatKsh, type PlanId, type SelfServePlanId } from '@/lib/plans';
+import { PLANS, PLAN_ORDER, TRIAL_DAYS, planPriceLabel, type PlanId, type SelfServePlanId } from '@/lib/plans';
 import { hasDialableNumber } from '@/lib/contact';
 import { planFeatureLines } from '@/lib/plan-copy';
 import {
@@ -51,7 +51,7 @@ const PLAN_COPY: Record<SelfServePlanId, { headline: string; blurb: string; poin
 const CUSTOM_PLAN_SUBJECT = 'Custom plan:';
 
 const checklistText = (contact: { phone: string; email: string }) => `MYLKIO FREE DAIRY FARM RECORD-KEEPING CHECKLIST
-Developed by Versaly Labs for Kenyan Dairy Farmers
+Developed by VersalyLabs for Kenyan Dairy Farmers
 ==================================================
 
 DAILY OPERATIONS:
@@ -283,7 +283,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-chit font-display text-xl font-bold text-forest">M</span>
             <span className="leading-tight">
               <span className={`block font-display text-xl font-bold tracking-tight ${solidHeader ? 'text-charcoal' : 'text-white'}`}>Mylkio</span>
-              <span className={`hidden whitespace-nowrap text-xs font-semibold xl:block ${solidHeader ? 'text-charcoal-muted' : 'text-white/70'}`}>by Versaly, for Kenyan dairy</span>
+              <span className={`hidden whitespace-nowrap text-xs font-semibold xl:block ${solidHeader ? 'text-charcoal-muted' : 'text-white/70'}`}>by VersalyLabs, for Kenyan dairy</span>
             </span>
           </a>
 
@@ -632,7 +632,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7"><SectionHeading title="Simple pricing for farms of every size." /></div>
             <p className="max-w-md text-lg leading-relaxed text-charcoal-light lg:col-span-5 lg:justify-self-end">
-              Every plan starts with a {TRIAL_DAYS}-day free trial. Pay monthly once it ends.
+              Starter is free. Farmer and Farm Pro start with a {TRIAL_DAYS}-day free trial; pay monthly once it ends.
             </p>
           </div>
           <div className="mt-12 grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-4">
@@ -650,8 +650,8 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
                   <p className={`mt-1 text-sm ${on ? 'text-white/75' : 'text-charcoal-muted'}`}>{copy.blurb}</p>
 
                   <p className={`mt-6 flex items-baseline gap-1.5 whitespace-nowrap border-y py-5 ${on ? 'border-white/15' : 'border-rule'}`}>
-                    <span className="font-display text-[2.25rem] font-bold leading-none tracking-tight tabular-nums">{formatKsh(priceOf(prices, id))}</span>
-                    <span className={`text-sm ${on ? "text-white/70" : "text-charcoal-muted"}`}>a month</span>
+                    <span className="font-display text-[2.25rem] font-bold leading-none tracking-tight tabular-nums">{planPriceLabel(priceOf(prices, id))}</span>
+                    <span className={`text-sm ${on ? "text-white/70" : "text-charcoal-muted"}`}>{priceOf(prices, id) > 0 ? 'a month' : 'for good'}</span>
                   </p>
 
                   <ul className="mt-6 flex-1 space-y-3">
@@ -664,7 +664,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
                   </ul>
 
                   <button onClick={() => startTrial(id)} className={`btn btn-lg mt-8 w-full ${on ? CHIT_BTN : 'btn-secondary'}`}>
-                    Start {TRIAL_DAYS}-day free trial
+                    {priceOf(prices, id) > 0 ? `Start ${TRIAL_DAYS}-day free trial` : 'Start free'}
                   </button>
                 </article>
               );
@@ -884,7 +884,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-chit font-display text-xl font-bold text-forest">M</span>
                 <span className="font-display text-xl font-bold">Mylkio</span>
               </div>
-              <p className="mt-4 max-w-xs leading-relaxed text-white/70">Smarter dairy farming, made simple. Mylkio is developed by Versaly, building practical software for Kenyan dairy farmers.</p>
+              <p className="mt-4 max-w-xs leading-relaxed text-white/70">Smarter dairy farming, made simple. Mylkio is developed by VersalyLabs, building practical software for Kenyan dairy farmers.</p>
             </div>
             <nav aria-label="Footer">
               <p className="font-bold text-chit">Explore</p>
@@ -903,7 +903,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
             </div>
           </div>
           <div className="mt-12 flex flex-col gap-2 border-t border-white/15 pt-6 text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between">
-            <span>© {new Date().getFullYear()} Mylkio by Versaly. Built for Kenyan dairy farmers.</span>
+            <span>© {new Date().getFullYear()} Mylkio by VersalyLabs. Built for Kenyan dairy farmers.</span>
             <span className="flex flex-wrap gap-x-5 gap-y-1">
               <a href="/privacy" className="link-slide whitespace-nowrap hover:text-white">Privacy notice</a>
               <a href="/terms" className="link-slide whitespace-nowrap hover:text-white">Terms of use</a>

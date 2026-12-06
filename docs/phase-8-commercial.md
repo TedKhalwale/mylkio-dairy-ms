@@ -52,7 +52,7 @@ On the administration screen, before the account list:
 ## Before this is relied on
 
 - **Lawyer's review.** The Privacy notice and Terms were written from what the system does, in plain language. They have not been reviewed by a lawyer. The limit on liability (three months of fees) and the "not veterinary advice" wording are the parts most worth a lawyer's eye.
-- **Data Protection Act registration.** A business that handles personal data in Kenya normally has to register with the Office of the Data Protection Commissioner as a data controller or processor. That is a task for Versaly, not something the code can do.
+- **Data Protection Act registration.** A business that handles personal data in Kenya normally has to register with the Office of the Data Protection Commissioner as a data controller or processor. That is a task for VersalyLabs, not something the code can do.
 - **Cross-border transfer.** Data is held in Frankfurt (Neon, `aws-eu-central-1`). Moving a Neon project to another region means a new project and a data copy. The notice discloses this; confirm with your lawyer that it is enough.
 - **The support phone number on the website** (`+254 184 129145`) does not look like a Kenyan mobile or landline format. Check it is correct: farmers are told to message it to pay.
 

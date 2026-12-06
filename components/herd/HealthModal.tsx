@@ -2,7 +2,9 @@
 
 import React, { useState } from 'react';
 import { Cow, HealthEvent, HealthEventType, Language } from '@/types';
-import { addDays, farmToday } from '@/lib/dates';
+import { addDays, farmToday, formatFarmDate } from '@/lib/dates';
+import { givenAfterExpiry, milkSafeFrom } from '@/lib/medicines';
+import { MEDICINE_COPY } from '@/lib/medicine-copy';
 import { translations } from '@/lib/translations';
 import { X, Check, Stethoscope, AlertTriangle, ShieldAlert } from 'lucide-react';
 
@@ -33,11 +35,16 @@ export const HealthModal: React.FC<HealthModalProps> = ({
   const [costKSh, setCostKSh] = useState('');
   const [nextDueDate, setNextDueDate] = useState('');
   const [hasWithdrawal, setHasWithdrawal] = useState(false);
-  const [withdrawalDays, setWithdrawalDays] = useState('3');
+  // No default: the days come from the medicine label or the vet, never from Mylkio.
+  const [withdrawalDays, setWithdrawalDays] = useState('');
+  const [batchNumber, setBatchNumber] = useState('');
+  const [expiryDate, setExpiryDate] = useState('');
+  const [boughtFrom, setBoughtFrom] = useState('');
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
 
   const selectedCow = cows.find((c) => c.id === cowId) || cows[0];
+  const mt = MEDICINE_COPY[lang];
 
   if (!isOpen) return null;
 
@@ -57,6 +64,10 @@ export const HealthModal: React.FC<HealthModalProps> = ({
       setError(lang === 'sw' ? 'Weka dawa au uchunguzi wa ugonjwa' : 'Please provide medication name or diagnosis');
       return;
     }
+    if (hasWithdrawal && !(parseInt(withdrawalDays) > 0)) {
+      setError(mt.withdrawalNeeded);
+      return;
+    }
 
     onSave({
       cowId: selectedCow.id,
@@ -72,6 +83,9 @@ export const HealthModal: React.FC<HealthModalProps> = ({
       withdrawalDays: hasWithdrawal ? parseInt(withdrawalDays) : undefined,
       withdrawalEndDate: hasWithdrawal ? computedWithdrawalEndDate : undefined,
       isWithdrawalActive: hasWithdrawal,
+      batchNumber: batchNumber.trim() || undefined,
+      expiryDate: expiryDate || undefined,
+      boughtFrom: boughtFrom.trim() || undefined,
       notes: notes.trim() || undefined,
     });
 
@@ -82,6 +96,10 @@ export const HealthModal: React.FC<HealthModalProps> = ({
     setCostKSh('');
     setNextDueDate('');
     setHasWithdrawal(false);
+    setWithdrawalDays('');
+    setBatchNumber('');
+    setExpiryDate('');
+    setBoughtFrom('');
     setNotes('');
     setError('');
     onClose();
@@ -221,6 +239,29 @@ export const HealthModal: React.FC<HealthModalProps> = ({
             </div>
           </div>
 
+          {medicineName.trim() && (
+            <div className="space-y-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div>
+                  <label htmlFor="med-batch" className="field-label">{mt.batchNumber}</label>
+                  <input id="med-batch" type="text" value={batchNumber} onChange={(e) => setBatchNumber(e.target.value)} className="field" autoComplete="off" />
+                </div>
+                <div>
+                  <label htmlFor="med-expiry" className="field-label">{mt.expiryDate}</label>
+                  <input id="med-expiry" type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} className="field" />
+                </div>
+                <div>
+                  <label htmlFor="med-bought" className="field-label">{mt.boughtFrom}</label>
+                  <input id="med-bought" type="text" value={boughtFrom} onChange={(e) => setBoughtFrom(e.target.value)} placeholder="e.g. Rongai Agrovet" className="field" />
+                </div>
+              </div>
+              <p className="text-xs text-charcoal-muted">{mt.batchHint}</p>
+              {givenAfterExpiry({ date, expiryDate: expiryDate || undefined }) && (
+                <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm font-semibold text-rose-900">{mt.expiredWarning}</p>
+              )}
+            </div>
+          )}
+
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="field-label">
@@ -267,13 +308,16 @@ export const HealthModal: React.FC<HealthModalProps> = ({
               <div className="space-y-2 pt-1 border-t border-rose-200/60">
                 <div className="flex items-center gap-3">
                   <div className="w-32">
-                    <label className="block text-xs font-semibold text-rose-800 mb-1">
-                      {lang === 'sw' ? 'Idadi ya Siku' : 'Withdrawal Days'}
+                    <label htmlFor="withdrawal-days" className="block text-xs font-semibold text-rose-800 mb-1">
+                      {mt.withdrawalDays}
                     </label>
                     <input
+                      id="withdrawal-days"
                       type="number"
+                      inputMode="numeric"
                       min="1"
-                      max="30"
+                      max="60"
+                      required
                       value={withdrawalDays}
                       onChange={(e) => setWithdrawalDays(e.target.value)}
                       className="w-full px-3 py-1.5 rounded-lg border border-rose-300 focus:ring-2 focus:ring-rose-500 text-xs font-bold bg-white"
@@ -281,18 +325,14 @@ export const HealthModal: React.FC<HealthModalProps> = ({
                   </div>
 
                   <div className="flex-1">
-                    <label className="block text-xs font-semibold text-rose-800 mb-1">
-                      {lang === 'sw' ? 'Maziwa Salama Tarehe' : 'Safe to Sell After'}
-                    </label>
-                    <div className="px-3 py-1.5 rounded-lg border border-rose-300 bg-white text-xs font-extrabold text-rose-700">
-                      {computedWithdrawalEndDate || 'Calculate...'}
+                    <p className="mb-1 block text-xs font-semibold text-rose-800">&nbsp;</p>
+                    <div className="px-3 py-1.5 rounded-lg border border-rose-300 bg-white text-xs font-extrabold text-rose-700" aria-live="polite">
+                      {computedWithdrawalEndDate ? mt.safeFrom(formatFarmDate(milkSafeFrom({ withdrawalEndDate: computedWithdrawalEndDate })!, lang)) : '…'}
                     </div>
                   </div>
                 </div>
 
-                <p className="text-xs text-rose-700 italic">
-                  Warning: Milk from this animal must not be sold to cooperatives or customers during this window.
-                </p>
+                <p className="text-xs text-rose-700">{mt.withdrawalHelp}</p>
               </div>
             )}
           </div>

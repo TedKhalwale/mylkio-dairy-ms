@@ -202,6 +202,10 @@ export interface HealthEvent {
   withdrawalDays?: number; // Milk withdrawal days
   withdrawalEndDate?: string;
   isWithdrawalActive?: boolean;
+  /** The medicine batch log (optional): batch number and expiry from the pack, and where it was bought. */
+  batchNumber?: string;
+  expiryDate?: string;
+  boughtFrom?: string;
   notes?: string;
   createdAt: string;
   recordedBy?: RecordedBy;

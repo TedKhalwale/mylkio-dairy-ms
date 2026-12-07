@@ -6,6 +6,8 @@ import { CowDetailModal } from './CowDetailModal';
 import { VetGuide } from './VetGuide';
 import { ServiceSuccessCard } from './ServiceSuccessCard';
 import { MedicineLogCard } from './MedicineLogCard';
+import { MastitisLogCard } from './MastitisLogCard';
+import { MASTITIS_COPY } from '@/lib/mastitis-copy';
 import { VaccinationStatusCard } from './VaccinationCards';
 import { milkSafeFrom } from '@/lib/medicines';
 import { MEDICINE_COPY } from '@/lib/medicine-copy';
@@ -524,7 +526,8 @@ export const HerdView: React.FC<HerdViewProps> = ({
                         </span>
                       </div>
 
-                      {(h.type !== 'routine_check' || h.medicineName || h.diagnosis) && (
+                      {h.cmt && <div className="text-xs font-medium text-gray-700">{MASTITIS_COPY[lang].result(h.cmt)}</div>}
+                      {h.type !== 'mastitis_test' && (h.type !== 'routine_check' || h.medicineName || h.diagnosis) && (
                         <div className="text-xs text-gray-700 font-medium">
                           Medicine: <strong>{h.medicineName || 'N/A'}</strong>
                           {h.diagnosis && <span> • Diagnosis: {h.diagnosis}</span>}
@@ -582,6 +585,7 @@ export const HerdView: React.FC<HerdViewProps> = ({
 
       {/* SUB-TAB 3: BREEDING & REPRODUCTION */}
       {activeSubTab === 'health' && <VaccinationStatusCard cows={cows} events={healthEvents} today={farmToday()} lang={lang} />}
+      {activeSubTab === 'health' && <MastitisLogCard cows={cows} events={healthEvents} lang={lang} onSave={onSaveHealthEvent} />}
       {activeSubTab === 'health' && <MedicineLogCard events={healthEvents} lang={lang} />}
 
       {activeSubTab === 'breeding' && <ServiceSuccessCard breeding={breedingEvents} today={farmToday()} subscription={subscription} lang={lang} />}

@@ -15,6 +15,7 @@ export const HEALTH_TYPE_LABEL: Record<HealthEventType, string> = {
   treatment: 'Treatment',
   deworming: 'Deworming',
   routine_check: 'Health check',
+  mastitis_test: 'Mastitis test',
 };
 
 export const healthTypeLabel = (type: HealthEventType) => HEALTH_TYPE_LABEL[type] ?? type;

@@ -202,7 +202,12 @@ export interface PaymentRecord {
 /** What a vaccination protects against (lib/vaccinations.ts). */
 export type VaccineDisease = 'fmd' | 'lsd' | 'anthrax' | 'blackquarter' | 'brucellosis' | 'ecf' | 'rvf' | 'other';
 
-export type HealthEventType = 'vaccination' | 'treatment' | 'deworming' | 'routine_check';
+export type HealthEventType = 'vaccination' | 'treatment' | 'deworming' | 'routine_check' | 'mastitis_test';
+
+/** Udder quarters: front left, front right, rear left, rear right. */
+export type Quarter = 'fl' | 'fr' | 'rl' | 'rr';
+/** California Mastitis Test score: negative, trace, 1 (weak positive), 2, 3 (strong positive). */
+export type CmtScore = 'n' | 't' | '1' | '2' | '3';
 
 export interface HealthEvent {
   id: string;
@@ -226,6 +231,8 @@ export interface HealthEvent {
   boughtFrom?: string;
   /** Vaccinations: the disease, picked on the form (older records are read from the vaccine name). */
   vaccineFor?: VaccineDisease;
+  /** Mastitis tests (CMT): the score for each quarter. */
+  cmt?: Record<Quarter, CmtScore>;
   notes?: string;
   createdAt: string;
   recordedBy?: RecordedBy;

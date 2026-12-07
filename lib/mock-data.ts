@@ -31,6 +31,11 @@ export const initialFarm: Farm = {
   operatingStyle: 'individual',
   preferredLanguage: 'en',
   currency: 'KSh',
+  // Feed in store: hay runs short of the dry season, silage lasts.
+  fodderStock: [
+    { feedType: 'hay', unit: 'bale', quantity: 60, countedOn: addDays(farmToday(), -5), dailyUse: 3 },
+    { feedType: 'silage', unit: 'kg', quantity: 12_000, countedOn: addDays(farmToday(), -5), dailyUse: 40 },
+  ],
   createdAt: '2026-10-01T08:00:00Z',
 };
 

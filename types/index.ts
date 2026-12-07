@@ -12,7 +12,20 @@ export interface Farm {
   operatingStyle: OperatingStyle;
   preferredLanguage: Language;
   currency: string; // Default: 'KSh'
+  /** Feed in store, one count per feed type (Finance, days of feed left). Kept on the farm record: no new kind of record. */
+  fodderStock?: FodderStock[];
   createdAt: string;
+}
+
+/** A count of one feed in store, and how much of it the herd uses a day, in the same unit. */
+export interface FodderStock {
+  feedType: FeedType;
+  unit: FeedUnit;
+  /** How much was in store on `countedOn`. */
+  quantity: number;
+  /** YYYY-MM-DD */
+  countedOn: string;
+  dailyUse: number;
 }
 
 export type CowStatus = 

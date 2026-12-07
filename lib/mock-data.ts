@@ -558,6 +558,15 @@ initialPayments.push(
 );
 
 export const initialHealthEvents: HealthEvent[] = [
+  // Toto the calf: weighed at birth and since, weaned at 12 weeks.
+  ...([['2026-08-01', 38], ['2026-09-15', 70], ['2026-11-20', 101]] as const).map(([date, weightKg]) => ({
+    id: `health-weigh-${date}`, farmId: 'farm-green-hills', cowId: 'cow-8', cowTag: 'GH-08', cowName: 'Toto',
+    date, type: 'weighing' as const, weightKg, createdAt: `${date}T08:00:00Z`,
+  })),
+  {
+    id: 'health-wean-1', farmId: 'farm-green-hills', cowId: 'cow-8', cowTag: 'GH-08', cowName: 'Toto',
+    date: '2026-10-24', type: 'weaning', createdAt: '2026-10-24T08:00:00Z',
+  },
   // Mastitis tests (CMT): Amani's rear left was positive after her treatment and again this week.
   {
     id: 'health-cmt-1', farmId: 'farm-green-hills', cowId: 'cow-4', cowTag: 'GH-04', cowName: 'Amani',

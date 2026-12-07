@@ -202,7 +202,7 @@ export interface PaymentRecord {
 /** What a vaccination protects against (lib/vaccinations.ts). */
 export type VaccineDisease = 'fmd' | 'lsd' | 'anthrax' | 'blackquarter' | 'brucellosis' | 'ecf' | 'rvf' | 'other';
 
-export type HealthEventType = 'vaccination' | 'treatment' | 'deworming' | 'routine_check' | 'mastitis_test';
+export type HealthEventType = 'vaccination' | 'treatment' | 'deworming' | 'routine_check' | 'mastitis_test' | 'weighing' | 'weaning';
 
 /** Udder quarters: front left, front right, rear left, rear right. */
 export type Quarter = 'fl' | 'fr' | 'rl' | 'rr';
@@ -233,6 +233,8 @@ export interface HealthEvent {
   vaccineFor?: VaccineDisease;
   /** Mastitis tests (CMT): the score for each quarter. */
   cmt?: Record<Quarter, CmtScore>;
+  /** Weighings: the animal's weight in kg (a tape or a scale). */
+  weightKg?: number;
   notes?: string;
   createdAt: string;
   recordedBy?: RecordedBy;

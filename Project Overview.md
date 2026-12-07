@@ -1450,7 +1450,7 @@ Goal: each paid plan saves a farm more than it costs. Mostly Farmer and Farm Pro
 | M-Pesa billing: STK push or paybill, weekly, monthly, annual or seasonal plans, a dry-season pause | All | M | Billing (section 23) |
 | Backlog from section 30 | Mixed | S each | Existing screens |
 
-The section 30 backlog items are: an undo button for allocations; household delivery calendars and skipped deliveries; calf weights and weaning; leaving a farm and transferring ownership; per-person activity reports; a database role with row-level security.
+The section 30 backlog items are: an undo button for allocations; household delivery calendars and skipped deliveries; calf weights and weaning (**built 7 December 2026**, `docs/calf-weights.md`); leaving a farm and transferring ownership; per-person activity reports; a database role with row-level security.
 
 - **Do not build:** a ration calculator; AI or photo diagnosis; in-house loans or insurance.
 - **Exit:** paying farms use the Farmer features weekly, and fewer farms cancel after the trial.

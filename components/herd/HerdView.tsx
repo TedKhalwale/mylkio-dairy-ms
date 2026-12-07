@@ -8,6 +8,9 @@ import { ServiceSuccessCard } from './ServiceSuccessCard';
 import { MedicineLogCard } from './MedicineLogCard';
 import { MastitisLogCard } from './MastitisLogCard';
 import { MASTITIS_COPY } from '@/lib/mastitis-copy';
+import { CALF_COPY } from '@/lib/calf-copy';
+import { NOT_MEDICINE } from '@/lib/calves';
+import { CalvesCard } from './CalvesCard';
 import { VaccinationStatusCard } from './VaccinationCards';
 import { milkSafeFrom } from '@/lib/medicines';
 import { MEDICINE_COPY } from '@/lib/medicine-copy';
@@ -457,6 +460,8 @@ export const HerdView: React.FC<HerdViewProps> = ({
         </div>
       )}
 
+      {activeSubTab === 'registry' && <CalvesCard cows={cows} events={healthEvents} lang={lang} onSave={onSaveHealthEvent} />}
+
       {/* SUB-TAB 2: HEALTH & TREATMENTS */}
       {activeSubTab === 'health' && (
         <div className="space-y-4">
@@ -527,7 +532,8 @@ export const HerdView: React.FC<HerdViewProps> = ({
                       </div>
 
                       {h.cmt && <div className="text-xs font-medium text-gray-700">{MASTITIS_COPY[lang].result(h.cmt)}</div>}
-                      {h.type !== 'mastitis_test' && (h.type !== 'routine_check' || h.medicineName || h.diagnosis) && (
+                      {h.weightKg !== undefined && <div className="text-xs font-medium text-gray-700">{CALF_COPY[lang].weight(h.weightKg)}</div>}
+                      {!NOT_MEDICINE.has(h.type) && (h.type !== 'routine_check' || h.medicineName || h.diagnosis) && (
                         <div className="text-xs text-gray-700 font-medium">
                           Medicine: <strong>{h.medicineName || 'N/A'}</strong>
                           {h.diagnosis && <span> • Diagnosis: {h.diagnosis}</span>}

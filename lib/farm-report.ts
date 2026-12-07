@@ -80,7 +80,7 @@ export function herdToday(cows: Cow[]): HerdToday {
   };
 }
 
-const sumKnown = (values: (number | null)[]) => {
+export const sumKnown = (values: (number | null)[]) => {
   const known = values.filter((v): v is number => v !== null);
   return known.length ? Math.round(known.reduce((s, v) => s + v, 0) * 100) / 100 : null;
 };

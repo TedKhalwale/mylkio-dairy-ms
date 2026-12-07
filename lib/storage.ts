@@ -403,6 +403,7 @@ export const AppStorage = {
       farmId: targetFarmId,
       synced: false,
       createdAt,
+      recordedBy: recorder(),
     };
     this.saveTenantData(STORAGE_KEYS.DELIVERIES_PREFIX, targetFarmId, [newDelivery, ...deliveries]);
     const receipt = receiptForDelivery(newDelivery, createdAt);
@@ -467,6 +468,7 @@ export const AppStorage = {
       farmId: targetFarmId,
       synced: false,
       createdAt: new Date().toISOString(),
+      recordedBy: recorder(),
     };
     this.saveTenantData(STORAGE_KEYS.PAYMENTS_PREFIX, targetFarmId, [newPayment, ...payments]);
     if (allocateTo) {
@@ -786,6 +788,7 @@ export const AppStorage = {
       id: crypto.randomUUID(),
       farmId: targetFarmId,
       createdAt: new Date().toISOString(),
+      recordedBy: recorder(),
     };
     const updated = [newExpense, ...expenses];
     this.saveTenantData(STORAGE_KEYS.EXPENSES_PREFIX, targetFarmId, updated);

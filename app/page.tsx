@@ -679,7 +679,7 @@ export default function Home() {
           user={currentUser}
           cowCount={liveCowCount(cows)}
           storage={{ recordCount: totalRecords, cows, onDownloadBackup: handleDownloadBackup, onShrinkPhotos: handleShrinkPhotos }}
-          reportData={{ cows, buyers: ledgerBuyers, milk: milkEntries, deliveries, payments, expenses }}
+          reportData={{ cows, buyers: ledgerBuyers, milk: milkEntries, deliveries, payments, expenses, health: healthEvents, breeding: breedingEvents }}
           onLogout={handleLogout}
         />
       )}

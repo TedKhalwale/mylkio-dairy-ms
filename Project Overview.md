@@ -480,7 +480,7 @@ Product owner: VersalyLabs. Brand note: verify “Mylkio” trademark, domain, a
 - The owner can change a role (effective immediately on the server) or remove a person (access ends immediately; what they recorded stays). A person already on a farm cannot join another until removed.
 - **Plan limit:** Farm Pro and Custom, owner plus five (six logins) by default; a Custom farm can have its own number, set by an administrator. Open invitations count. Starter and Farmer see an upgrade note. The limit lives in `team_limit()` / `team_limit_for_farm()` (SQL) and `TEAM_LOGINS` / `teamLoginsFor()` (`lib/team.ts`); change both together. Error code `MY402` means "plan full" (HTTP 409).
 - Administration lists and counts **owners only**, so a farm with four logins is one account in usage and billing.
-- **Limits:** a removed person's phone keeps what it already downloaded until they sign out; a role change shows on a person's screen the next time they open the app; wrong invitation codes are limited per account and per network address (8 and 30 wrong tries in 15 minutes, counted in `code_attempts`, the address kept only as a hash; about 49 bits, 7 days, needs a signed-in identity); not built: leaving a farm yourself, transferring ownership, per-person activity reports (`updated_by` is already kept).
+- **Limits:** a removed person's phone keeps what it already downloaded until they sign out; a role change shows on a person's screen the next time they open the app; wrong invitation codes are limited per account and per network address (8 and 30 wrong tries in 15 minutes, counted in `code_attempts`, the address kept only as a hash; about 49 bits, 7 days, needs a signed-in identity); leaving a farm and handing it to a manager are built (`docs/leave-and-transfer.md`, migration 0018); per-person activity is in Settings (`docs/activity-report.md`).
 
 ## 23. Plans, billing and administration
 
@@ -585,7 +585,7 @@ Product owner: VersalyLabs. Brand note: verify “Mylkio” trademark, domain, a
 **Product and engineering backlog**
 - Automatic M-Pesa payment, reminders sent by SMS/WhatsApp, annual and quarterly billing.
 - Household delivery calendars and skipped-delivery tracking; undo-allocation button; calf weights and weaning; moving cows between lots; automatic cow status changes when a dry-off reminder is done; suggesting a withdrawal period from a medicine.
-- Leaving a farm yourself, transferring ownership, per-person activity reports.
+- Leaving a farm yourself and transferring ownership (built 7 December 2026, migration 0018), per-person activity reports (built 7 December 2026).
 - Less-privileged database role with row-level security.
 - Old cow photos are shrunk once, in the background, the next time the app is opened (the "Shrink photos" button stays).
 - Kiswahili for the website, administration screens and (after vet review) the vet guide content.
@@ -1451,7 +1451,7 @@ Goal: each paid plan saves a farm more than it costs. Mostly Farmer and Farm Pro
 | M-Pesa billing: STK push or paybill, weekly, monthly, annual or seasonal plans, a dry-season pause | All | M | Billing (section 23) |
 | Backlog from section 30 | Mixed | S each | Existing screens |
 
-The section 30 backlog items are: an undo button for allocations (**built 7 December 2026**, `docs/undo-allocation.md`); household delivery calendars and skipped deliveries (**built 7 December 2026**, `docs/delivery-calendar.md`); calf weights and weaning (**built 7 December 2026**, `docs/calf-weights.md`); leaving a farm and transferring ownership; per-person activity reports (**built 7 December 2026**, `docs/activity-report.md`); a database role with row-level security.
+The section 30 backlog items are: an undo button for allocations (**built 7 December 2026**, `docs/undo-allocation.md`); household delivery calendars and skipped deliveries (**built 7 December 2026**, `docs/delivery-calendar.md`); calf weights and weaning (**built 7 December 2026**, `docs/calf-weights.md`); leaving a farm and transferring ownership (**built 7 December 2026**, `docs/leave-and-transfer.md`, migration 0018); per-person activity reports (**built 7 December 2026**, `docs/activity-report.md`); a database role with row-level security.
 
 - **Do not build:** a ration calculator; AI or photo diagnosis; in-house loans or insurance.
 - **Exit:** paying farms use the Farmer features weekly, and fewer farms cancel after the trial.

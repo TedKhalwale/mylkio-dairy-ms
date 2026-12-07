@@ -96,6 +96,10 @@ export interface Buyer {
   /** Cooperatives: the farmer's member/supplier number and usual collection centre. */
   memberNumber?: string;
   collectionCentre?: string;
+  /** Households and direct customers: usual litres a day (delivery calendar). */
+  usualLitres?: number;
+  /** Days (YYYY-MM-DD) the customer asked for no milk. */
+  skippedDates?: string[];
   notes?: string;
   createdAt: string;
 }

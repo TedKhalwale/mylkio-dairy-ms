@@ -150,7 +150,8 @@ Two lightweight ledgers: **cooperative deliveries** and **household customers**.
 - **Household monthly bills:** pick customer and month; unbilled deliveries become a numbered bill (for example `B202610-001`) due 7 days after month end. A delivery can sit on only one active bill (enforced on the phone and by the server, so two phones billing offline cannot double bill). Voiding a bill releases its deliveries.
 - **Payment allocations:** a payment can be applied to open statements/bills when recorded or later ("Allocate"), split across several items, never beyond what the payment has left or the item still owes. Unlinked money still reduces the buyer's balance.
 - **Buyer account statements** for any month: balance brought forward, each delivery/adjustment/receipt with a running balance, totals. Bills and statements are printable (print stylesheet prints only the document).
-- Not built: household delivery calendars/skip tracking, sharing statements by SMS, an undo button for an allocation.
+- Household delivery calendar with skipped days (Sales, Bills; `docs/delivery-calendar.md`) and an undo button for an allocation (`docs/undo-allocation.md`), built 7 December 2026.
+- Not built: sharing statements by SMS.
 
 ### 5.5 Payments and Financial Records
 - Manual receipt recording; cash, M-Pesa (manual reference only), bank, other. Partial and advance payments. Billed/expected amounts are kept apart from cash received.
@@ -1450,7 +1451,7 @@ Goal: each paid plan saves a farm more than it costs. Mostly Farmer and Farm Pro
 | M-Pesa billing: STK push or paybill, weekly, monthly, annual or seasonal plans, a dry-season pause | All | M | Billing (section 23) |
 | Backlog from section 30 | Mixed | S each | Existing screens |
 
-The section 30 backlog items are: an undo button for allocations (**built 7 December 2026**, `docs/undo-allocation.md`); household delivery calendars and skipped deliveries; calf weights and weaning (**built 7 December 2026**, `docs/calf-weights.md`); leaving a farm and transferring ownership; per-person activity reports; a database role with row-level security.
+The section 30 backlog items are: an undo button for allocations (**built 7 December 2026**, `docs/undo-allocation.md`); household delivery calendars and skipped deliveries (**built 7 December 2026**, `docs/delivery-calendar.md`); calf weights and weaning (**built 7 December 2026**, `docs/calf-weights.md`); leaving a farm and transferring ownership; per-person activity reports; a database role with row-level security.
 
 - **Do not build:** a ration calculator; AI or photo diagnosis; in-house loans or insurance.
 - **Exit:** paying farms use the Farmer features weekly, and fewer farms cancel after the trial.

@@ -136,6 +136,7 @@ describe('the payment list and voiding a mistake', () => {
 describe('notes and the collections figures', () => {
   it('keeps notes newest first and refuses an empty or very long one', async () => {
     await adminAddNote(db, 'boss', farmOf.amina, 'Called: will pay on Friday');
+    await new Promise((r) => setTimeout(r, 5)); // notes sort by created_at; PGlite's clock can give both the same time
     await adminAddNote(db, 'boss', farmOf.amina, 'Paid by M-Pesa');
     const notes = await adminListNotes(db, 'boss', farmOf.amina);
     expect(notes.map((n) => n.body)).toEqual(['Paid by M-Pesa', 'Called: will pay on Friday']);

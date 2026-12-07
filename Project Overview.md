@@ -514,7 +514,7 @@ Product owner: VersalyLabs. Brand note: verify “Mylkio” trademark, domain, a
 **Content-Security-Policy** (`next.config.ts`, guarded by `tests/security-headers.test.ts`): framing refused, plugins refused, scripts/connections/fonts limited to this site, images limited to this site, data/blob addresses and Unsplash stock photos, insecure requests upgraded, no `eval` in production. Limit: Next.js inline scripts require `'unsafe-inline'`, so it is a safety net, not complete protection against injected scripts. Checked with zero violations on the website, the demo (every tab), the service worker and photo shrinking. `npm audit` shows 0 vulnerabilities (test runner updated to Vitest 5).
 
 **Accepted risks**
-1. The app connects to Postgres as the database owner; there is no row-level security. Separation depends on server checks plus SQL membership checks. A bug that passed the wrong id would leak data, and anyone with `DATABASE_URL` could read everything: keep it only in Vercel. A later hardening step is a less-privileged database role plus row-level security.
+1. The app connects to Postgres as the database owner; there is no row-level security. Separation depends on server checks plus SQL membership checks. A bug that passed the wrong id would leak data, and anyone with `DATABASE_URL` could read everything: keep it only in Vercel. Migration 0019 adds a function-only role (`docs/function-only-role.md`): once `DATABASE_URL` uses it, the app's login cannot read any table directly; full row-level security is not built.
 2. Pilot invitation codes and team invitation codes are attempt-limited (migration 0011) but should still be long and random.
 3. No email check at sign-up yet; sign-in/sign-up rate limits are Neon Auth's, not visible to this code.
 4. Admin screens and the team screen have been tested with generated data and server tests, not yet seen on a real signed-in live account.
@@ -586,7 +586,7 @@ Product owner: VersalyLabs. Brand note: verify “Mylkio” trademark, domain, a
 - Automatic M-Pesa payment, reminders sent by SMS/WhatsApp, annual and quarterly billing.
 - Household delivery calendars and skipped-delivery tracking; undo-allocation button; calf weights and weaning; moving cows between lots; automatic cow status changes when a dry-off reminder is done; suggesting a withdrawal period from a medicine.
 - Leaving a farm yourself and transferring ownership (built 7 December 2026, migration 0018), per-person activity reports (built 7 December 2026).
-- Less-privileged database role with row-level security.
+- Less-privileged database role: function-only role built 7 December 2026 (migration 0019, needs the Vercel switch in `docs/function-only-role.md`); full row-level security not built.
 - Old cow photos are shrunk once, in the background, the next time the app is opened (the "Shrink photos" button stays).
 - Kiswahili for the website, administration screens and (after vet review) the vet guide content.
 - Concurrent multi-phone load test; test over a real mobile network.
@@ -1451,7 +1451,7 @@ Goal: each paid plan saves a farm more than it costs. Mostly Farmer and Farm Pro
 | M-Pesa billing: STK push or paybill, weekly, monthly, annual or seasonal plans, a dry-season pause | All | M | Billing (section 23) |
 | Backlog from section 30 | Mixed | S each | Existing screens |
 
-The section 30 backlog items are: an undo button for allocations (**built 7 December 2026**, `docs/undo-allocation.md`); household delivery calendars and skipped deliveries (**built 7 December 2026**, `docs/delivery-calendar.md`); calf weights and weaning (**built 7 December 2026**, `docs/calf-weights.md`); leaving a farm and transferring ownership (**built 7 December 2026**, `docs/leave-and-transfer.md`, migration 0018); per-person activity reports (**built 7 December 2026**, `docs/activity-report.md`); a database role with row-level security.
+The section 30 backlog items are: an undo button for allocations (**built 7 December 2026**, `docs/undo-allocation.md`); household delivery calendars and skipped deliveries (**built 7 December 2026**, `docs/delivery-calendar.md`); calf weights and weaning (**built 7 December 2026**, `docs/calf-weights.md`); leaving a farm and transferring ownership (**built 7 December 2026**, `docs/leave-and-transfer.md`, migration 0018); per-person activity reports (**built 7 December 2026**, `docs/activity-report.md`); a database role with row-level security (**function-only role built 7 December 2026**, `docs/function-only-role.md`, migration 0019; full row-level security not built).
 
 - **Do not build:** a ration calculator; AI or photo diagnosis; in-house loans or insurance.
 - **Exit:** paying farms use the Farmer features weekly, and fewer farms cancel after the trial.

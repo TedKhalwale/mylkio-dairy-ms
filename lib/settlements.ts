@@ -155,6 +155,15 @@ export function effectiveAllocations(ctx: AllocationContext): PaymentAllocation[
   );
 }
 
+/**
+ * Undo: voids one allocation (it stays in history with the reason, like any void; the server accepts only this change
+ * to an allocation). The payment's money is free to allocate again and the statement or bill is open again.
+ */
+export function undoAllocation(allocations: PaymentAllocation[], id: string, reason: string, now: string): PaymentAllocation[] {
+  if (!reason.trim()) throw new Error('Say why this allocation is being undone.');
+  return allocations.map((a) => (a.id === id && !a.voidedAt ? { ...a, voidedAt: now, voidReason: reason.trim() } : a));
+}
+
 export function unallocatedAmount(payment: PaymentRecord, ctx: AllocationContext): number {
   if (payment.voidedAt) return 0;
   const used = effectiveAllocations(ctx).filter((a) => a.paymentId === payment.id).reduce((s, a) => s + a.amount, 0);

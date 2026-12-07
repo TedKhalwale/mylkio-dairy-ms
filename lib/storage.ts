@@ -51,7 +51,7 @@ import { findMilkOverlaps } from './milk';
 import { healthTypeLabel, planCalving, planProjection } from './herd-care';
 import { LEDGER_VERSION, deliveryCharge, migrateLegacyLedger, receiptForDelivery, roundMoney } from './ledger';
 import type { DateRange } from './dates';
-import { allowedAllocation, assertBillable, billedDeliveryIds, draftBill, openTargets, overlappingStatement, type OpenTarget } from './settlements';
+import { allowedAllocation, undoAllocation, assertBillable, billedDeliveryIds, draftBill, openTargets, overlappingStatement, type OpenTarget } from './settlements';
 
 /** Who is saving a record, so the weekly summary can say who recorded what on a farm with a team. */
 function recorder(): { id: string; name: string } | undefined {
@@ -593,9 +593,8 @@ export const AppStorage = {
 
   voidAllocation(id: string, reason: string, customFarmId?: string) {
     const targetFarmId = customFarmId || this.getActiveFarmId();
-    const now = new Date().toISOString();
     this.saveTenantData(STORAGE_KEYS.ALLOCATIONS_PREFIX, targetFarmId,
-      this.getAllocations(targetFarmId).map((a) => (a.id === id && !a.voidedAt ? { ...a, voidedAt: now, voidReason: reason } : a)));
+      undoAllocation(this.getAllocations(targetFarmId), id, reason, new Date().toISOString()));
     window.dispatchEvent(new Event('mylkio_settlements_changed'));
   },
 

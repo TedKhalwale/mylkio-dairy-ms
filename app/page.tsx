@@ -635,6 +635,7 @@ export default function Home() {
           onCreateBill={handleCreateBill}
           onVoidBill={(id, reason) => run(() => AppStorage.voidBill(id, reason, currentTargetFarmId), lang === 'sw' ? 'Bili imebatilishwa' : 'Bill voided. Its deliveries can be billed again.')}
           onAllocate={handleAllocate}
+          onUndoAllocation={(id, reason) => run(() => AppStorage.voidAllocation(id, reason, currentTargetFarmId), lang === 'sw' ? 'Ugawaji umetenduliwa. Pesa inaweza kuunganishwa tena.' : 'Allocation undone. The money can be applied again.')}
           subscription={currentUser?.subscription}
           lang={lang}
         />

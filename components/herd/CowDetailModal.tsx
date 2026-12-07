@@ -12,6 +12,7 @@ import { daysBetween, farmToday, formatFarmDate } from '@/lib/dates';
 import { healthTypeLabel, withdrawalState } from '@/lib/herd-care';
 import { milkSafeFrom } from '@/lib/medicines';
 import { MEDICINE_COPY } from '@/lib/medicine-copy';
+import { MASTITIS_COPY } from '@/lib/mastitis-copy';
 import { CowVaccinations } from './VaccinationCards';
 import { 
   X, 
@@ -456,7 +457,8 @@ export const CowDetailModal: React.FC<CowDetailModalProps> = ({
                         </span>
                         <span className="text-xs text-[#879C91]">{item.date}</span>
                       </div>
-                      {(item.type !== 'routine_check' || item.medicineName) && (
+                      {item.cmt && <p className="text-xs text-[#5D7368]">{MASTITIS_COPY[lang].result(item.cmt)}</p>}
+                      {item.type !== 'mastitis_test' && (item.type !== 'routine_check' || item.medicineName) && (
                         <p className="text-xs text-[#5D7368]">
                           Medicine: {item.medicineName || 'None'} {item.costKSh ? `• Cost: KSh ${item.costKSh.toLocaleString()}` : ''}
                         </p>

@@ -558,6 +558,19 @@ initialPayments.push(
 );
 
 export const initialHealthEvents: HealthEvent[] = [
+  // Mastitis tests (CMT): Amani's rear left was positive after her treatment and again this week.
+  {
+    id: 'health-cmt-1', farmId: 'farm-green-hills', cowId: 'cow-4', cowTag: 'GH-04', cowName: 'Amani',
+    date: '2026-11-05', type: 'mastitis_test', cmt: { fl: 'n', fr: 'n', rl: '1', rr: 'n' }, createdAt: '2026-11-05T07:00:00Z',
+  },
+  {
+    id: 'health-cmt-2', farmId: 'farm-green-hills', cowId: 'cow-4', cowTag: 'GH-04', cowName: 'Amani',
+    date: addDays(farmToday(), -2), type: 'mastitis_test', cmt: { fl: 'n', fr: 't', rl: '2', rr: 'n' }, createdAt: `${addDays(farmToday(), -2)}T07:00:00Z`,
+  },
+  {
+    id: 'health-cmt-3', farmId: 'farm-green-hills', cowId: 'cow-1', cowTag: 'GH-01', cowName: 'Zawadi',
+    date: addDays(farmToday(), -2), type: 'mastitis_test', cmt: { fl: 'n', fr: 'n', rl: 'n', rr: 'n' }, createdAt: `${addDays(farmToday(), -2)}T07:05:00Z`,
+  },
   {
     id: 'health-001',
     farmId: 'farm-green-hills',

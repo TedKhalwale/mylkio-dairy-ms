@@ -13,7 +13,7 @@ Why: antibiotic residues turn up in 10–29% of milk samples in Kenyan studies, 
 
 ## Not built
 
-- A mastitis (CMT) test log: a later step.
+- A mastitis (CMT) test log: built 7 December 2026, see `mastitis-tests.md`.
 - Any suggested withdrawal period, dose or medicine.
 - Reporting to the Directorate from inside the app.
 

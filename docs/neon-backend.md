@@ -87,7 +87,7 @@ update public.profiles set role = 'super_admin' where email = 'person@example.co
 ## Security notes
 
 - Only the server holds `DATABASE_URL`, and every function that touches farm data takes the verified user id and checks membership. There is no browser-facing database API.
-- **There is no row-level security.** Supabase's database enforced farm separation on its own; here, separation rests on the membership check inside the SQL functions plus the server verifying the session. Tests cover both (`tests/server/farm-api.test.ts`, `tests/db/*`). Do not add a second, ad-hoc route that queries farm tables directly.
+- **There is no row-level security.** Supabase's database enforced farm separation on its own; here, separation rests on the membership check inside the SQL functions plus the server verifying the session. Tests cover both (`tests/server/farm-api.test.ts`, `tests/db/*`). Do not add a second, ad-hoc route that queries farm tables directly. Since migration 0019 the app can log in as a function-only role that cannot read tables at all (`docs/function-only-role.md`); every new function needs `select public.harden_functions();` at the end of its migration.
 - Same-origin and JSON-only checks remain on every write route. Neon Auth applies its own protections to `/api/auth/*`.
 - Records and the audit log keep the Neon Auth user id as plain text, with no foreign key into `neon_auth`, so this schema does not depend on how Neon Auth lays out its tables.
 

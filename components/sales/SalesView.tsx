@@ -9,6 +9,7 @@ import { BillsPanel } from './BillsPanel';
 import { AccountStatementDialog, BillDialog } from './PrintableDocuments';
 import { AllocatePaymentDialog } from './AllocatePaymentDialog';
 import { MoneyOwedPanel } from './MoneyOwedPanel';
+import { DeliveryCalendarCard } from './DeliveryCalendarCard';
 import { OWED_COPY } from '@/lib/owed-copy';
 import { translations } from '@/lib/translations';
 import { farmToday, formatFarmDate, monthRange } from '@/lib/dates';
@@ -58,6 +59,8 @@ interface SalesViewProps {
   onAllocate: (paymentId: string, target: OpenTarget, amount: number) => boolean;
   /** Undo a payment allocation (voided with a reason). */
   onUndoAllocation?: (id: string, reason: string) => void;
+  /** Save a customer's skipped delivery days (delivery calendar). */
+  onSetSkips?: (buyerId: string, skippedDates: string[]) => void;
   subscription?: { plan: string; status?: string; renewsAt?: string } | null;
   lang: Language;
 }
@@ -83,6 +86,7 @@ export const SalesView: React.FC<SalesViewProps> = ({
   onVoidBill,
   onAllocate,
   onUndoAllocation,
+  onSetSkips,
   subscription,
   lang,
 }) => {
@@ -539,7 +543,10 @@ export const SalesView: React.FC<SalesViewProps> = ({
       )}
 
       {activeTab === 'bills' && (
+        <div className="space-y-4">
+        {onSetSkips && <DeliveryCalendarCard buyers={buyers} deliveries={deliveries} lang={lang} onSetSkips={onSetSkips} />}
         <BillsPanel buyers={buyers} deliveries={deliveries} bills={bills} ctx={ctx} onCreate={onCreateBill} onVoid={onVoidBill} onPrint={setPrintBill} lang={lang} />
+        </div>
       )}
 
       <CoopStatementModal

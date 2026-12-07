@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Buyer, BuyerType, Language } from '@/types';
 import { translations } from '@/lib/translations';
 import { X, Check } from 'lucide-react';
+import { DELIVERY_CALENDAR_COPY } from '@/lib/delivery-calendar-copy';
 
 interface BuyerModalProps {
   isOpen: boolean;
@@ -32,6 +33,7 @@ export const BuyerModal: React.FC<BuyerModalProps> = ({
   const [memberNumber, setMemberNumber] = useState('');
   const [collectionCentre, setCollectionCentre] = useState('');
   const [notes, setNotes] = useState('');
+  const [usualLitres, setUsualLitres] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -46,6 +48,7 @@ export const BuyerModal: React.FC<BuyerModalProps> = ({
       setMemberNumber(buyerToEdit.memberNumber || '');
       setCollectionCentre(buyerToEdit.collectionCentre || '');
       setNotes(buyerToEdit.notes || '');
+      setUsualLitres(buyerToEdit.usualLitres ? String(buyerToEdit.usualLitres) : '');
     } else {
       setName('');
       setType('cooperative');
@@ -57,6 +60,7 @@ export const BuyerModal: React.FC<BuyerModalProps> = ({
       setMemberNumber('');
       setCollectionCentre('');
       setNotes('');
+      setUsualLitres('');
     }
     setError('');
   }, [buyerToEdit, isOpen]);
@@ -85,6 +89,7 @@ export const BuyerModal: React.FC<BuyerModalProps> = ({
       openingBalance: Number(openingBalance) || 0,
       memberNumber: type === 'cooperative' ? memberNumber.trim() || undefined : undefined,
       collectionCentre: type === 'cooperative' ? collectionCentre.trim() || undefined : undefined,
+      usualLitres: type !== 'cooperative' && Number(usualLitres) > 0 ? Number(usualLitres) : undefined,
       notes: notes.trim() || undefined,
     });
 
@@ -222,6 +227,15 @@ export const BuyerModal: React.FC<BuyerModalProps> = ({
                 <input id="buyer-centre" type="text" value={collectionCentre} onChange={(e) => setCollectionCentre(e.target.value)}
                   placeholder="e.g. Rongai" className="field" />
               </div>
+            </div>
+          )}
+
+          {type !== 'cooperative' && (
+            <div>
+              <label htmlFor="buyer-usual" className="field-label">{DELIVERY_CALENDAR_COPY[lang].usualField}</label>
+              <input id="buyer-usual" type="number" min="0" step="0.5" inputMode="decimal" value={usualLitres}
+                onChange={(e) => setUsualLitres(e.target.value)} placeholder="e.g. 2" className="field" />
+              <p className="mt-1 text-sm text-gray-600">{DELIVERY_CALENDAR_COPY[lang].usualHint}</p>
             </div>
           )}
 

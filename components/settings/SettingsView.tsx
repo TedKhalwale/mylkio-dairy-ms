@@ -6,7 +6,7 @@ import { translations } from '@/lib/translations';
 import { AppStorage } from '@/lib/storage';
 import { LegacyDataImport } from './LegacyDataImport';
 import { StorageCard } from './StorageCard';
-import { TeamCard } from './TeamCard';
+import { LeaveFarm, TeamCard } from './TeamCard';
 import { PhoneRemindersCard } from './PhoneRemindersCard';
 import { FarmReportCard, type FarmReportData } from './FarmReportCard';
 import { IncomeStatementCard } from './IncomeStatementCard';
@@ -241,6 +241,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             {lang === 'sw' ? `${ROLE_LABEL[role].sw} kwenye ${farm.name}` : `${ROLE_LABEL[role].en} on ${farm.name}`}
           </p>
           <p className="mt-1 text-sm text-gray-500">{ROLE_SUMMARY[role][lang === 'sw' ? 'sw' : 'en']}</p>
+          {onLogout && user.id !== 'usr-demo-01' && user.role !== 'super_admin' && (
+            <LeaveFarm farmId={user.farmId} farmName={farm.name} lang={lang === 'sw' ? 'sw' : 'en'} onLeft={onLogout} />
+          )}
         </div>
       )}
 

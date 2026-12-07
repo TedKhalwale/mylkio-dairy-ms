@@ -287,6 +287,16 @@ export async function removeMember(db: Db, actor: string, farmId: string, member
   await run(db, 'select public.remove_farm_member($1, $2, $3)', [actor, farmId, memberId], OWNER_ONLY);
 }
 
+/** A manager or worker takes themselves off the farm (db/migrations/0018_leave_and_transfer.sql). */
+export async function leaveFarm(db: Db, actor: string, farmId: string): Promise<void> {
+  await run(db, 'select public.leave_farm($1, $2)', [actor, farmId], 'The owner cannot leave the farm. Hand it to a manager first.');
+}
+
+/** The owner hands the farm to one of its managers and becomes a manager. */
+export async function transferOwnership(db: Db, actor: string, farmId: string, memberId: string): Promise<void> {
+  await run(db, 'select public.transfer_farm_ownership($1, $2, $3)', [actor, farmId, memberId], 'Only the owner can hand over the farm, and only to one of its managers.');
+}
+
 /** Joins the signed-in person to the farm an invitation belongs to, then returns their account as the app uses it. */
 export async function acceptInvite(db: Db, user: SessionUser, input: { name: string; phone: string; code: string }): Promise<UserAccount> {
   if (!user.email) throw new ApiError(400, 'Your account has no email address.');

@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { Check, Copy, MessageCircle, Plus, Trash2, Users } from 'lucide-react';
+import { Check, Copy, LogOut, MessageCircle, Plus, Trash2, Users } from 'lucide-react';
 import { supportMessageHref } from '@/lib/contact';
 import { PLANS, type PlanId } from '@/lib/plans';
 import { TEAM_COPY, type Lang } from '@/lib/team-copy';
@@ -22,6 +22,71 @@ async function call(farmId: string, method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
   const result = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(result.error || 'failed');
   return result;
+}
+
+/** The owner hands the farm to one of its managers, then the app reloads with the owner's new role (manager). */
+function HandOver({ farmId, farmName, managers, busy, lang, onError }: {
+  farmId: string; farmName: string; managers: Member[]; busy: boolean; lang: Lang; onError: (message: string) => void;
+}) {
+  const t = TEAM_COPY[lang];
+  const [to, setTo] = useState(managers[0]?.id ?? '');
+  const [working, setWorking] = useState(false);
+  const chosen = managers.find((m) => m.id === to) ?? managers[0];
+  const handOver = async () => {
+    if (!chosen || !window.confirm(t.handOverConfirm(chosen.name, farmName))) return;
+    setWorking(true); onError('');
+    try {
+      await membership(farmId, 'POST', { newOwnerId: chosen.id });
+      window.alert(t.handedOver);
+      window.location.reload();
+    } catch (e) { onError(e instanceof Error && e.message !== 'failed' ? e.message : t.actionError); setWorking(false); }
+  };
+  return (
+    <div className="space-y-2 rounded-xl border border-ivory-border p-4">
+      <h3 className="text-sm font-bold text-charcoal">{t.handOver}</h3>
+      <p className="text-xs text-charcoal-muted">{t.handOverIntro}</p>
+      {managers.length === 0 ? <p className="text-sm text-charcoal">{t.handOverNoManager}</p> : (
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="min-w-0 flex-1"><span className="field-label">{t.handOverTo}</span>
+            <select className="field" value={chosen?.id} onChange={(e) => setTo(e.target.value)}>
+              {managers.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+            </select>
+          </label>
+          <button type="button" className="btn btn-secondary" disabled={busy || working} onClick={() => void handOver()}>{t.handOverButton}</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+async function membership(farmId: string, method: 'POST' | 'DELETE', body?: unknown) {
+  const response = await fetch(`/api/farms/${farmId}/membership`, {
+    method, cache: 'no-store', headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined,
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || 'failed');
+}
+
+/** A manager or worker leaves the farm, then is signed out (which clears this phone's copy of the farm). */
+export function LeaveFarm({ farmId, farmName, lang, onLeft }: { farmId: string; farmName: string; lang: Lang; onLeft: () => void }) {
+  const t = TEAM_COPY[lang];
+  const [working, setWorking] = useState(false);
+  const [error, setError] = useState('');
+  const leave = async () => {
+    if (!window.confirm(t.leaveConfirm(farmName))) return;
+    setWorking(true); setError('');
+    try { await membership(farmId, 'DELETE'); onLeft(); }
+    catch (e) { setError(e instanceof Error && e.message !== 'failed' ? e.message : t.actionError); setWorking(false); }
+  };
+  return (
+    <div className="mt-4 space-y-2 border-t border-ivory-border pt-4">
+      <p className="text-sm text-gray-600">{t.leaveIntro}</p>
+      {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+      <button type="button" className="btn btn-ghost !text-red-700" disabled={working} onClick={() => void leave()}>
+        <LogOut className="h-4 w-4" aria-hidden="true" />{working ? t.leaving : t.leave}
+      </button>
+    </div>
+  );
 }
 
 /**
@@ -115,6 +180,10 @@ export function TeamCard({ farmId, farmName, planId, lang }: { farmId: string; f
             </ul>
             {team.members.length > 1 && <p className="mt-2 text-xs text-charcoal-muted">{t.removeNote}</p>}
           </div>
+
+          {team.members.length > 1 && (
+            <HandOver farmId={farmId} farmName={farmName} managers={team.members.filter((m) => m.role === 'manager')} busy={busy} lang={lang} onError={setError} />
+          )}
 
           {team.invites.length > 0 && (
             <div>

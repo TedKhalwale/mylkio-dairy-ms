@@ -19,6 +19,9 @@ export interface TeamCopy {
   joinTitle: string; joinIntro: string; joinCode: string; joinCodeHint: string; joinButton: string; joining: string; joinLink: string; joinBack: string;
   joinNeedsCode: string; invalidCode: string; passwordShort: string; yourName: string; yourPhone: string; email: string; password: string; passwordHint: string;
   haveInvite: string;
+  handOver: string; handOverIntro: string; handOverTo: string; handOverButton: string; handOverConfirm: (name: string, farm: string) => string;
+  handOverNoManager: string; handedOver: string;
+  leave: string; leaveIntro: string; leaveConfirm: (farm: string) => string; leaving: string;
 }
 
 export const TEAM_COPY: Record<Lang, TeamCopy> = {
@@ -50,6 +53,17 @@ export const TEAM_COPY: Record<Lang, TeamCopy> = {
     passwordShort: 'Password must be at least 12 characters.', yourName: 'Your name', yourPhone: 'Phone', email: 'Email address', password: 'Choose a password',
     passwordHint: 'At least 12 characters.',
     haveInvite: 'Have a team invitation?',
+    handOver: 'Hand over the farm',
+    handOverIntro: 'Make one of your managers the owner, for example when you sell the farm or pass it on. You become a manager. The plan, its payments and every record stay with the farm.',
+    handOverTo: 'New owner',
+    handOverButton: 'Hand over the farm',
+    handOverConfirm: (name, farm) => `Make ${name} the owner of ${farm}? They will manage the team and the plan, and you become a manager. Only they can hand it back.`,
+    handOverNoManager: 'To hand over the farm, first make the person a manager.',
+    handedOver: 'The farm has a new owner. You are now a manager.',
+    leave: 'Leave this farm',
+    leaveIntro: 'You lose access at once, and this phone\'s copy of the farm is cleared. What you recorded stays with the farm.',
+    leaveConfirm: (farm) => `Leave ${farm}? You will be signed out. To work on it again you need a new invitation.`,
+    leaving: 'Leaving…',
   },
   sw: {
     title: 'Timu yako',
@@ -79,5 +93,16 @@ export const TEAM_COPY: Record<Lang, TeamCopy> = {
     passwordShort: 'Nenosiri lazima liwe na angalau herufi 12.', yourName: 'Jina lako', yourPhone: 'Simu', email: 'Barua pepe', password: 'Chagua nenosiri',
     passwordHint: 'Angalau herufi 12.',
     haveInvite: 'Una mwaliko wa timu?',
+    handOver: 'Kabidhi shamba',
+    handOverIntro: 'Mfanye mmoja wa mameneja wako kuwa mmiliki, kwa mfano unapouza shamba au kulirithisha. Wewe unakuwa meneja. Mpango, malipo yake na rekodi zote zinabaki na shamba.',
+    handOverTo: 'Mmiliki mpya',
+    handOverButton: 'Kabidhi shamba',
+    handOverConfirm: (name, farm) => `Umfanye ${name} kuwa mmiliki wa ${farm}? Atasimamia timu na mpango, na wewe utakuwa meneja. Ni yeye tu anayeweza kulirudisha kwako.`,
+    handOverNoManager: 'Ili ukabidhi shamba, kwanza mfanye mtu huyo kuwa meneja.',
+    handedOver: 'Shamba lina mmiliki mpya. Sasa wewe ni meneja.',
+    leave: 'Ondoka kwenye shamba hili',
+    leaveIntro: 'Utapoteza ufikiaji mara moja, na nakala ya shamba kwenye simu hii itafutwa. Ulichorekodi kinabaki na shamba.',
+    leaveConfirm: (farm) => `Uondoke ${farm}? Utatolewa kwenye akaunti. Ili ufanye kazi humo tena utahitaji mwaliko mpya.`,
+    leaving: 'Inaondoka…',
   },
 };

@@ -9,6 +9,7 @@ import { StorageCard } from './StorageCard';
 import { TeamCard } from './TeamCard';
 import { PhoneRemindersCard } from './PhoneRemindersCard';
 import { FarmReportCard, type FarmReportData } from './FarmReportCard';
+import { IncomeStatementCard } from './IncomeStatementCard';
 import { ROLE_LABEL, ROLE_SUMMARY, canManageTeam, canSeeBilling, roleOrOwner } from '@/lib/team';
 import { PLANS, planPriceLabel, type PlanId } from '@/lib/plans';
 import { billingState, describeBilling, stateLabel } from '@/lib/billing';
@@ -370,6 +371,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       {reportData && user && user.role !== 'super_admin' && role !== 'worker' && (
         <FarmReportCard farm={farm} data={reportData} subscription={user.subscription} lang={lang} />
+      )}
+      {reportData && user && user.role !== 'super_admin' && role !== 'worker' && (
+        <IncomeStatementCard farm={farm} data={reportData} subscription={user.subscription} lang={lang} />
       )}
 
       {user && isOwner && user.role !== 'super_admin' && user.id !== 'usr-demo-01' && (

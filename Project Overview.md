@@ -1406,6 +1406,10 @@ Hosting moved the same day: Vercel account `khalwaleted-7088's projects` (server
 | #41 | Money owed: who owes what and how late; lateness bars and co-op deductions breakdown | All; breakdown on Farmer and up |
 | #42 | Feed cost per litre, margin over feed, feed type and quantity on feed expenses | Farmer and up |
 | #43 | Free Starter, 45-day trial (migration 0017), VersalyLabs name, this overview, the backup routine | All |
+| #44 | Breeding helper: watch for a cow coming back on heat, pregnancy check due, which services hold (6 December) | Farmer and up |
+| #45 | "Milk safe to sell" date, and a log of medicine batches (6 December) | All |
+| #46 | Official animal ID, and vaccinations by disease (7 December) | All |
+| #47 | Mobile layout fixed on every screen, and the Add Cow crash fix (7 December) | All |
 
 ### Phase 10: Foundation and pilot (ecosystem stage "Foundation")
 
@@ -1441,7 +1445,7 @@ Goal: each paid plan saves a farm more than it costs. Mostly Farmer and Farm Pro
 | "Milk safe to sell" date per treatment, a log of drug batches and where they were bought, a mastitis test log | All | S | Withdrawal warnings |
 | Official animal ID and vaccination record (recorded by hand; no claim of a link to KIAMIS or ANITRAC) | All | S | Cow profiles |
 | Fodder stock and "days of feed left" for the dry season | Farmer | M | Feed types and quantities (#42), seasonal calendar |
-| Milk income statement for a lender, 6–12 months, shareable | Farm Pro; one-off purchase on lower plans | S | Farm report |
+| Milk income statement for a lender, 6–12 months, shareable. **Built 7 December 2026** (`docs/income-statement.md`); the one-off purchase on lower plans waits for M-Pesa billing | Farm Pro; one-off purchase on lower plans | S | Farm report |
 | SMS reminders (finish them), and workers recording milk by SMS | Farmer | M | Reminders; SMS is marked "coming soon" |
 | M-Pesa billing: STK push or paybill, weekly, monthly, annual or seasonal plans, a dry-season pause | All | M | Billing (section 23) |
 | Backlog from section 30 | Mixed | S each | Existing screens |

@@ -12,7 +12,8 @@ import { canUse } from '@/lib/plans';
 
 export interface FarmReportData {
   cows: Cow[];
-  buyers: Pick<Buyer, 'name' | 'type'>[];
+  // currentBalance: what each buyer owes now, for the income statement (the ledger buyers carry it).
+  buyers: Pick<Buyer, 'name' | 'type' | 'currentBalance'>[];
   milk: MilkEntry[];
   deliveries: Delivery[];
   payments: PaymentRecord[];

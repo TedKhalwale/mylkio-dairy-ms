@@ -32,6 +32,7 @@ import {
   FileText,
   Receipt,
   Link2,
+  Undo2,
   Clock,
 } from 'lucide-react';
 
@@ -55,6 +56,8 @@ interface SalesViewProps {
   onCreateBill: (buyerId: string, range: { from: string; to: string }, dueDate?: string) => void;
   onVoidBill: (id: string, reason: string) => void;
   onAllocate: (paymentId: string, target: OpenTarget, amount: number) => boolean;
+  /** Undo a payment allocation (voided with a reason). */
+  onUndoAllocation?: (id: string, reason: string) => void;
   subscription?: { plan: string; status?: string; renewsAt?: string } | null;
   lang: Language;
 }
@@ -79,6 +82,7 @@ export const SalesView: React.FC<SalesViewProps> = ({
   onCreateBill,
   onVoidBill,
   onAllocate,
+  onUndoAllocation,
   subscription,
   lang,
 }) => {
@@ -441,8 +445,20 @@ export const SalesView: React.FC<SalesViewProps> = ({
                     {!pay.voidedAt && (
                       <div className="flex flex-wrap items-center gap-2 text-sm">
                         {liveAllocations.filter((a) => a.paymentId === pay.id).map((a) => (
-                          <span key={a.id} className="px-2 py-0.5 rounded-md bg-[#A8BFA5]/20 text-[#26332D]">
-                            {sw ? 'Imelipia' : 'Applied to'} {targetLabel(a)}: <strong>KSh {a.amount.toLocaleString()}</strong>
+                          <span key={a.id} className="inline-flex flex-wrap items-center gap-x-2 px-2 py-0.5 rounded-md bg-[#A8BFA5]/20 text-[#26332D]">
+                            <span>{sw ? 'Imelipia' : 'Applied to'} {targetLabel(a)}: <strong>KSh {a.amount.toLocaleString()}</strong></span>
+                            {onUndoAllocation && (
+                              <button type="button" className="inline-flex items-center gap-1 font-semibold text-gray-700 underline hover:text-rose-700"
+                                aria-label={sw ? `Tendua KSh ${a.amount.toLocaleString()} kwa ${targetLabel(a)}` : `Undo KSh ${a.amount.toLocaleString()} applied to ${targetLabel(a)}`}
+                                onClick={() => {
+                                  const reason = askReason(sw
+                                    ? `Kwa nini unatendua KSh ${a.amount.toLocaleString()} kwa ${targetLabel(a)}? Pesa itarudi kuwa haijaunganishwa, na rekodi itabaki kwenye historia.`
+                                    : `Why are you undoing KSh ${a.amount.toLocaleString()} applied to ${targetLabel(a)}? The money goes back to not linked, and the record stays in history.`);
+                                  if (reason) onUndoAllocation(a.id, reason);
+                                }}>
+                                <Undo2 className="w-3.5 h-3.5" aria-hidden="true" />{sw ? 'Tendua' : 'Undo'}
+                              </button>
+                            )}
                           </span>
                         ))}
                         {unallocatedAmount(pay, ctx) > 0 && (

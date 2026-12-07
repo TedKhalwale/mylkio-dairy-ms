@@ -13,6 +13,7 @@ import {
   statementSettlement,
   unallocatedAmount,
   unbilledDeliveries,
+  undoAllocation,
   type AllocationContext,
 } from '@/lib/settlements';
 
@@ -149,6 +150,25 @@ describe('payment allocations', () => {
     const p2 = payment({ id: 'p2', amount: 500 });
     const ctx2 = ctxOf({ payments: [p2], statements: [{ ...s, voidedAt: 'x' }], allocations: [alloc({ paymentId: 'p2', targetKind: 'statement', targetId: s.id, amount: 500 })] });
     expect(unallocatedAmount(p2, ctx2)).toBe(500);
+  });
+
+  it('undoes an allocation: voided with the reason, the money free again and the bill open again', () => {
+    const p = payment({ id: 'p', amount: 1500 });
+    const a = alloc({ amount: 1500 });
+    const other = alloc({ amount: 0, paymentId: 'other' });
+    const before = ctxOf({ payments: [p], bills: [bill], allocations: [a, other] });
+    expect(billSettlement(bill, before).status).toBe('paid');
+
+    const undone = undoAllocation([a, other], a.id, '  Wrong bill ', '2026-12-07T10:00:00Z');
+    expect(undone[0]).toMatchObject({ voidedAt: '2026-12-07T10:00:00Z', voidReason: 'Wrong bill', amount: 1500 }); // kept in history
+    expect(undone[1]).toBe(other); // others untouched
+    const after = ctxOf({ payments: [p], bills: [bill], allocations: undone });
+    expect(unallocatedAmount(p, after)).toBe(1500);
+    expect(billSettlement(bill, after).status).toBe('unpaid');
+    expect(openTargets('coop', after).map((t) => t.id)).toEqual(['b1']); // can be applied again
+
+    expect(undoAllocation(undone, a.id, 'again', 'later')[0].voidedAt).toBe('2026-12-07T10:00:00Z'); // undoing twice changes nothing
+    expect(() => undoAllocation([a], a.id, ' ', 'now')).toThrow(/why/);
   });
 
   it('lists open statements and bills oldest first, skipping paid ones', () => {

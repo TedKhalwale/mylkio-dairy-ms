@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { FileText, Printer } from 'lucide-react';
-import type { Buyer, Cow, Delivery, ExpenseRecord, Farm, Language, MilkEntry, PaymentRecord } from '@/types';
+import type { Buyer, Cow, Delivery, ExpenseRecord, Farm, Language, MilkEntry, PaymentRecord, BreedingEvent, HealthEvent } from '@/types';
 import { Dialog, primaryButton, secondaryButton } from '@/components/ui/Dialog';
 import { LockedFeature } from '@/components/billing/LockedFeature';
 import { farmToday, formatFarmDate } from '@/lib/dates';
@@ -18,6 +18,9 @@ export interface FarmReportData {
   deliveries: Delivery[];
   payments: PaymentRecord[];
   expenses: ExpenseRecord[];
+  /** For Activity by person. */
+  health?: HealthEvent[];
+  breeding?: BreedingEvent[];
 }
 
 const dash = '–';

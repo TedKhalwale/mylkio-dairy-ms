@@ -22,6 +22,7 @@ import { FODDER_COPY } from '@/lib/fodder-copy';
 import { MASTITIS_COPY } from '@/lib/mastitis-copy';
 import { CALF_COPY } from '@/lib/calf-copy';
 import { DELIVERY_CALENDAR_COPY } from '@/lib/delivery-calendar-copy';
+import { ACTIVITY_COPY } from '@/lib/activity-copy';
 import { START_COPY } from '@/lib/start-copy';
 import { COMMUNITY_COPY } from '@/lib/community-copy';
 import { OUTBREAK_COPY } from '@/lib/outbreak-copy';
@@ -40,7 +41,7 @@ function sameShape(en: unknown, sw: unknown, where: string) {
 }
 
 describe('every screen has both languages, entry for entry', () => {
-  for (const [name, copy] of Object.entries({ BILLING_COPY, STORAGE_COPY, SYNC_COPY, VET_COPY, AUTH_COPY, TEAM_COPY, RESET_COPY, PLAN_TEXT, FEATURE_NAMES, PRODUCED_COPY, COST_COPY, OWED_COPY, MEDICINE_COPY, VACCINATION_COPY, FEED_COPY, FEED_UNIT_NAMES, DROP_COPY, FERTILITY_COPY, WEEKLY_COPY, REPORT_COPY, INCOME_COPY, FODDER_COPY, MASTITIS_COPY, CALF_COPY, DELIVERY_CALENDAR_COPY, START_COPY, COMMUNITY_COPY, OUTBREAK_COPY, PUSH_COPY })) {
+  for (const [name, copy] of Object.entries({ BILLING_COPY, STORAGE_COPY, SYNC_COPY, VET_COPY, AUTH_COPY, TEAM_COPY, RESET_COPY, PLAN_TEXT, FEATURE_NAMES, PRODUCED_COPY, COST_COPY, OWED_COPY, MEDICINE_COPY, VACCINATION_COPY, FEED_COPY, FEED_UNIT_NAMES, DROP_COPY, FERTILITY_COPY, WEEKLY_COPY, REPORT_COPY, INCOME_COPY, FODDER_COPY, MASTITIS_COPY, CALF_COPY, DELIVERY_CALENDAR_COPY, ACTIVITY_COPY, START_COPY, COMMUNITY_COPY, OUTBREAK_COPY, PUSH_COPY })) {
     it(name, () => sameShape(copy.en, copy.sw, name));
   }
 });

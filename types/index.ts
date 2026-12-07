@@ -162,6 +162,8 @@ export interface Delivery {
   synced: boolean;
   notes?: string;
   createdAt: string;
+  /** Who saved it (stamped on their phone; older records have none). */
+  recordedBy?: RecordedBy;
   /** Corrections never delete: a voided record stays visible but is not counted. */
   voidedAt?: string;
   voidReason?: string;
@@ -195,6 +197,8 @@ export interface PaymentRecord {
   notes?: string;
   synced: boolean;
   createdAt: string;
+  /** Who saved it (stamped on their phone; older records have none). */
+  recordedBy?: RecordedBy;
   /** 'delivery' = taken at delivery time and linked to that delivery. */
   source?: 'receipt' | 'delivery';
   deliveryId?: string;
@@ -300,6 +304,8 @@ export interface ExpenseRecord {
   quantity?: number;
   unit?: FeedUnit;
   createdAt: string;
+  /** Who saved it (stamped on their phone; older records have none). */
+  recordedBy?: RecordedBy;
 }
 
 export interface FarmReminder {

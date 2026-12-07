@@ -1444,7 +1444,7 @@ Goal: each paid plan saves a farm more than it costs. Mostly Farmer and Farm Pro
 | Breeding helper: watch for a cow coming back on heat, pregnancy-check and dry-off reminders, conception rate by inseminator or bull | Farmer | S–M | Fertility flags |
 | "Milk safe to sell" date per treatment, a log of drug batches and where they were bought, a mastitis test log | All | S | Withdrawal warnings |
 | Official animal ID and vaccination record (recorded by hand; no claim of a link to KIAMIS or ANITRAC) | All | S | Cow profiles |
-| Fodder stock and "days of feed left" for the dry season | Farmer | M | Feed types and quantities (#42), seasonal calendar |
+| Fodder stock and "days of feed left" for the dry season. **Built 7 December 2026** (`docs/fodder-stock.md`) | Farmer | M | Feed types and quantities (#42), seasonal calendar |
 | Milk income statement for a lender, 6–12 months, shareable. **Built 7 December 2026** (`docs/income-statement.md`); the one-off purchase on lower plans waits for M-Pesa billing | Farm Pro; one-off purchase on lower plans | S | Farm report |
 | SMS reminders (finish them), and workers recording milk by SMS | Farmer | M | Reminders; SMS is marked "coming soon" |
 | M-Pesa billing: STK push or paybill, weekly, monthly, annual or seasonal plans, a dry-season pause | All | M | Billing (section 23) |

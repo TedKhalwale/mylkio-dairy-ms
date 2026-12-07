@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ExpenseRecord, Delivery, PaymentRecord, ExpenseCategory, Language, MilkEntry } from '@/types';
+import { ExpenseRecord, Delivery, PaymentRecord, ExpenseCategory, Farm, Language, MilkEntry } from '@/types';
 import { CostPerLitreCard } from './CostPerLitreCard';
 import { FeedCostCard } from './FeedCostCard';
+import { FodderStockCard } from './FodderStockCard';
 import { translations } from '@/lib/translations';
 import { farmToday, inRange, monthRange, previousMonthRange, type DateRange } from '@/lib/dates';
 import { cashReceived, expensesInRange, salesInRange } from '@/lib/ledger';
@@ -26,6 +27,9 @@ interface FinanceViewProps {
   payments: PaymentRecord[];
   milkEntries?: MilkEntry[];
   subscription?: { plan: string; status?: string; renewsAt?: string } | null;
+  /** For the feed in store (kept on the farm record). */
+  farm?: Farm | null;
+  onUpdateFarm?: (farm: Farm) => void;
   onOpenRecordExpense: () => void;
   onDeleteExpense: (id: string) => void;
   lang: Language;
@@ -37,6 +41,8 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
   payments,
   milkEntries = [],
   subscription,
+  farm,
+  onUpdateFarm,
   onOpenRecordExpense,
   onDeleteExpense,
   lang,
@@ -122,6 +128,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
       {/* Cost per litre: this month or last month, Farmer plan and above (owners and managers only: this is the money screen) */}
       <CostPerLitreCard milk={milkEntries} deliveries={deliveries} expenses={expenses} subscription={subscription} lang={lang} />
       <FeedCostCard milk={milkEntries} deliveries={deliveries} expenses={expenses} subscription={subscription} lang={lang} />
+      {farm && onUpdateFarm && <FodderStockCard farm={farm} expenses={expenses} subscription={subscription} lang={lang} onUpdateFarm={onUpdateFarm} />}
 
       {/* KPI Cards: Revenue, Expenses, Net Profit */}
       <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))]">

@@ -647,6 +647,8 @@ export default function Home() {
           payments={payments}
           milkEntries={milkEntries}
           subscription={currentUser?.subscription}
+          farm={farm}
+          onUpdateFarm={(updated) => AppStorage.saveFarm(updated, currentTargetFarmId)}
           onOpenRecordExpense={() => setIsExpenseModalOpen(true)}
           onDeleteExpense={handleDeleteExpense}
           lang={lang}

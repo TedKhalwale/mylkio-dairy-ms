@@ -1432,7 +1432,7 @@ Goal: real farmers use Mylkio Farm every week, on real phones, with their data s
   - **Farm Pro stays KSh 2,800**; revisit a large-herd price after the pilot.
   - Still open: showing the price in litres ("about a litre a day"); co-op-sponsored seats come with Phase 13.
 - **Backups:** stay on Neon's free plan and take snapshots: one before every database change, and one weekly (`docs/backups.md`).
-- **Supervised pilots** with 10–30 farms in one county, measured with the farmer metrics in 42.1. **The county is not chosen yet:** research where the best opportunity is first, for example co-op density, milk prices and payment problems, smartphone use, and access to farmers.
+- **Supervised pilots** with 10–30 farms in one county, measured with the farmer metrics in 42.1. **Pilot county: Murang'a** (decided by the owner, 12 December 2026, from the research in `reports/Kenya dairy pilot county choice.md`). Start with a co-op in Maragua (Kamahuha area) that sells to New KCC, introduced by the County Cooperatives Officer; Kangari United Dairy (Kigumo) is the second approach. Reasons: New KCC arrears there in September 2026, small co-ops with new coolers, and middling internet use. Fallback county: Kiambu. Next: a field visit to confirm the payment problem before signing farms.
 - **Brand:** done. The company name is VersalyLabs on the website, in the app and in Privacy and Terms (changed 6 December 2026).
 - **Exit:** farmers complete the core workflows and come back after 30 and 90 days.
 

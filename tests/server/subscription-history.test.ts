@@ -106,6 +106,7 @@ describe('the wording', () => {
   it('says only what changed', () => {
     expect(describeChange({ plan: 'farmer', status: 'trial' }, { plan: 'farmer', status: 'trial' })).toEqual([]);
     expect(describeChange({ renewsAt: '2026-11-20T00:00:00Z' }, { renewsAt: '2026-12-20T00:00:00Z' })).toEqual(['Paid until: 20 Nov 2026 to 20 Dec 2026']);
+    expect(describeChange({ status: 'trial', renewsAt: '2026-12-20T00:00:00Z' }, { status: 'trial', renewsAt: '2027-03-31T00:00:00Z' })).toEqual(['Trial ends: 20 Dec 2026 to 31 Mar 2027']);
     expect(describeChange({ plan: 'custom', customNote: 'a' }, { plan: 'farm_pro' })).toEqual(['Plan: Custom to Farm Pro', 'Agreed with the farm: note removed']);
   });
 });

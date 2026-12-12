@@ -22,7 +22,9 @@ interface Note { id: string; body: string; author_name: string | null; created_a
 interface Change { id: number | string; changed_at: string; changed_by_name: string | null; source: ChangeSource; before: Record<string, unknown>; after: Record<string, unknown> }
 
 const METHOD_LABEL: Record<Method, string> = { mpesa: 'M-Pesa', cash: 'Cash', bank: 'Bank transfer', other: 'Other' };
-const todayInNairobi = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Nairobi' }).format(new Date());
+const nairobiDate = (time: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Nairobi' }).format(time);
+const todayInNairobi = () => nairobiDate(new Date());
+const yearAheadInNairobi = () => nairobiDate(new Date(Date.now() + 366 * 86_400_000));
 const MONTH_CHOICES = [1, 2, 3, 6, 12];
 
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
@@ -54,6 +56,9 @@ export function AccountBillingDialog({ account, onClose, onChanged, startCustom 
   const [paidOn, setPaidOn] = useState(todayInNairobi());
   const [voiding, setVoiding] = useState<{ id: string; reason: string } | null>(null);
   const [note, setNote] = useState('');
+  const onTrial = account.subscription?.status === 'trial';
+  const currentTrialEnd = account.subscription?.renewsAt ? nairobiDate(new Date(account.subscription.renewsAt)) : '';
+  const [trialEnd, setTrialEnd] = useState(currentTrialEnd && currentTrialEnd >= todayInNairobi() ? currentTrialEnd : todayInNairobi());
   // Custom plan terms (the price agreed with this farm, what was agreed, and how many logins it has).
   const isCustom = plan === 'custom';
   const [terms, setTerms] = useState({
@@ -101,6 +106,14 @@ export function AccountBillingDialog({ account, onClose, onChanged, startCustom 
     });
   };
 
+  const saveTrialEnd = (event: React.FormEvent) => {
+    event.preventDefault();
+    void act(async () => {
+      await call('/api/admin/trial', { method: 'POST', body: JSON.stringify({ farmId, endsOn: trialEnd }) });
+      setDone(`Trial now ends ${shortDate(trialEnd)}.`);
+    });
+  };
+
   const saveCustom = (event: React.FormEvent) => {
     event.preventDefault();
     void act(async () => {
@@ -124,6 +137,17 @@ export function AccountBillingDialog({ account, onClose, onChanged, startCustom 
         <p className="text-sm text-charcoal-light">{account.subscription ? describeBilling(account.subscription) : 'No subscription'}</p>
         <p className="mt-1 text-xs text-charcoal-muted">Monthly price {formatKsh(price)}. Records and exports stay available whatever the state.</p>
       </div>
+
+      {onTrial && <form onSubmit={saveTrialEnd} className="space-y-3 rounded-2xl border border-ivory-border p-4">
+        <h3 className="text-base font-bold">Free trial end</h3>
+        <p className="text-xs text-charcoal-muted">For example, to the last day of a pilot. The trial runs to the end of this day; until then the farm has its plan's features, or the Farmer features on Starter.</p>
+        <div className="flex flex-wrap items-end gap-3">
+          <div><label className="field-label" htmlFor="trial-end">Last day of the trial</label>
+            <input id="trial-end" type="date" className="field" required min={todayInNairobi()} max={yearAheadInNairobi()} value={trialEnd} onChange={(e) => setTrialEnd(e.target.value)} /></div>
+          <button className="btn btn-primary" disabled={busy || !trialEnd || trialEnd === currentTrialEnd}>{busy ? 'Saving…' : 'Set trial end'}</button>
+        </div>
+        {done.startsWith('Trial') && <p role="status" className="text-sm font-semibold text-sage">{done}</p>}
+      </form>}
 
       {(isCustom || startCustom) && <form onSubmit={saveCustom} className="space-y-3 rounded-2xl border border-gold/40 bg-gold/10 p-4">
         <h3 className="text-base font-bold">Custom plan: what was agreed</h3>
@@ -160,7 +184,7 @@ export function AccountBillingDialog({ account, onClose, onChanged, startCustom 
         {Number(amount) !== price * months && Number(amount) > 0 && <p className="text-xs text-charcoal-muted">The usual amount for {months} {months === 1 ? 'month' : 'months'} is {formatKsh(price * months)}.</p>}
         <div className="flex flex-wrap items-center gap-3">
           <button className="btn btn-primary" disabled={busy || !Number(amount) || (needsReference && !reference.trim())}>{busy ? 'Saving…' : 'Record payment'}</button>
-          {done && <span role="status" className="text-sm font-semibold text-sage">{done}</span>}
+          {done && !done.startsWith('Trial') && <span role="status" className="text-sm font-semibold text-sage">{done}</span>}
         </div>
       </form>
 

@@ -40,7 +40,7 @@ Ask this first. In many homes a son, daughter or spouse will do the recording. T
 ## After the visit
 
 - Write the farm's name, phone, who records, and the date in the pilot sheet.
-- Tell the office to extend the farm's trial to the pilot's end date, so the Farmer extras do not switch off after 45 days.
+- Extend the farm's trial to the pilot's end date in **Admin → the farm's billing → Free trial end**, so the Farmer extras do not switch off after 45 days.
 
 ---
 

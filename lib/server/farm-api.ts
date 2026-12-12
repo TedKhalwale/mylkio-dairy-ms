@@ -142,6 +142,12 @@ export async function adminUpdateSubscription(db: Db, actor: string, farmId: str
     [actor, farmId, plan, status, custom.monthlyPriceKsh ?? null, custom.note ?? null, custom.teamLimit ?? null], 'Administrator access required.');
 }
 
+/** Sets the last day of a farm's free trial (Nairobi time). Only for a farm whose status is still "trial". */
+export async function adminSetTrialEnd(db: Db, actor: string, farmId: string, endsOn: string): Promise<string> {
+  const [row] = await run<{ ends: string }>(db, 'select public.admin_set_trial_end($1, $2, $3::date) as ends', [actor, farmId, endsOn], 'Administrator access required.');
+  return new Date(row.ends).toISOString();
+}
+
 export interface SubscriptionChange {
   id: number | string;
   changed_at: string;

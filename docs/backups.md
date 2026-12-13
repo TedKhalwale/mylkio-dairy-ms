@@ -13,7 +13,7 @@ Decision (6 December 2026): stay on Neon's free plan and take snapshots, instead
 
 **Before every database change** (every new migration, for example 0017):
 1. Open the Neon console, project **mylkio**, branch **production**.
-2. Under **Backup & restore** (or **Snapshots**), delete the old snapshot. Today that is `before-0012-community-groups`.
+2. Under **Backup & restore** (or **Snapshots**), delete the old snapshot. Today (13 December 2026) that is `before-0020-trial-end`.
 3. Create a new snapshot named `before-00NN-<short name>`, for example `before-0017-free-starter`.
 4. Apply the migration (`npm run db:migrate` against production), then check `/api/health`.
 

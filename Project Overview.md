@@ -20,12 +20,12 @@
 | Area | State |
 | --- | --- |
 | Product | Live, in pilot-readiness. Invitation-only sign-up. No paying farmers are recorded in this document. |
-| Roadmap | Phases 1–9 complete, with follow-ups: team logins, password reset by email, Kiswahili for the newest screens, SACCO and area groups (all three steps), and morning phone reminders. Released 6 December 2026: homepage redesign and app theme (#40), Money owed (#41), Feed cost (#42), free Starter with a 45-day trial and the VersalyLabs name (#43). Remaining phases 10–17: section 41.2. |
+| Roadmap | Phases 1–9 complete, with follow-ups: team logins, password reset by email, Kiswahili for the newest screens, SACCO and area groups (all three steps), and morning phone reminders. Released 6 December 2026: homepage redesign and app theme (#40), Money owed (#41), Feed cost (#42), free Starter with a 45-day trial and the VersalyLabs name (#43). Released 6–13 December 2026: the rest of Phase 11 that needs no outside account (#44–#56), the Murang'a pilot kit (#57) and the Admin trial-end control (#58). Remaining phases 10–17: section 41.2. |
 | Stack | Next.js 16, React 19, TypeScript, Tailwind CSS 3, Neon Postgres 18 and Neon Auth (managed Better Auth), Vercel hosting, installable offline-first PWA. |
-| Database | 17 migrations (0001–0017), all applied on the Neon `production` and `preview` branches; 0017 (free Starter, 45-day trial) on 6 December 2026, after snapshot `before-0017-free-starter`. Region Frankfurt (`aws-eu-central-1`). |
-| Tests | 674 automated tests in 55 files (Vitest, with in-memory Postgres via PGlite running the real migrations). `npm run build` and `npm run typecheck` pass. CI ("Validate") runs build, typecheck and tests on every pull request. |
+| Database | 20 migrations (0001–0020), all applied on the Neon `production` and `preview` branches; the latest, 0020 (Admin trial end), on 13 December 2026, after snapshot `before-0020-trial-end`. The app still connects as the database owner until the switch in `docs/function-only-role.md` is made. Region Frankfurt (`aws-eu-central-1`). |
+| Tests | 747 automated tests in 66 files (Vitest, with in-memory Postgres via PGlite running the real migrations). `npm run build` and `npm run typecheck` pass. CI ("Validate") runs build, typecheck and tests on every pull request. |
 | Languages | English and Kiswahili for the farmer's app screens. The website, Privacy/Terms, administration screens and the vet guide's clinical content are English only. |
-| Needs a person, not code | Real-phone tests; lawyer review of Privacy and Terms; Data Protection registration; a veterinarian's review of the vet guide (still DRAFT and hidden from farmers); native-speaker review of Kiswahili; backups decision (Neon history is only 6 hours, no snapshots); Neon Auth production email settings (own sender, application name, sign-out-on-reset); a real password-reset email and a real team invite tried end to end. |
+| Needs a person, not code | Real-phone tests; lawyer review of Privacy and Terms; Data Protection registration; a veterinarian's review of the vet guide (still DRAFT and hidden from farmers); native-speaker review of Kiswahili; the switch to the function-only database login (`docs/function-only-role.md`); Neon Auth production email settings (own sender, application name, sign-out-on-reset); a real password-reset email and a real team invite tried end to end. |
 
 ---
 
@@ -572,7 +572,7 @@ Product owner: VersalyLabs. Brand note: verify “Mylkio” trademark, domain, a
 ## 30. Known gaps and open items
 
 **Needs a person (not code)**
-1. **Backups.** Neon's history window on this project is 6 hours (free plan) and there are no snapshots, so a mistake noticed the next day cannot be restored from Neon. Move to a plan with 7+ days, or take snapshots on a schedule (at least before each database change and weekly), and test one real restore into a new branch.
+1. **Backups.** Neon's history window on this project is 6 hours (free plan). The free plan holds one snapshot; it is replaced before every database change (latest `before-0020-trial-end`, 13 December 2026, `docs/backups.md`). Still to do: the weekly snapshot habit and one real restore test into a new branch.
 2. **Real-phone test** on a low-cost Android (and an iPhone if used) over mobile data: install to home screen, airplane-mode open, offline entry then reconnect, camera photo, backup download, keyboard and rotation (script in `docs/phase-9-release.md`).
 3. **Neon Auth production settings:** own email sender, application name "Mylkio", revoke sessions on password reset; then try a real reset email and a real team invitation end to end on live accounts.
 4. **Lawyer review** of Privacy and Terms; Data Protection registration; ring the support phone number once to be sure it is answered (`+254 184 129145`, given by the owner on 16 November 2026; its "018" start is not a usual Kenyan prefix; change it in `lib/contact.ts` or Admin > Website; with no number, phone and WhatsApp buttons are hidden and "message Mylkio" falls back to email) and confirm the email.
@@ -1397,7 +1397,7 @@ Market findings these phases answer (sources in the research notes):
 - Lack of collateral is the top barrier to credit.
 - Willingness to pay is low at the smallest farms.
 
-### Released 6 December 2026
+### Released 6–13 December 2026
 
 Hosting moved the same day: Vercel account `khalwaleted-7088's projects` (server in Frankfurt, `fra1`), code at `TedKhalwale/mylkio-dairy-ms`, live at https://mylkio-dairy-ms-mu.vercel.app.
 
@@ -1411,6 +1411,17 @@ Hosting moved the same day: Vercel account `khalwaleted-7088's projects` (server
 | #45 | "Milk safe to sell" date, and a log of medicine batches (6 December) | All |
 | #46 | Official animal ID, and vaccinations by disease (7 December) | All |
 | #47 | Mobile layout fixed on every screen, and the Add Cow crash fix (7 December) | All |
+| #48 | Milk income statement for a lender (7 December) | Farm Pro |
+| #49 | Feed in store and days of feed left for the dry season (7 December) | Farmer and up |
+| #50 | Mastitis (CMT) test log, quarter by quarter (7 December) | All |
+| #51 | Calf weights and weaning (7 December) | All |
+| #52 | Undo a payment allocation (7 December) | All |
+| #53 | Household delivery calendar with skipped days (7 December) | All |
+| #54 | Activity by person (7 December) | Farm Pro |
+| #55 | Leave a farm, and hand a farm to a manager (migration 0018, 7 December) | All |
+| #56 | Function-only database role for the app (migration 0019, 7 December); the Vercel switch is still to do | — |
+| #57 | Murang'a pilot kit and the pilot county research (12 December) | — |
+| #58 | Admin: set the end of a farm's free trial (migration 0020, 13 December) | Admin |
 
 ### Phase 10: Foundation and pilot (ecosystem stage "Foundation")
 
@@ -1424,15 +1435,15 @@ Goal: real farmers use Mylkio Farm every week, on real phones, with their data s
   - a veterinarian's review of the vet guide, which also opens outbreak reporting on live farms. **Waiting:** no vet yet; the owner is finding one.
   - a review of the Kiswahili. **The owner checks it while testing the app before the pilots.**
   - the support phone number: **confirmed** as +254 184 129145 (6 December 2026);
-  - housekeeping: delete the old `before-0012` snapshot, rotate the database password, change the test-account passwords;
+  - housekeeping: the old snapshots are replaced (latest `before-0020-trial-end`, 13 December 2026) and the database passwords were rotated (6 December 2026). **Still to do:** switch `DATABASE_URL` to the function-only login (`docs/function-only-role.md`), change the test-account passwords, and delete the old Vercel project;
   - confirming that the morning phone reminder arrives on a real phone.
-- **Pricing decisions** (made 6 December 2026; built locally with migration 0017, not yet applied):
+- **Pricing decisions** (made and applied 6 December 2026, migration 0017):
   - **Starter is free**: records, reminders, offline use and export, up to 5 cows. It never comes due. (It was KSh 700, about 10–14% of a 3-cow farm's margin.)
   - **The trial is 45 days**, so one co-op pay cycle is reconciled before paying. Farms on a trial when 0017 runs get 45 days from their start.
   - **Farm Pro stays KSh 2,800**; revisit a large-herd price after the pilot.
   - Still open: showing the price in litres ("about a litre a day"); co-op-sponsored seats come with Phase 13.
 - **Backups:** stay on Neon's free plan and take snapshots: one before every database change, and one weekly (`docs/backups.md`).
-- **Supervised pilots** with 10–30 farms in one county, measured with the farmer metrics in 42.1. **Pilot county: Murang'a** (decided by the owner, 12 December 2026, from the research in `reports/Kenya dairy pilot county choice.md`). Start with a co-op in Maragua (Kamahuha area) that sells to New KCC, introduced by the County Cooperatives Officer; Kangari United Dairy (Kigumo) is the second approach. Reasons: New KCC arrears there in September 2026, small co-ops with new coolers, and middling internet use. Fallback county: Kiambu. Next: a field visit to confirm the payment problem before signing farms.
+- **Supervised pilots** with 10–30 farms in one county, measured with the farmer metrics in 42.1. **Pilot county: Murang'a** (decided by the owner, 12 December 2026, from the research in `reports/Kenya dairy pilot county choice.md`). Start with a co-op in Maragua (Kamahuha area) that sells to New KCC, introduced by the County Cooperatives Officer; Kangari United Dairy (Kigumo) is the second approach. Reasons: New KCC arrears there in September 2026, small co-ops with new coolers, and middling internet use. Fallback county: Kiambu. Next: a field visit to confirm the payment problem before signing farms. The pilot kit (co-op pitch, farmer sign-up, weekly check-in, draft consent note) is in `docs/pilot-muranga/`; each pilot farm's trial is set to the pilot's end in Admin (#58).
 - **Brand:** done. The company name is VersalyLabs on the website, in the app and in Privacy and Terms (changed 6 December 2026).
 - **Exit:** farmers complete the core workflows and come back after 30 and 90 days.
 
@@ -1442,13 +1453,13 @@ Goal: each paid plan saves a farm more than it costs. Mostly Farmer and Farm Pro
 
 | Feature | Plan | Size | Builds on |
 | --- | --- | --- | --- |
-| Breeding helper: watch for a cow coming back on heat, pregnancy-check and dry-off reminders, conception rate by inseminator or bull | Farmer | S–M | Fertility flags |
+| Breeding helper: watch for a cow coming back on heat, pregnancy-check and dry-off reminders, conception rate by inseminator or bull. **Built**: #44 | Farmer | S–M | Fertility flags |
 | "Milk safe to sell" date per treatment, a log of drug batches and where they were bought, a mastitis test log. **Built**: #45, and the mastitis test log 7 December 2026 (`docs/mastitis-tests.md`) | All | S | Withdrawal warnings |
-| Official animal ID and vaccination record (recorded by hand; no claim of a link to KIAMIS or ANITRAC) | All | S | Cow profiles |
+| Official animal ID and vaccination record (recorded by hand; no claim of a link to KIAMIS or ANITRAC). **Built**: #46 | All | S | Cow profiles |
 | Fodder stock and "days of feed left" for the dry season. **Built 7 December 2026** (`docs/fodder-stock.md`) | Farmer | M | Feed types and quantities (#42), seasonal calendar |
 | Milk income statement for a lender, 6–12 months, shareable. **Built 7 December 2026** (`docs/income-statement.md`); the one-off purchase on lower plans waits for M-Pesa billing | Farm Pro; one-off purchase on lower plans | S | Farm report |
-| SMS reminders (finish them), and workers recording milk by SMS | Farmer | M | Reminders; SMS is marked "coming soon" |
-| M-Pesa billing: STK push or paybill, weekly, monthly, annual or seasonal plans, a dry-season pause | All | M | Billing (section 23) |
+| SMS reminders (finish them), and workers recording milk by SMS. **Waiting** for an SMS provider account (needs the registered company) | Farmer | M | Reminders; SMS is marked "coming soon" |
+| M-Pesa billing: STK push or paybill, weekly, monthly, annual or seasonal plans, a dry-season pause. **Waiting** for a Daraja account and a business shortcode (needs the registered company) | All | M | Billing (section 23) |
 | Backlog from section 30 | Mixed | S each | Existing screens |
 
 The section 30 backlog items are: an undo button for allocations (**built 7 December 2026**, `docs/undo-allocation.md`); household delivery calendars and skipped deliveries (**built 7 December 2026**, `docs/delivery-calendar.md`); calf weights and weaning (**built 7 December 2026**, `docs/calf-weights.md`); leaving a farm and transferring ownership (**built 7 December 2026**, `docs/leave-and-transfer.md`, migration 0018); per-person activity reports (**built 7 December 2026**, `docs/activity-report.md`); a database role with row-level security (**function-only role built 7 December 2026**, `docs/function-only-role.md`, migration 0019; full row-level security not built).
@@ -1519,9 +1530,8 @@ Already live: SACCO and area groups, invitation links, discussion, outbreak repo
 ### Order at a glance
 
 ```
-In review  #40 theme → #41 Money owed → #42 Feed cost
-Phase 10   Foundation and pilot (people tasks, pricing, pilots)
-Phase 11   Farm depth (breeding, milk-safe date, fodder, lender statement, SMS, M-Pesa)
+Phase 10   Foundation and pilot: people tasks, then the Murang'a pilot        ← now
+Phase 11   Farm depth: built, except SMS and M-Pesa (waiting on the registered company)
 Phase 12   Community expansion
 Phase 13   Cooperative pilot        ← moves up as soon as a co-op signs
 Phase 14   Marketplace MVP

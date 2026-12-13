@@ -23,4 +23,9 @@ export const noteInput = z.object({
   body: z.string().trim().min(1).max(500),
 }).strict();
 
+export const trialEndInput = z.object({
+  farmId: z.uuid(),
+  endsOn: z.iso.date(),
+}).strict();
+
 export const farmQuery = z.uuid();

@@ -33,6 +33,6 @@ export function describeChange(before: Record<string, unknown>, after: Record<st
   if (differs('monthlyPriceKsh')) lines.push(`Price: ${money(before.monthlyPriceKsh)} to ${money(after.monthlyPriceKsh)}`);
   if (differs('teamLimit')) lines.push(`Logins: ${before.teamLimit ?? 'the plan default'} to ${after.teamLimit ?? 'the plan default'}`);
   if (differs('customNote')) lines.push(`Agreed with the farm: ${after.customNote ? `"${String(after.customNote)}"` : 'note removed'}`);
-  if (differs('renewsAt')) lines.push(`Paid until: ${day(before.renewsAt)} to ${day(after.renewsAt)}`);
+  if (differs('renewsAt')) lines.push(`${after.status === 'trial' ? 'Trial ends' : 'Paid until'}: ${day(before.renewsAt)} to ${day(after.renewsAt)}`);
   return lines;
 }

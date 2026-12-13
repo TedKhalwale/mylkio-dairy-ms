@@ -21,7 +21,7 @@ The Kiswahili is a first draft: the owner checks it before printing.
    - If Maragua says no, go to Kangari United Dairy (Kigumo). If Murang'a falls through, the fallback county is Kiambu.
 2. **Agree the pilot with the co-op:** 10–30 members, a contact person, and a start date (January 2027 is assumed in the pitch and consent note).
 3. **Sign up the farms** with `farmer-sign-up.md` and `consent.md`.
-4. **Extend each pilot farm's trial** to the pilot's end date, so the Farmer extras don't stop at 45 days. Today this is a database change: ask Claude, as was done for the test accounts on 7 December 2026.
+4. **Extend each pilot farm's trial** to the pilot's end date, so the Farmer extras don't stop at 45 days: **Admin → the farm's billing → Free trial end**.
 5. **Check in weekly** with `weekly-check-in.md`. The main test is whether farms are still recording on day 30 and day 90.
 
 ## Before printing

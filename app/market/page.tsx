@@ -6,6 +6,7 @@ import { attempt } from '@/lib/auth-call';
 import { CloudStore } from '@/lib/cloud-store';
 import { Dialog } from '@/components/ui/Dialog';
 import { examples } from './examples';
+import { ListingDetails, PhotoPicker, type Profile } from './ListingDetails';
 
 const categories = {
   buyer: ['Milk wanted', 'Wanunuzi wa maziwa'],
@@ -17,6 +18,7 @@ type Category = keyof typeof categories;
 type Listing = {
   id: string; category: Category; title: string; description: string; phone?: string; location: string;
   publicListing?: boolean;
+  photos?: string[]; contactName?: string; availability?: string; rate?: string;
   litres?: number; price?: number; mine: boolean; approved: boolean; expires: string;
 };
 type Board = { signedIn: boolean; admin: boolean; listings: Listing[] };
@@ -31,6 +33,9 @@ export default function Market() {
   const [notice, setNotice] = useState('');
   const [register, setRegister] = useState(false);
   const [posting, setPosting] = useState(false);
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [preparing, setPreparing] = useState(false);
+  const [profile, setProfile] = useState<(Profile & { listing?: Listing }) | null>(null);
   const [category, setCategory] = useState<Category>('buyer');
   const [filter, setFilter] = useState('');
   const [place, setPlace] = useState('');
@@ -42,7 +47,7 @@ export default function Market() {
     if (!response.ok) throw Error();
     const next: Board = await response.json();
     setBoard(next);
-    if (!next.signedIn) setPosting(false);
+    if (!next.signedIn) { setPosting(false); setPhotos([]); }
     return next;
   }
 
@@ -109,6 +114,7 @@ export default function Market() {
       if (response.status === 400) return setNotice(t('Check your Kenyan phone number. Keep phone numbers, email and links out of the public text.', 'Kagua nambari yako ya simu ya Kenya. Usiweke simu, barua pepe au viungo kwenye maelezo ya umma.'));
       if (!response.ok) throw Error();
       setPosting(false);
+      setPhotos([]);
       setFilter('');
       setPlace('');
       await refresh();
@@ -122,6 +128,8 @@ export default function Market() {
   const visible = board?.listings.filter(matches);
   const samples = examples.filter(matches);
   const language = sw ? 1 : 0;
+  const rateOf = (l: Listing) => l.category === 'buyer'
+    ? `${l.litres} L/${t('day','siku')} · KSh ${l.price}/L` : l.rate;
   return (
     <main lang={sw ? 'sw' : 'en'} className="mx-auto max-w-4xl space-y-5 px-4 py-8 text-forest">
       <nav className="flex flex-wrap items-center justify-between gap-3 font-bold">
@@ -142,7 +150,10 @@ export default function Market() {
       <p>{t('Find milk buyers, farm products and specialists near you. Confirm demand, credentials and payment terms before delivery.', 'Tafuta wanunuzi, bidhaa na wataalamu karibu nawe. Hakikisha mahitaji, leseni na masharti ya malipo kabla ya kupeleka bidhaa.')}</p>
       {notice && !intent && <p role="status" className="rounded-xl bg-amber-50 p-4">{notice}</p>}
       {board === undefined && <button disabled={busy} className="btn btn-secondary" onClick={() => run(refresh)}>{busy ? '…' : t('Retry','Jaribu tena')}</button>}
+      {profile && <ListingDetails item={profile} sw={sw} close={() => setProfile(null)}
+        signIn={() => { if (profile.listing) setIntent(profile.listing); setProfile(null); }} />}
       {board?.signedIn && contact && <Dialog open onClose={() => setContact(null)} title={contact.title} subtitle={contact.location}>
+        <p className="font-bold">{contact.contactName}</p>
         <a className="btn btn-primary" href={'tel:' + contact.phone}>{t('Call', 'Piga simu')} {contact.phone}</a>
       </Dialog>}
       <Dialog open={!!intent} onClose={() => { setIntent(null); setNotice(''); setRegister(false); }}
@@ -164,18 +175,29 @@ export default function Market() {
             <option value="">{t('All listings','Matangazo yote')}</option>{options}
           </select>
           <input aria-label={t('Location','Mahali')} className="field flex-1 min-w-40" placeholder={t('County or town','Kaunti au mji')} value={place} onChange={e => setPlace(e.target.value)} />
-          <button disabled={busy} className="btn btn-primary" onClick={() => board.signedIn ? setPosting(!posting) : setIntent('post')}>{posting ? t('Close','Funga') : t('Post a listing','Weka tangazo')}</button>
+          <button disabled={busy || preparing} className="btn btn-primary" onClick={() => {
+            if (!board.signedIn) return setIntent('post');
+            setPhotos([]);
+            setPosting(!posting);
+          }}>{posting ? t('Close','Funga') : t('Post a listing','Weka tangazo')}</button>
         </div>
         {board.signedIn && posting && <form className="card space-y-4 p-5" onSubmit={e => {
           e.preventDefault();
           const data = Object.fromEntries(new FormData(e.currentTarget));
-          change({ ...data, category, action: 'post', consent: true, publicListing: true,
+          if (preparing || busy) return;
+          change({ ...data, photos, category, action: 'post', consent: true, publicListing: true,
             ...(category === 'buyer' ? { litres: Number(data.litres), price: Number(data.price) } : {}) });
         }}>
           <label className="field-label">{t('Category','Aina')}<select className="field" value={category} onChange={e => setCategory(e.target.value as Category)}>{options}</select></label>
           <label className="field-label">{t('Business or product name','Jina la biashara au bidhaa')}<input required minLength={3} maxLength={90} name="title" className="field" /></label>
           <label className="field-label">{t('Town and county','Mji na kaunti')}<input required minLength={3} maxLength={90} name="location" className="field" /></label>
-          <label className="field-label">{t('Business phone','Simu ya biashara')}<input required type="tel" placeholder="0712345678" name="phone" className="field" /></label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="field-label">{t('Contact person','Mtu wa kuwasiliana naye')}<input required minLength={2} maxLength={80} name="contactName" className="field" /></label>
+            <label className="field-label">{t('Business phone','Simu ya biashara')}<input required type="tel" placeholder="0712345678" name="phone" className="field" /></label>
+            <label className="field-label">{t('Availability','Upatikanaji')}<input required minLength={2} maxLength={100} name="availability" className="field" placeholder={t('Stock, days or hours','Kiasi, siku au saa')} /></label>
+            {category !== 'buyer' && <label className="field-label">{t('Price and unit','Bei na kipimo')}<input required minLength={2} maxLength={70} name="rate" className="field" placeholder={t('KSh 320 per bale','KSh 320 kwa robota')} /></label>}
+          </div>
+          <PhotoPicker sw={sw} photos={photos} onChange={setPhotos} preparing={preparing} setPreparing={setPreparing} />
           {category === 'buyer' && <div className="grid grid-cols-2 gap-3">
             <label className="field-label">{t('Litres needed daily','Lita kwa siku')}<input required type="number" min="0.1" step="0.1" max="1000000" name="litres" className="field" /></label>
             <label className="field-label">KSh/L<input required type="number" min="0.01" step="0.01" max="10000" name="price" className="field" /></label>
@@ -183,23 +205,28 @@ export default function Market() {
           <label className="field-label">{category === 'buyer' ? t('Collection times and payment terms','Saa za ukusanyaji na masharti ya malipo') : t('Offer, prices and professional registration where applicable','Bidhaa, bei na usajili wa kitaaluma inapohitajika')}
             <textarea className="field" name="description" required minLength={10} maxLength={500} />
           </label>
-          <label className="block"><input type="checkbox" required /> {t('After review, anyone can see my listing for up to', 'Baada ya ukaguzi, mtu yeyote anaweza kuona tangazo langu kwa hadi siku')} {category === 'buyer' ? 7 : 30}{t(' days. Only signed-in members can see my phone number.', '. Wanachama walioingia pekee wataona nambari yangu ya simu.')}</label>
-          <button disabled={busy} className="btn btn-primary">{t('Submit for review','Tuma ikaguliwe')}</button>
+          <label className="block"><input type="checkbox" required /> {t('After review, anyone can see my listing and photos for up to', 'Baada ya ukaguzi, mtu yeyote anaweza kuona tangazo na picha zangu kwa hadi siku')} {category === 'buyer' ? 7 : 30}{t(' days. Only signed-in members can see my contact name and phone number.', '. Wanachama walioingia pekee wataona jina na nambari yangu ya simu.')}</label>
+          <button disabled={busy || preparing} className="btn btn-primary">{t('Submit for review','Tuma ikaguliwe')}</button>
         </form>}
-        {board.admin && <p>Before approval, call the business, confirm current demand and check applicable licences against official registers. Remove unverified offers.</p>}
+        {board.admin && <p>Before approval, check every photo for private details, call the business, confirm current demand and check applicable licences against official registers. Remove unverified offers.</p>}
         {!visible?.length && !samples.length && <p>{t('No matches. Try another town or category.', 'Hakuna matokeo. Jaribu mji au aina nyingine.')}</p>}
         <div className="grid gap-4 sm:grid-cols-2">
           {visible?.map(l => <article key={l.id} className="card min-w-0 space-y-3 break-words p-5">
+            {!!l.photos?.length && <img src={l.photos[0]} alt={l.title} loading="lazy" className="aspect-[16/10] w-full rounded-2xl object-cover" />}
             <p className="text-sm font-bold text-sage">{categories[l.category][Number(sw)]} · {l.location}</p>
             <h2 className="text-xl font-bold">{l.title}</h2>
             {!l.approved && <strong>{t('Awaiting review','Inasubiri ukaguzi')}</strong>}
             {board.signedIn && !l.publicListing && <p>{t('Members only', 'Wanachama pekee')}
               {l.mine && t(' · To share publicly, remove this listing and submit a new one.', ' · Ili litangazwe kwa umma, ondoa tangazo hili na utume jingine.')}
             </p>}
-            {l.category === 'buyer' && <p className="font-bold">{l.litres} L/{t('day','siku')} · KSh {l.price}/L</p>}
-            <p>{l.description}</p>
+            {rateOf(l) && <p className="font-bold">{rateOf(l)}</p>}
+            {l.availability && <p>{l.availability}</p>}
+            <p className="line-clamp-3">{l.description}</p>
             <p className="text-sm">{t('Expires','Mwisho')} · {new Date(l.expires).toLocaleDateString('en-KE')}</p>
             <div className="flex flex-wrap items-center gap-3">
+              <button className="btn btn-primary" onClick={() => setProfile({
+                ...l, listing: l, categoryLabel: categories[l.category][language], images: l.photos || [], rate: rateOf(l),
+              })}>{t('View details','Angalia maelezo')}</button>
               {board.signedIn && l.phone
                 ? <a className="font-bold underline" href={'tel:' + l.phone}>{l.phone}</a>
                 : <button disabled={busy} className="btn btn-secondary" onClick={() => setIntent(l)}>{t('Contact', 'Wasiliana')}</button>}
@@ -233,6 +260,11 @@ export default function Market() {
                   <h3 className="text-xl font-bold">{item.title[language]}</h3>
                   <p className="font-bold text-sage">{item.rate[language]}</p>
                   <p className="leading-relaxed text-charcoal-light">{item.detail[language]}</p>
+                  <button className="btn btn-primary" onClick={() => setProfile({
+                    title: item.title[language], location: item.location, demo: true, categoryLabel: categories[item.category][language],
+                    description: item.detail[language], rate: item.rate[language], availability: item.availability[language],
+                    images: [`/market/${item.image}.webp`, `/market/${item.image}-2.webp`],
+                  })}>{t('View details','Angalia maelezo')}</button>
                 </div>
               </article>
             ))}

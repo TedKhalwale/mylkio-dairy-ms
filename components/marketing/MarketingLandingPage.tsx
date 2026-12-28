@@ -20,6 +20,7 @@ import {
   Milk,
   Phone,
   Stethoscope,
+  Store,
   Wheat,
   X,
 } from 'lucide-react';
@@ -281,7 +282,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
     <div id="top" className="min-h-screen overflow-x-clip bg-milk font-sans font-medium text-charcoal antialiased selection:bg-chit/60">
       {/* ───────────── Header: clear over the dark hero, milk-white once the page scrolls ───────────── */}
       <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${solidHeader ? 'border-b border-rule bg-milk/95 backdrop-blur-xl' : 'border-b border-transparent'}`}>
-        <div className="container-page flex h-16 items-center justify-between gap-4 lg:h-20">
+        <div className="container-page flex h-16 items-center justify-between gap-1 lg:h-20 lg:gap-3">
           <a href="#top" className="flex shrink-0 items-center gap-3" aria-label="Mylkio home">
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-chit font-display text-xl font-bold text-forest">M</span>
             <span className="leading-tight">
@@ -292,7 +293,12 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
 
           <nav aria-label="Main" className="hidden items-center gap-4 lg:flex xl:gap-5">
             {NAV_LINKS.map((link) => (
-              <a key={link.href} href={link.href} className={`link-slide whitespace-nowrap text-sm font-semibold ${solidHeader ? 'text-charcoal hover:text-sage' : 'text-white/90 hover:text-white'}`}>{link.label}</a>
+              <a key={link.href} href={link.href} className={link.href === '/market'
+                ? 'inline-flex items-center gap-1.5 rounded-full bg-chit px-3 py-2 text-sm font-bold text-forest hover:bg-chit-deep'
+                : `link-slide whitespace-nowrap text-sm font-semibold ${solidHeader ? 'text-charcoal hover:text-sage' : 'text-white/90 hover:text-white'}`}>
+                {link.href === '/market' && <Store aria-hidden="true" className="h-4 w-4" />}
+                {link.label}
+              </a>
             ))}
           </nav>
 
@@ -303,7 +309,10 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
           </div>
 
           <div className="flex items-center gap-1 lg:hidden">
-            <button onClick={() => onOpenAuth('login')} className={`btn px-3 ${solidHeader ? 'btn-ghost' : 'text-white hover:bg-white/10'}`}>Sign in</button>
+            <a href="/market" className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-chit px-3 text-sm font-bold text-forest">
+              <Store aria-hidden="true" className="hidden h-4 w-4 min-[370px]:block" />Marketplace
+            </a>
+            <button onClick={() => onOpenAuth('login')} className={`btn hidden px-3 min-[450px]:inline-flex ${solidHeader ? 'btn-ghost' : 'text-white hover:bg-white/10'}`}>Sign in</button>
             <button
               onClick={() => setMenuOpen((open) => !open)}
               aria-expanded={menuOpen}
@@ -319,6 +328,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
         {menuOpen && (
           <div id="mobile-menu" className="max-h-[calc(100dvh-4rem)] animate-fade-in overflow-y-auto border-t border-rule bg-milk lg:hidden">
             <div className="container-page py-4">
+              <button onClick={() => { setMenuOpen(false); onOpenAuth('login'); }} className="btn btn-primary w-full min-[450px]:hidden">Sign in</button>
               {ALL_LINKS.map((link) => (
                 <a key={link.href} href={link.href} onClick={() => setMenuOpen(false)} className="flex min-h-14 items-center justify-between border-b border-rule px-1 text-lg font-semibold text-charcoal">
                   <span>{link.label}</span>

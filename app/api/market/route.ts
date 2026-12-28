@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { body, endpoint, json, sameOrigin } from '@/lib/server/http';
 import { signedIn } from '@/lib/server/neon-auth';
+import { database } from '@/lib/server/db';
+import { ApiError } from '@/lib/server/errors';
+import { hasContact, publicMarket } from '@/lib/server/public-market';
 
 const post = z.object({
   action: z.literal('post'),
@@ -12,13 +15,21 @@ const post = z.object({
   litres: z.number().positive().max(1000000).optional(),
   price: z.number().positive().max(10000).optional(),
   consent: z.literal(true),
-}).strict().refine(x => x.category !== 'buyer' || (x.litres && x.price));
+  publicListing: z.literal(true),
+}).strict().refine(x => x.category !== 'buyer' || (x.litres && x.price))
+  .refine(x => ![x.title, x.location, x.description].some(hasContact));
 
 export async function GET() {
   return endpoint(async () => {
-    const { db, user } = await signedIn();
-    const [row] = await db.query('select public.market_board($1) as board', [user.id]);
-    return json(row.board);
+    const session = await signedIn().catch(error => {
+      if (error instanceof ApiError && error.status === 401) return null;
+      throw error;
+    });
+    if (!session) return json(await publicMarket(database()));
+    const [row] = await session.db.query<{ board: Record<string, unknown> }>(
+      'select public.market_board($1) as board', [session.user.id],
+    );
+    return json({ ...row.board, signedIn: true });
   });
 }
 

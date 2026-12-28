@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_LINKS, COMMUNITY_SECTION, FEATURES, buildFaqs } from '@/components/marketing/content';
+import { ALL_LINKS, NAV_LINKS, COMMUNITY_SECTION, FEATURES, buildFaqs } from '@/components/marketing/content';
 import { FEATURES_COMING_SOON, PLANS } from '@/lib/plans';
 import { planFeatureLines } from '@/lib/plan-copy';
 
@@ -8,6 +8,12 @@ const all = () => [
   COMMUNITY_SECTION.title, COMMUNITY_SECTION.intro, ...COMMUNITY_SECTION.points,
   ...buildFaqs().flatMap((f) => [f.q, f.a]),
 ].join('\n');
+
+it('links directly to the marketplace once in each navigation menu', () => {
+  for (const links of [NAV_LINKS, ALL_LINKS]) {
+    expect(links.filter(link => link.href === '/market')).toEqual([{ href: '/market', label: 'Marketplace' }]);
+  }
+});
 
 describe('the website tells people about Community and herd health', () => {
   it('has a Community feature card, a Community section, a menu link and an FAQ', () => {

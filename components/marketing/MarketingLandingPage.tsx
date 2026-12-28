@@ -17,7 +17,10 @@ import {
   Menu,
   MessageCircle,
   MessageSquare,
+  Milk,
   Phone,
+  Stethoscope,
+  Wheat,
   X,
 } from 'lucide-react';
 import { ALL_LINKS, COMMUNITY_SECTION, FEATURES, HERO_PROOF, NAV_LINKS, PREVIEW_TABS, PROBLEMS, SAMPLE_TESTIMONIALS, STEPS, buildFaqs, type PreviewTab } from './content';
@@ -287,7 +290,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
             </span>
           </a>
 
-          <nav aria-label="Main" className="hidden items-center gap-8 lg:flex">
+          <nav aria-label="Main" className="hidden items-center gap-4 lg:flex xl:gap-5">
             {NAV_LINKS.map((link) => (
               <a key={link.href} href={link.href} className={`link-slide whitespace-nowrap text-sm font-semibold ${solidHeader ? 'text-charcoal hover:text-sage' : 'text-white/90 hover:text-white'}`}>{link.label}</a>
             ))}
@@ -553,6 +556,38 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
               </p>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section id="marketplace" aria-label="Dairy marketplace" className={`${SEC} scroll-mt-20 bg-forest text-white`}>
+        <div className="container-page grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+          <div>
+            <SectionHeading light title="Who’s buying milk near you?" />
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/85">
+              Search the Mylkio Marketplace by town or county. Compare how many litres buyers need each day and what they pay per litre, then call to confirm collection and payment terms.
+            </p>
+            <a href="/market" className={`${CHIT_BTN} btn-lg mt-7`}>
+              Open marketplace <ChevronRight aria-hidden="true" className="h-5 w-5" />
+            </a>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-white/75">
+              Use your Mylkio login. Buyers and specialists can register without creating a farm.
+            </p>
+          </div>
+          <ul className="divide-y divide-white/20 border-y border-white/20">
+            {[
+              { Icon: Milk, title: 'Buying milk?', detail: 'Post your daily demand, price in KSh per litre and collection times. Buyer listings expire after seven days.' },
+              { Icon: Wheat, title: 'Selling farm products?', detail: 'List hay, silage or other farm products with your price, location and business phone number.' },
+              { Icon: Stethoscope, title: 'Looking for a vet?', detail: 'Find veterinary and dairy services in your area. Call to check credentials, availability and visit fees.' },
+            ].map(({ Icon, title, detail }) => (
+              <li key={title} className="flex gap-4 py-6">
+                <Icon aria-hidden="true" className="mt-1 h-6 w-6 shrink-0 text-chit" />
+                <div>
+                  <h3 className="text-xl font-bold">{title}</h3>
+                  <p className="mt-1 leading-relaxed text-white/80">{detail}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -905,7 +940,6 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
           <div className="mt-12 flex flex-col gap-2 border-t border-white/15 pt-6 text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between">
             <span>© {new Date().getFullYear()} Mylkio by VersalyLabs. Built for Kenyan dairy farmers.</span>
             <span className="flex flex-wrap gap-x-5 gap-y-1">
-              <a href="/market" className="link-slide">Dairy marketplace</a>
               <a href="/privacy" className="link-slide whitespace-nowrap hover:text-white">Privacy notice</a>
               <a href="/terms" className="link-slide whitespace-nowrap hover:text-white">Terms of use</a>
             </span>

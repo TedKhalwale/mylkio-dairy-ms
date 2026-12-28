@@ -24,6 +24,7 @@ export type PreviewTab = 'dashboard' | 'milk' | 'herd' | 'sales' | 'finance';
 export const NAV_LINKS = [
   { href: '#features', label: 'Features' },
   { href: '#how-it-works', label: 'How it works' },
+  { href: '/market', label: 'Marketplace' },
   { href: '#pricing', label: 'Pricing' },
   { href: '#faqs', label: 'FAQs' },
   { href: '#contact', label: 'Contact' },

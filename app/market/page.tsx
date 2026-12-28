@@ -45,7 +45,7 @@ export default function Market() {
     return next;
   }
 
-  async function run(work: () => Promise<void>) {
+  async function run(work: () => Promise<unknown>) {
     setBusy(true);
     setNotice('');
     try { await work(); }

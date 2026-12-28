@@ -6,7 +6,7 @@ import type { ExpenseRecord, Farm, FeedType, FeedUnit, FodderStock, Language } f
 import { Dialog, fieldInput, fieldLabel, primaryButton, secondaryButton } from '@/components/ui/Dialog';
 import { LockedFeature } from '@/components/billing/LockedFeature';
 import { farmToday, formatFarmDate } from '@/lib/dates';
-import { FEED_TYPES, FEED_UNITS } from '@/lib/feed-cost';
+import { feedTypeOf, FEED_TYPES, FEED_UNITS } from '@/lib/feed-cost';
 import { FEED_COPY, FEED_UNIT_NAMES } from '@/lib/feed-copy';
 import { FODDER_COPY } from '@/lib/fodder-copy';
 import { feedLeft, stockProblem, withCount } from '@/lib/fodder-stock';
@@ -52,6 +52,7 @@ export function FodderStockCard({ farm, expenses, subscription, lang, onUpdateFa
                 <p className={l.shortDays > 0 ? 'rounded-xl bg-amber-50 p-2 text-amber-900' : 'text-sage'}>
                   {l.shortDays > 0 ? t.short(season, l.shortDays, t.qty(l.needed, stock.unit)) : t.lasts(season, formatFarmDate(l.dry.ends, lang))}
                 </p>
+                {l.needed > 0 && <FeedBudget key={stock.unit} stock={stock} needed={l.needed} today={today} expenses={expenses} lang={lang} />}
                 {l.bought > 0 && <p className="text-xs text-charcoal-muted">{t.bought(t.qty(l.bought, stock.unit))}</p>}
                 {l.stale && <p className="text-xs text-charcoal-muted">{t.stale(l.daysSinceCount)}</p>}
                 <div className="flex flex-wrap gap-2 pt-1">
@@ -125,5 +126,30 @@ function CountDialog({ lang, today, start, onSave, onClose }: {
         {error && <p role="alert" className="text-sm font-semibold text-rose-700">{error}</p>}
       </form>
     </Dialog>
+  );
+}
+
+function FeedBudget({ stock, needed, today, expenses, lang }: {
+  stock: FodderStock; needed: number; today: string; expenses: ExpenseRecord[]; lang: Language;
+}) {
+  const [quote, setQuote] = useState<string | null>(null);
+  const last = expenses.filter(e => !('voidedAt' in e && e.voidedAt) && e.category === 'feed'
+    && feedTypeOf(e) === stock.feedType && e.unit === stock.unit && e.date <= today
+    && (e.quantity ?? 0) > 0 && e.amount > 0).sort((a, b) => b.date.localeCompare(a.date))[0];
+  const price = quote ?? (last?.quantity ? (last.amount / last.quantity).toFixed(2) : '');
+  const sw = lang === 'sw';
+  return (
+    <div className="flex flex-wrap items-center gap-3 py-2">
+      <label className="font-medium">KSh / {FEED_UNIT_NAMES[lang][stock.unit]}
+        <input type="number" step="any" min="0" inputMode="decimal" className="field max-w-32"
+          value={price} onChange={e => setQuote(e.target.value)} />
+      </label>
+      <div>
+        {Number(price) > 0 && <strong>{sw ? 'Bajeti ya ziada' : 'Shortfall budget'} · KSh {Math.ceil(needed * Number(price)).toLocaleString('en-KE')}</strong>}
+        <p className="text-xs text-charcoal-muted">{quote === null && last
+          ? (sw ? 'Bei ya mwisho' : 'Last purchase') + ' · ' + formatFarmDate(last.date, lang)
+          : (sw ? 'Weka bei ya sasa kukadiria gharama.' : 'Enter a current quote to estimate the cost.')}</p>
+      </div>
+    </div>
   );
 }

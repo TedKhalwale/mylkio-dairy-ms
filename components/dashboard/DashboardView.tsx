@@ -215,7 +215,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       {canSeeBilling(role) && <PlanNotice subscription={user?.subscription} farmName={farm?.name ?? 'My farm'} />}
 
-      <section aria-label={sw ? 'Vitendo vya haraka' : 'Quick actions'} className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <section aria-label={sw ? 'Vitendo vya haraka' : 'Quick actions'} className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <button onClick={onOpenRecordMilk} className="min-h-[88px] flex flex-col items-center justify-center gap-2 text-center leading-tight rounded-2xl bg-[#345C4A] px-2 py-4 text-white shadow-soft hover:bg-[#274537] hover:shadow-glow tile-hover">
           <Milk className="w-6 h-6" />
           <span className="text-sm font-bold sm:text-base">{t.quickActions.recordMilk}</span>
@@ -238,7 +238,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <span className="text-sm font-bold sm:text-base">{t.quickActions.addCow}</span>
         </button>
         )}
+        {canWrite(role, 'buyers') && (
+          <button onClick={onOpenAddBuyer} className="min-h-[88px] flex flex-col items-center justify-center gap-2 rounded-2xl border border-gray-200 bg-white px-2 py-4 text-charcoal shadow-soft hover:border-sage tile-hover">
+            <Plus className="w-6 h-6 text-sage" />
+            <span className="text-sm font-bold sm:text-base">{sw ? 'Ongeza mnunuzi' : 'Add buyer'}</span>
+          </button>
+        )}
       </section>
+
+      <a className="block rounded-2xl border border-rule bg-white p-4 font-bold text-sage" href="/market">
+        {sw ? 'Soko · Wanunuzi, bidhaa na wataalamu' : 'Marketplace · Find buyers, products and specialists'} →
+      </a>
 
       {/* Critical Milk Withdrawal Safety Banner */}
       {withdrawalReminders.length > 0 && (
@@ -353,17 +363,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Last week on your farm: Farm Pro and up, owners and managers (it is built from money) */}
       {money && weekly && weekly.hasActivity && <WeeklySummaryCard summary={weekly} farmId={farmKey} farmName={farm?.name ?? ''} lang={lang} />}
 
-      {/* A farm with no cows and no milk yet gets three first steps instead of an empty list. */}
-      {isNewFarm({ cows: cows.length, milk: milkEntries.length, openReminders: openReminders.length }) ? (
+
         <FarmStart
           lang={lang}
           steps={([
-            canWrite(role, 'milk') && { id: 'milk' as const, done: false, onStart: onOpenRecordMilk },
-            canWrite(role, 'cows') && { id: 'cow' as const, done: false, onStart: onOpenAddCow },
+            canWrite(role, 'milk') && { id: 'milk' as const, done: milkEntries.length > 0, onStart: onOpenRecordMilk },
+            canWrite(role, 'cows') && { id: 'cow' as const, done: cows.length > 0, onStart: onOpenAddCow },
             canWrite(role, 'buyers') && { id: 'buyer' as const, done: buyers.length > 0, onStart: onOpenAddBuyer },
           ] as const).filter((step): step is Exclude<typeof step, false> => step !== false)}
         />
-      ) : (
+      {!isNewFarm({ cows: cows.length, milk: milkEntries.length, openReminders: openReminders.length }) && (
       <>
       {/* What needs attention: open items first, a short list by default. */}
       <section aria-labelledby="attention-heading" className="bg-white rounded-3xl border border-gray-200 p-5 shadow-sm space-y-3">

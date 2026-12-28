@@ -221,7 +221,7 @@ const KNOWN_SW: Record<string, string> = {
   'Please confirm your email address first, then sign in.': 'Tafadhali thibitisha anwani yako ya barua pepe kwanza, kisha uingie.',
   'Enter the invitation code you were given.': 'Weka nambari ya mwaliko uliyopewa.',
   'That invitation code is not valid. Check it, or ask Mylkio for one.': 'Nambari hiyo ya mwaliko si sahihi. Iangalie, au iombe kutoka Mylkio.',
-  'Could not create the account. If you already have one, sign in instead.': 'Imeshindwa kutengeneza akaunti. Kama tayari unayo, ingia badala yake.',
+  'Could not create the account. If you registered before, use your original password or reset it.': 'Imeshindwa kufungua akaunti. Ikiwa ulijisajili awali, tumia nenosiri lako la awali au uliweke upya.',
   'Your farm could not be set up. Please try again.': 'Shamba lako halikuweza kuandaliwa. Tafadhali jaribu tena.',
 };
 

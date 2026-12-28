@@ -150,6 +150,7 @@ export interface Delivery {
   litres: number;
   ratePerLitre: number;
   rejectedLitres: number;
+  weight?: { delivered: number; rejected: number; kgPerLitre: number; ratePerKg: number };
   /** Cooperative delivery slip / receipt number from the collection centre. */
   slipReference?: string;
   rejectionReason?: string;
@@ -287,7 +288,7 @@ export type ExpenseCategory =
 
 /** What a feed expense bought (Finance, feed cost per litre). */
 export type FeedType = 'dairy_meal' | 'hay' | 'silage' | 'fodder' | 'minerals' | 'other';
-export type FeedUnit = 'bag' | 'bale' | 'kg' | 'tonne' | 'load';
+export type FeedUnit = 'bag' | 'bale' | 'kg' | 'tonne' | 'load' | 'litre';
 
 export interface ExpenseRecord {
   id: string;

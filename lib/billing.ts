@@ -119,9 +119,9 @@ export const liveCowCount = (cows: { status: string }[]) =>
   cows.filter((c) => c.status !== 'sold' && c.status !== 'deceased' && c.status !== 'archived').length;
 
 /** The few words for the plan pill in the sidebar. */
-export function planPillLabel(subscription: BillingSubscription, lang: Lang = 'en'): string {
+export function planPillLabel(subscription: BillingSubscription, lang: Lang = 'en', now: Date = new Date()): string {
   const p = BILLING_COPY[lang].pill;
-  switch (billingState(subscription)) {
+  switch (billingState(subscription, now)) {
     case 'trial':
     case 'trial_ending': return p.trial;
     case 'trial_ended': return p.trial_ended;

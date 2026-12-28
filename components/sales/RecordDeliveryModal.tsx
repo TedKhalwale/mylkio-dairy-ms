@@ -27,6 +27,9 @@ export const RecordDeliveryModal: React.FC<RecordDeliveryModalProps> = ({
   const [buyerId, setBuyerId] = useState(buyers[0]?.id || '');
   const [date, setDate] = useState(farmToday());
   const [paymentMethod, setPaymentMethod] = useState<PaymentRecord['paymentMethod']>('cash');
+  const [kg, setKg] = useState(false);
+  const [density, setDensity] = useState('1.03');
+  const [kgPrice, setKgPrice] = useState('');
   const [litres, setLitres] = useState<string>('');
   const [ratePerLitre, setRatePerLitre] = useState<number>(48);
   const [rejectedLitres, setRejectedLitres] = useState<string>('0');
@@ -42,8 +45,9 @@ export const RecordDeliveryModal: React.FC<RecordDeliveryModalProps> = ({
   useEffect(() => {
     if (selectedBuyer) {
       setRatePerLitre(selectedBuyer.ratePerLitre);
+      setKgPrice('');
     }
-  }, [selectedBuyer]);
+  }, [selectedBuyer?.id, selectedBuyer?.ratePerLitre]);
 
   useEffect(() => {
     if (buyers.length > 0 && !buyerId) {
@@ -58,11 +62,19 @@ export const RecordDeliveryModal: React.FC<RecordDeliveryModalProps> = ({
 
   if (!isOpen) return null;
 
-  const numLitres = parseFloat(litres) || 0;
-  const numRejected = parseFloat(rejectedLitres) || 0;
+  const delivered = Number(litres);
+  const rejected = Number(rejectedLitres);
+  const factor = kg && Number(density) > 0 ? Number(density) : 1;
+  const numLitres = delivered / factor;
+  const numRejected = rejected / factor;
   const numAdjustment = parseFloat(adjustmentKSh) || 0;
-  const acceptedLitres = accepted({ litres: numLitres, rejectedLitres: numRejected });
-  const expectedAmount = deliveryCharge({ litres: numLitres, rejectedLitres: numRejected, ratePerLitre, adjustmentKSh: numAdjustment });
+  const weight = kg ? { delivered, rejected, kgPerLitre: factor, ratePerKg: Number(kgPrice) } : undefined;
+  const measurement = {
+    litres: numLitres, rejectedLitres: numRejected, ratePerLitre: kg ? Number(kgPrice) * factor : ratePerLitre,
+    ...(weight ? { weight } : {}),
+  };
+  const acceptedLitres = accepted(measurement);
+  const expectedAmount = deliveryCharge({ ...measurement, adjustmentKSh: numAdjustment });
   const numPaid = Math.max(0, parseFloat(amountPaid) || 0);
   const netBalance = expectedAmount - numPaid;
 
@@ -72,15 +84,16 @@ export const RecordDeliveryModal: React.FC<RecordDeliveryModalProps> = ({
       setError(lang === 'sw' ? 'Tafadhali chagua mnunuzi' : 'Please select a buyer');
       return;
     }
+    if (kg && (!(Number(density) > 0) || !(Number(kgPrice) > 0))) return setError(lang === 'sw' ? 'Weka bei na kilo kwa lita' : 'Enter KSh per kg and kg per litre.');
     if (numLitres <= 0) {
-      setError(lang === 'sw' ? 'Weka lita zilizopelekwa' : 'Please enter delivered litres');
+      setError(lang === 'sw' ? 'Weka kiasi kilichopelekwa' : 'Enter the quantity delivered');
       return;
     }
     if (numRejected < 0 || numRejected > numLitres) {
-      setError(lang === 'sw' ? 'Lita zilizokataliwa haziwezi kuzidi zilizopelekwa' : 'Rejected litres cannot be more than the litres delivered');
+      setError(lang === 'sw' ? 'Kiasi kilichokataliwa kinazidi kilichopelekwa' : 'Rejected quantity cannot exceed the delivery');
       return;
     }
-    if (ratePerLitre <= 0) {
+    if (!kg && ratePerLitre <= 0) {
       setError(lang === 'sw' ? 'Weka bei kwa lita' : 'Please enter the rate per litre');
       return;
     }
@@ -90,14 +103,12 @@ export const RecordDeliveryModal: React.FC<RecordDeliveryModalProps> = ({
       buyerName: selectedBuyer.name,
       buyerType: selectedBuyer.type,
       date,
-      litres: numLitres,
-      ratePerLitre,
-      rejectedLitres: numRejected,
+      ...measurement,
       adjustmentKSh: numAdjustment,
       expectedAmount,
       amountPaid: numPaid,
       balance: netBalance,
-      notes: notes.trim() || undefined,
+      notes: [weight && `${delivered} kg − ${rejected} kg @ KSh ${kgPrice}/kg (${factor} kg/L)`, notes.trim()].filter(Boolean).join(' · ') || undefined,
       slipReference: slipReference.trim() || undefined,
       rejectionReason: numRejected > 0 ? rejectionReason.trim() || undefined : undefined,
     }, paymentMethod);
@@ -191,29 +202,45 @@ export const RecordDeliveryModal: React.FC<RecordDeliveryModalProps> = ({
 
             <div>
               <label className="field-label">
-                {lang === 'sw' ? 'Bei kwa Lita (KSh)' : 'Rate / Litre (KSh)'}
+                {kg ? 'KSh / kg' : lang === 'sw' ? 'Bei kwa Lita (KSh)' : 'Rate / Litre (KSh)'}
               </label>
               <input
                 type="number"
                 step="any"
-                value={ratePerLitre}
-                onChange={(e) => setRatePerLitre(parseFloat(e.target.value) || 0)}
+                value={kg ? kgPrice : ratePerLitre}
+                onChange={(e) => kg ? setKgPrice(e.target.value) : setRatePerLitre(parseFloat(e.target.value) || 0)}
                 className="field"
                 required
               />
             </div>
           </div>
 
-          {/* Litres Delivered */}
+          <div className="flex gap-3 items-end">
+            <label className="flex-1 field-label">{lang === 'sw' ? 'Kipimo' : 'Delivery unit'}
+              <select className="field" value={kg ? 'kg' : 'L'} onChange={e => {
+                setKg(e.target.value === 'kg');
+                setLitres('');
+                setRejectedLitres('0');
+                setError('');
+              }}>
+                <option value="L">{lang === 'sw' ? 'Lita' : 'Litres'} (L)</option>
+                <option value="kg">{lang === 'sw' ? 'Kilo' : 'Kilograms'} (kg)</option>
+              </select>
+            </label>
+            {kg && <label className="flex-1 field-label">kg/L
+              <input className="field" type="number" min="0.001" step="any" required value={density} onChange={e => setDensity(e.target.value)} />
+            </label>}
+          </div>
+          {kg && <p className="text-sm text-charcoal-muted">{lang === 'sw' ? 'Thibitisha kilo kwa lita na mnunuzi. Malipo hutumia kilo.' : 'Check kg per litre with your buyer. Reports use this estimate. Billing uses the actual weight.'}</p>}
           <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
             <label className="block text-xs font-bold text-slate-700">
-              {lang === 'sw' ? 'Lita Zilizopelekwa *' : 'Litres Delivered *'}
+              {kg ? (lang === 'sw' ? 'Kilo zilizopelekwa *' : 'Delivered kg *') : lang === 'sw' ? 'Lita Zilizopelekwa *' : 'Litres Delivered *'}
             </label>
             <div className="relative">
               <input
                 type="number"
-                step="0.1"
-                min="0.1"
+                step={kg ? "0.001" : "0.1"}
+                min={kg ? "0.001" : "0.1"}
                 value={litres}
                 onChange={(e) => setLitres(e.target.value)}
                 placeholder="e.g. 45"
@@ -222,7 +249,7 @@ export const RecordDeliveryModal: React.FC<RecordDeliveryModalProps> = ({
                 required
               />
               <span className="absolute right-4 top-3.5 text-base font-bold text-gray-400">
-                L
+                {kg ? 'kg' : 'L'}
               </span>
             </div>
 
@@ -230,11 +257,11 @@ export const RecordDeliveryModal: React.FC<RecordDeliveryModalProps> = ({
             <div className="grid grid-cols-2 gap-3 pt-1">
               <div>
                 <label className="block text-xs font-semibold text-gray-600 mb-1">
-                  {lang === 'sw' ? 'Lita Zilizokataliwa (L)' : 'Rejected Litres (L)'}
+                  {kg ? (lang === 'sw' ? 'Kilo zilizokataliwa' : 'Rejected kg') : lang === 'sw' ? 'Lita Zilizokataliwa (L)' : 'Rejected Litres (L)'}
                 </label>
                 <input
                   type="number"
-                  step="0.1"
+                  step={kg ? "0.001" : "0.1"}
                   min="0"
                   value={rejectedLitres}
                   onChange={(e) => setRejectedLitres(e.target.value)}
@@ -285,8 +312,8 @@ export const RecordDeliveryModal: React.FC<RecordDeliveryModalProps> = ({
           {/* Real-time Calculation Summary */}
           <div className="p-3.5 bg-[#F8F8F3] border border-[#DDE2D6] rounded-2xl space-y-2 text-xs">
             <div className="flex items-center justify-between text-[#26332D] font-medium">
-              <span>{lang === 'sw' ? 'Lita zilizokubaliwa:' : 'Accepted litres (billed):'}</span>
-              <span className="font-bold">{acceptedLitres.toFixed(1)} L</span>
+              <span>{lang === 'sw' ? 'Kiasi kilichokubaliwa' : 'Accepted quantity'}</span>
+              <span className="font-bold">{kg && `${Number((delivered - rejected).toFixed(3))} kg ≈ `}{acceptedLitres.toFixed(1)} L</span>
             </div>
             <div className="flex items-center justify-between text-[#26332D] font-semibold text-sm pt-1 border-t border-[#DDE2D6]">
               <span>{lang === 'sw' ? 'Kiasi Kinachotarajiwa:' : 'Expected Amount:'}</span>

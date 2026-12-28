@@ -33,7 +33,7 @@ type Onboarding = Omit<SignUpDetails, 'email' | 'password'>;
 type JoinDetails = { name: string; phone: string; code: string };
 type AccountResponse =
   | { state: 'account'; user: UserAccount }
-  | { state: 'onboarding' }
+  | { state: 'onboarding'; email: string }
   | { state: 'signed_out' }
   | { state: 'unavailable' };
 
@@ -51,25 +51,15 @@ async function fetchAccount(): Promise<AccountResponse> {
   if (response.status === 401) return { state: 'signed_out' };
   if (!response.ok) return { state: 'unavailable' };
   const result = await response.json();
-  return result.needsOnboarding ? { state: 'onboarding' } : { state: 'account', user: result.user };
+  return result.needsOnboarding ? { state: 'onboarding', email: result.email } : { state: 'account', user: result.user };
 }
 
-function readPending(): Onboarding | null {
+function readPending<T>(key: string, email: string): T | null {
   try {
-    const raw = localStorage.getItem(pendingKey);
-    return raw ? (JSON.parse(raw) as Onboarding) : null;
-  } catch {
-    return null;
-  }
-}
-
-function readPendingJoin(): JoinDetails | null {
-  try {
-    const raw = localStorage.getItem(pendingJoinKey);
-    return raw ? (JSON.parse(raw) as JoinDetails) : null;
-  } catch {
-    return null;
-  }
+    const draft = JSON.parse(localStorage.getItem(key) || 'null');
+    if (email && draft?.email === email.trim().toLowerCase()) return draft.details;
+  } catch { /* Ignore invalid or pre-email drafts. */ }
+  return null;
 }
 
 /** Joins the signed-in person to the farm their invitation belongs to (instead of creating a farm of their own). */
@@ -102,10 +92,10 @@ async function completeOnboarding(details: Onboarding): Promise<AuthResult> {
     }),
   });
   const result = await response.json().catch(() => ({}));
-  if (response.status === 403) {
-    // A wrong code: forget it so the next attempt asks again, but keep the rest of the form details.
-    localStorage.setItem(pendingKey, JSON.stringify({ ...details, inviteCode: undefined }));
-    return { success: false, error: result.error || 'That invitation code is not valid.' };
+  if (response.status >= 400 && response.status < 500) {
+    // A rejected draft must never be replayed on every refresh or sign-in.
+    localStorage.removeItem(pendingKey);
+    return { success: false, needsOnboarding: true, error: result.error || 'Please check your farm details and invitation code.' };
   }
   if (!response.ok) return { success: false, error: result.error || 'Your farm could not be set up. Please try again.' };
   localStorage.removeItem(pendingKey);
@@ -114,13 +104,17 @@ async function completeOnboarding(details: Onboarding): Promise<AuthResult> {
 }
 
 /** After Neon Auth has signed the user in: load their farm, or create it if this is their first sign-in. */
-async function finishSession(): Promise<AuthResult> {
+async function finishSession(expectedEmail: string): Promise<AuthResult> {
   const account = await fetchAccount();
+  const email = account.state === 'account' ? account.user.email : account.state === 'onboarding' ? account.email : undefined;
+  if (email && email.trim().toLowerCase() !== expectedEmail.trim().toLowerCase()) {
+    return { success: false, error: 'Another account is signed in. Sign out and try again.' };
+  }
   if (account.state === 'account') { localStorage.removeItem(pendingKey); localStorage.removeItem(pendingJoinKey); await activate(account.user); return { success: true, user: account.user }; }
   if (account.state === 'onboarding') {
-    const joining = readPendingJoin();
+    const joining = readPending<JoinDetails>(pendingJoinKey, account.email);
     if (joining) return completeJoin(joining);
-    const pending = readPending();
+    const pending = readPending<Onboarding>(pendingKey, account.email);
     if (pending) return completeOnboarding(pending);
     return {
       success: false,
@@ -134,6 +128,29 @@ async function finishSession(): Promise<AuthResult> {
 
 const friendly = (error: { message?: string; status?: number } | null | undefined, fallback: string) =>
   error?.status === 429 ? 'Too many attempts. Please wait a few minutes and try again.' : fallback;
+
+// Reuse a verified session after an invite correction. Some auth providers
+// also return a generic success on duplicate sign-up without a session.
+async function startAccount(email: string, password: string, key: string, details: Onboarding | JoinDetails): Promise<AuthResult> {
+  localStorage.removeItem(key);
+  const current = await fetchAccount();
+  if (current.state === 'onboarding' && current.email.trim().toLowerCase() === email) {
+    return 'code' in details ? completeJoin(details) : completeOnboarding(details);
+  }
+  const created = await attempt(() => neonClient().signUp.email({ email, password, name: details.name }));
+  if (created.error || (await fetchAccount()).state === 'signed_out') {
+    const resumed = await attempt(() => neonClient().signIn.email({ email, password }));
+    if (resumed.error && created.error) {
+      return { success: false, error: friendly(resumed.error, 'Could not create the account. If you registered before, use your original password or reset it.') };
+    }
+    if (resumed.error) {
+      localStorage.setItem(key, JSON.stringify({ email, details }));
+      return { success: false, confirmationRequired: true };
+    }
+  }
+  localStorage.setItem(key, JSON.stringify({ email, details }));
+  return finishSession(email);
+}
 
 export const SecureAuth = {
   user: () => activeUser,
@@ -191,9 +208,9 @@ export const SecureAuth = {
     }
     if (account.state === 'account') { await activate(account.user); return; }
     if (account.state === 'onboarding') {
-      const joining = readPendingJoin();
+      const joining = readPending<JoinDetails>(pendingJoinKey, account.email);
       if (joining) { const done = await completeJoin(joining); if (done.success) return; }
-      const pending = readPending();
+      const pending = readPending<Onboarding>(pendingKey, account.email);
       if (pending) { const done = await completeOnboarding(pending); if (done.success) return; }
     } else if (account.state === 'unavailable') {
       throw new Error('Could not check your session. Please retry.');
@@ -205,43 +222,27 @@ export const SecureAuth = {
     if (!secureBackend) return { success: false, error: unavailable() };
     const { error } = await attempt(() => neonClient().signIn.email({ email, password }));
     if (error) return { success: false, error: friendly(error, 'Sign-in failed. Check your email and password.') };
-    const result = await finishSession();
+    const result = await finishSession(email);
     if (result.confirmationRequired) return { success: false, error: 'Please confirm your email address first, then sign in.' };
     return result;
   },
   async register(input: SignUpDetails): Promise<AuthResult> {
     if (!secureBackend) return { success: false, error: unavailable() };
-    const { email, password, ...details } = input;
+    const { email: address, password, ...details } = input;
+    const email = address.trim().toLowerCase();
     if (inviteNeeded && !details.inviteCode?.trim()) return { success: false, error: 'Enter the invitation code you were given.' };
     // Kept on this device (no password) so the farm is created as soon as the account has a session.
-    localStorage.setItem(pendingKey, JSON.stringify(details));
-    const created = await attempt(() => neonClient().signUp.email({ email, password, name: input.name }));
-    if (created.error) {
-      // The account may already exist from an earlier attempt that never finished setting up its farm.
-      const resumed = await attempt(() => neonClient().signIn.email({ email, password }));
-      if (resumed.error) {
-        localStorage.removeItem(pendingKey);
-        return { success: false, error: friendly(created.error, 'Could not create the account. If you already have one, sign in instead.') };
-      }
-    }
-    return finishSession();
+    localStorage.removeItem(pendingJoinKey);
+    return startAccount(email, password, pendingKey, details);
   },
   /** Signs up (or signs in) and joins the farm the invitation code belongs to. */
   async joinFarm(input: { name: string; email: string; password: string; phone: string; code: string }): Promise<AuthResult> {
     if (!secureBackend) return { success: false, error: unavailable() };
-    const { email, password, ...details } = input;
+    const { email: address, password, ...details } = input;
+    const email = address.trim().toLowerCase();
     // Kept on this device (no password) so the join completes as soon as the account has a session.
-    localStorage.setItem(pendingJoinKey, JSON.stringify(details));
-    const created = await attempt(() => neonClient().signUp.email({ email, password, name: input.name }));
-    if (created.error) {
-      // The account may already exist (someone who signed up earlier and has no farm yet).
-      const resumed = await attempt(() => neonClient().signIn.email({ email, password }));
-      if (resumed.error) {
-        localStorage.removeItem(pendingJoinKey);
-        return { success: false, error: friendly(created.error, 'Could not create the account. If you already have one, enter the email and password you used before.') };
-      }
-    }
-    return finishSession();
+    localStorage.removeItem(pendingKey);
+    return startAccount(email, password, pendingJoinKey, details);
   },
   /**
    * Asks Neon Auth to email a reset link. It answers the same whether or not the address has an account, so this

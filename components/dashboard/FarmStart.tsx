@@ -7,7 +7,7 @@ import { START_COPY } from '@/lib/start-copy';
 
 export type StartStepId = 'milk' | 'cow' | 'buyer';
 
-/** True when Home should show the three-step start instead of an empty "nothing needs your attention": no cows, no milk yet. */
+/** Hide the empty attention panel on a brand-new farm. Checklist visibility is independent. */
 export const isNewFarm = (input: { cows: number; milk: number; openReminders: number }) =>
   input.cows === 0 && input.milk === 0 && input.openReminders === 0;
 
@@ -20,6 +20,7 @@ export function FarmStart({ steps, lang }: {
   steps: { id: StartStepId; done: boolean; onStart: () => void }[];
   lang: Language;
 }) {
+  if (steps.every(step => step.done)) return null;
   const t = START_COPY[lang];
   return (
     <section aria-labelledby="start-heading" className="space-y-3 rounded-3xl border border-gray-200 bg-white p-5 shadow-sm">

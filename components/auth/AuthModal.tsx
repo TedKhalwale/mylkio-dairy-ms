@@ -104,6 +104,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         onSuccess(res.user);
         onClose();
       } else {
+        if (res.needsOnboarding) {
+          setSignupEmail(loginEmail);
+          setMode('signup');
+        }
         setError(res.error ? translateMessage(res.error, lang) : 'Invalid credentials. Please verify your email and password.');
       }
     } catch {

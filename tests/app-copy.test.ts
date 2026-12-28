@@ -62,13 +62,13 @@ describe('plan and billing wording in Kiswahili', () => {
   it('keeps English exactly as it was', () => {
     expect(describeBilling(sub('trial', 9), NOW)).toMatch(/^Free trial: 9 days left \(ends /);
     expect(describeBilling(sub('trial', 1), NOW)).toContain('1 day left');
-    expect(planPillLabel(sub('active', 40))).toBe('FARMER Plan');
+    expect(planPillLabel(sub('active', 40), 'en', NOW)).toBe('FARMER Plan');
   });
 
   it('names the state and the plan pill', () => {
     expect(stateLabel('overdue', 'sw')).toBe('Malipo yamechelewa');
     expect(stateLabel('overdue')).toBe('Payment overdue');
-    expect(planPillLabel(sub('active', 40), 'sw')).toBe('Mpango wa FARMER');
+    expect(planPillLabel(sub('active', 40), 'sw', NOW)).toBe('Mpango wa FARMER');
     expect(billingState(sub('active', -20), NOW)).toBe('overdue');
   });
 

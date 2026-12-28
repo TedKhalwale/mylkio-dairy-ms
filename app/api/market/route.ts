@@ -3,13 +3,18 @@ import { body, endpoint, json, sameOrigin } from '@/lib/server/http';
 import { signedIn } from '@/lib/server/neon-auth';
 import { database } from '@/lib/server/db';
 import { ApiError } from '@/lib/server/errors';
-import { hasContact, publicMarket } from '@/lib/server/public-market';
+import { hasContact, marketBoard, publicMarket } from '@/lib/server/public-market';
+import { preparePhotos } from '@/lib/server/market-photos';
 
 const post = z.object({
   action: z.literal('post'),
   category: z.enum(['buyer', 'product', 'vet', 'service']),
   title: z.string().trim().min(3).max(90),
   location: z.string().trim().min(3).max(90),
+  contactName: z.string().trim().min(2).max(80),
+  availability: z.string().trim().min(2).max(100),
+  rate: z.string().trim().min(2).max(70).optional(),
+  photos: z.array(z.string().max(180000).regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/)).max(4).default([]),
   phone: z.string().trim().regex(/^(?:0|\+254)[17]\d{8}$/),
   description: z.string().trim().min(10).max(500),
   litres: z.number().positive().max(1000000).optional(),
@@ -17,7 +22,7 @@ const post = z.object({
   consent: z.literal(true),
   publicListing: z.literal(true),
 }).strict().refine(x => x.category !== 'buyer' || (x.litres && x.price))
-  .refine(x => ![x.title, x.location, x.description].some(hasContact));
+  .refine(x => ![x.title, x.location, x.description, x.availability, x.rate || ''].some(hasContact));
 
 export async function GET() {
   return endpoint(async () => {
@@ -26,10 +31,7 @@ export async function GET() {
       throw error;
     });
     if (!session) return json(await publicMarket(database()));
-    const [row] = await session.db.query<{ board: Record<string, unknown> }>(
-      'select public.market_board($1) as board', [session.user.id],
-    );
-    return json({ ...row.board, signedIn: true });
+    return json({ ...await marketBoard(session.db, session.user.id), signedIn: true });
   });
 }
 
@@ -37,7 +39,8 @@ export async function POST(request: Request) {
   return endpoint(async () => {
     sameOrigin(request);
     const { db, user } = await signedIn();
-    const input = z.union([post, z.object({ action: z.enum(['approve', 'remove']), id: z.string().uuid() }).strict()]).parse(await body(request, 4096));
+    const input = z.union([post, z.object({ action: z.enum(['approve', 'remove']), id: z.string().uuid() }).strict()]).parse(await body(request, 730000));
+    if (input.action === 'post') input.photos = await preparePhotos(input.photos);
     const { action } = input;
     const params = [user.id, action, 'id' in input ? input.id : null,
       'category' in input ? input.category : null, action === 'post' ? JSON.stringify(input) : null];

@@ -2,6 +2,7 @@
 export const examples = [
   {
     category: 'product', location: 'Naivasha, Nakuru', image: 'hay',
+    availability: ["80 bales","Marobota 80"],
     title: ['Rhodes grass hay', 'Nyasi kavu za Rhodes'],
     rate: ['KSh 320 per bale', 'KSh 320 kwa robota'],
     detail: ['80 covered bales, about 15 kg each. Collect at the farm near Kinungi. Transport quoted separately.',
@@ -9,6 +10,7 @@ export const examples = [
   },
   {
     category: 'buyer', location: 'Kangema, Murang’a', image: 'collection',
+    availability: ["Daily, 6–8 am","Kila siku, saa 12–2 asubuhi"],
     title: ['Morning milk collection', 'Ukusanyaji wa maziwa ya asubuhi'],
     rate: ['120 L/day · KSh 52/L', 'Lita 120 kwa siku · KSh 52 kwa lita'],
     detail: ['Drop off 10 litres or more between 6 and 8 am. Collection slips issued daily. Payment every Friday by M-Pesa.',
@@ -16,6 +18,7 @@ export const examples = [
   },
   {
     category: 'vet', location: 'Githunguri, Kiambu', image: 'vet',
+    availability: ["By appointment","Kwa miadi"],
     title: ['Mobile dairy vet visits', 'Daktari wa mifugo shambani'],
     rate: ['From KSh 1,500 per visit', 'Kuanzia KSh 1,500 kwa ziara'],
     detail: ['Herd health checks, udder examinations and calf care within 10 km of town. Lab tests and medicines cost extra.',
@@ -23,6 +26,7 @@ export const examples = [
   },
   {
     category: 'product', location: 'Karatina, Nyeri', image: 'napier',
+    availability: ["Minimum 5 bundles","Mafungu 5 au zaidi"],
     title: ['Fresh-cut Napier grass', 'Nyasi safi za Napier'],
     rate: ['KSh 180 per 30 kg bundle', 'KSh 180 kwa fungu la kilo 30'],
     detail: ['Cut to order each morning. Minimum five bundles. Local delivery available for orders of 20 bundles or more.',
@@ -30,6 +34,7 @@ export const examples = [
   },
   {
     category: 'service', location: 'Eldoret, Uasin Gishu', image: 'equipment',
+    availability: ["By appointment","Kwa miadi"],
     title: ['Milking machine servicing', 'Matengenezo ya mashine za kukamua'],
     rate: ['KSh 2,500 per machine', 'KSh 2,500 kwa mashine'],
     detail: ['On-farm servicing for portable milking machines. Includes vacuum and pulsator checks. Spare parts priced separately.',
@@ -37,6 +42,7 @@ export const examples = [
   },
   {
     category: 'buyer', location: 'Litein, Kericho', image: 'milk',
+    availability: ["Mon–Sat, 4–6 pm","Jumatatu–Jumamosi, saa 10–12 jioni"],
     title: ['Evening milk for yoghurt production', 'Maziwa ya jioni kwa kutengeneza mtindi'],
     rate: ['60 L/day · KSh 55/L', 'Lita 60 kwa siku · KSh 55 kwa lita'],
     detail: ['Deliver to the cooling centre from 4 to 6 pm, Monday to Saturday. Payment every two weeks for accepted milk.',

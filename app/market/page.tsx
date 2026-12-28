@@ -5,6 +5,7 @@ import { createAuthClient } from '@neon/auth/next';
 import { attempt } from '@/lib/auth-call';
 import { CloudStore } from '@/lib/cloud-store';
 import { Dialog } from '@/components/ui/Dialog';
+import { examples } from './examples';
 
 const categories = {
   buyer: ['Milk wanted', 'Wanunuzi wa maziwa'],
@@ -114,8 +115,13 @@ export default function Market() {
     });
   }
 
-  const visible = board?.listings.filter(l => (!filter || filter === l.category)
-    && l.location.toLowerCase().includes(place.trim().toLowerCase()));
+  const normalize = (text: string) => text.toLowerCase().replace(/['’]/g, '').trim();
+  const query = normalize(place);
+  const matches = (l: { category: Category; location: string }) =>
+    (!filter || filter === l.category) && normalize(l.location).includes(query);
+  const visible = board?.listings.filter(matches);
+  const samples = examples.filter(matches);
+  const language = sw ? 1 : 0;
   return (
     <main lang={sw ? 'sw' : 'en'} className="mx-auto max-w-4xl space-y-5 px-4 py-8 text-forest">
       <nav className="flex flex-wrap items-center justify-between gap-3 font-bold">
@@ -181,9 +187,7 @@ export default function Market() {
           <button disabled={busy} className="btn btn-primary">{t('Submit for review','Tuma ikaguliwe')}</button>
         </form>}
         {board.admin && <p>Before approval, call the business, confirm current demand and check applicable licences against official registers. Remove unverified offers.</p>}
-        {!visible?.length && <p>{filter || place.trim()
-          ? t('No matches. Try another town or category.', 'Hakuna matokeo. Jaribu mji au aina nyingine.')
-          : t('No listings here yet.','Bado hakuna matangazo hapa.')}</p>}
+        {!visible?.length && !samples.length && <p>{t('No matches. Try another town or category.', 'Hakuna matokeo. Jaribu mji au aina nyingine.')}</p>}
         <div className="grid gap-4 sm:grid-cols-2">
           {visible?.map(l => <article key={l.id} className="card min-w-0 space-y-3 break-words p-5">
             <p className="text-sm font-bold text-sage">{categories[l.category][Number(sw)]} · {l.location}</p>
@@ -206,6 +210,34 @@ export default function Market() {
             </div>
           </article>)}
         </div>
+        {samples.length > 0 && <section aria-labelledby="examples-heading" className="space-y-4">
+          <div>
+            <h2 id="examples-heading" className="text-2xl font-bold">{t('Demo listings', 'Matangazo ya mfano')}</h2>
+            <p className="mt-1 text-sm text-charcoal-light">{t(
+              'These examples use illustrative prices and AI-generated photos. They are unavailable for orders or bookings.',
+              'Hii ni mifano yenye bei za kuonyesha na picha zilizotengenezwa kwa AI. Huwezi kuagiza bidhaa au huduma hizi.'
+            )}</p>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {samples.map(item => (
+              <article key={item.image} className="card overflow-hidden">
+                <div className="relative">
+                  <img src={`/market/${item.image}.webp`} alt="" width={504} height={504}
+                    loading="lazy" className="aspect-[16/10] w-full object-cover" />
+                  <span className="absolute left-3 top-3 rounded-full bg-chit px-3 py-1 text-xs font-bold text-forest">
+                    {t('Demo', 'Mfano')}
+                  </span>
+                </div>
+                <div className="space-y-2 p-5">
+                  <p className="text-sm font-bold text-sage">{categories[item.category][language]} · {item.location}</p>
+                  <h3 className="text-xl font-bold">{item.title[language]}</h3>
+                  <p className="font-bold text-sage">{item.rate[language]}</p>
+                  <p className="leading-relaxed text-charcoal-light">{item.detail[language]}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>}
       </>}
     </main>
   );

@@ -570,7 +570,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
               Open marketplace <ChevronRight aria-hidden="true" className="h-5 w-5" />
             </a>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-white/75">
-              Use your Mylkio login. Buyers and specialists can register without creating a farm.
+              Browse without an account. Sign in to contact someone or post a listing.
             </p>
           </div>
           <ul className="divide-y divide-white/20 border-y border-white/20">

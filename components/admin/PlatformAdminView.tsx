@@ -172,6 +172,7 @@ export function PlatformAdminView({ onLogout }: Props) {
   return <main className="mx-auto max-w-6xl space-y-6 p-4 text-charcoal sm:p-6">
     <header className="flex flex-wrap items-start justify-between gap-4">
       <div><h1 className="font-display text-display-md">Mylkio Administration</h1><p className="mt-2 max-w-2xl text-sm text-charcoal-light">Who is using Mylkio, on which plan, and what the website says. This shows account activity only: farmers&apos; milk, herd and sales records stay private.</p></div>
+      <a href="/market" className="btn btn-secondary">Review marketplace</a>
       <button onClick={onLogout} className="btn btn-secondary">Sign out</button>
     </header>
     <nav aria-label="Administration sections" className="tab-strip">

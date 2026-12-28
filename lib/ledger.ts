@@ -23,8 +23,11 @@ export function acceptedLitres(d: Pick<Delivery, 'litres' | 'rejectedLitres'>): 
   return Math.max(0, Math.round((d.litres - (d.rejectedLitres || 0)) * 10) / 10);
 }
 
-export function deliveryCharge(d: Pick<Delivery, 'litres' | 'rejectedLitres' | 'ratePerLitre' | 'adjustmentKSh'>): number {
-  return roundMoney(Math.max(0, acceptedLitres(d) * d.ratePerLitre + (d.adjustmentKSh || 0)));
+export function deliveryCharge(d: Pick<Delivery, 'litres' | 'rejectedLitres' | 'ratePerLitre' | 'adjustmentKSh' | 'weight'>): number {
+  const gross = d.weight
+    ? Math.max(0, Math.round((d.weight.delivered - d.weight.rejected) * 1000) / 1000) * d.weight.ratePerKg
+    : acceptedLitres(d) * d.ratePerLitre;
+  return roundMoney(Math.max(0, gross + (d.adjustmentKSh || 0)));
 }
 
 export function statementGross(s: Pick<CoopStatement, 'statementLitres' | 'ratePerLitre'>): number {

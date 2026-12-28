@@ -43,6 +43,6 @@ export const FEED_COPY = {
 } as const;
 
 export const FEED_UNIT_NAMES = {
-  en: { bag: 'bag', bale: 'bale', kg: 'kg', tonne: 'tonne', load: 'load' },
-  sw: { bag: 'gunia', bale: 'robota', kg: 'kilo', tonne: 'tani', load: 'mzigo' },
+  en: { bag: 'bag', bale: 'bale', kg: 'kg', tonne: 'tonne', load: 'load', litre: 'litre' },
+  sw: { bag: 'gunia', bale: 'robota', kg: 'kilo', tonne: 'tani', load: 'mzigo', litre: 'lita' },
 } as const satisfies Record<'en' | 'sw', Record<FeedUnit, string>>;

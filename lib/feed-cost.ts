@@ -19,7 +19,7 @@ import { salesInRange } from './ledger';
 import { productionInRange } from './milk';
 
 export const FEED_TYPES: FeedType[] = ['dairy_meal', 'hay', 'silage', 'fodder', 'minerals', 'other'];
-export const FEED_UNITS: FeedUnit[] = ['bag', 'bale', 'kg', 'tonne', 'load'];
+export const FEED_UNITS: FeedUnit[] = ['bag', 'bale', 'kg', 'tonne', 'load', 'litre'];
 
 const KEYWORDS: [FeedType, RegExp][] = [
   ['dairy_meal', /dairy\s*meal|meal|concentrate|pellet|cake|bran|pollard|maclick|mash|chakula cha ng/i],

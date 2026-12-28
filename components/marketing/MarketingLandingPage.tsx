@@ -905,6 +905,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
           <div className="mt-12 flex flex-col gap-2 border-t border-white/15 pt-6 text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between">
             <span>© {new Date().getFullYear()} Mylkio by VersalyLabs. Built for Kenyan dairy farmers.</span>
             <span className="flex flex-wrap gap-x-5 gap-y-1">
+              <a href="/market" className="link-slide">Dairy marketplace</a>
               <a href="/privacy" className="link-slide whitespace-nowrap hover:text-white">Privacy notice</a>
               <a href="/terms" className="link-slide whitespace-nowrap hover:text-white">Terms of use</a>
             </span>

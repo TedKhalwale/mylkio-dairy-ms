@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import type { CoopStatement, Delivery, Language } from '@/types';
-import { formatFarmDate } from '@/lib/dates';
+import { daysBetween, farmToday, formatFarmDate } from '@/lib/dates';
 import { reconcileStatement, statementSettlement, type AllocationContext } from '@/lib/settlements';
 import { ksh } from '@/components/ui/Dialog';
 import { AlertTriangle, Ban, CheckCircle2, FileText, Plus } from 'lucide-react';
@@ -24,6 +24,7 @@ const statusStyle = {
 };
 
 export function StatementsPanel({ statements, deliveries, ctx, onRecord, onVoid, lang }: Props) {
+  const today = farmToday();
   const sw = lang === 'sw';
   const [showVoided, setShowVoided] = useState(false);
   const visible = statements
@@ -66,6 +67,8 @@ export function StatementsPanel({ statements, deliveries, ctx, onRecord, onVoid,
           {visible.map((s) => {
             const rec = reconcileStatement(s, deliveries);
             const pay = statementSettlement(s, ctx);
+            const late = !s.voidedAt && s.expectedPaymentDate && pay.outstanding > 0
+              ? daysBetween(s.expectedPaymentDate, today) : 0;
             return (
               <li key={s.id} className={`bg-white rounded-3xl border border-gray-200 p-5 shadow-sm space-y-3 ${s.voidedAt ? 'opacity-70' : ''}`}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -94,11 +97,20 @@ export function StatementsPanel({ statements, deliveries, ctx, onRecord, onVoid,
                     {sw
                       ? `Ulirekodi lita ${rec.recordedAccepted}; taarifa inaonyesha lita ${rec.statementLitres}.`
                       : `You recorded ${rec.recordedAccepted} L; the statement shows ${rec.statementLitres} L.`}
-                    {!rec.matches && (sw ? ` Kagua tofauti ya lita ${Math.abs(rec.litreDifference)}.` : ` Review the ${Math.abs(rec.litreDifference)} L difference.`)}
+                    {rec.litreDifference < 0 && !s.voidedAt
+                      ? (sw ? ` Taarifa imepungukiwa lita ${-rec.litreDifference}. Kagua risiti.` : ` Missing from statement: ${-rec.litreDifference} L. Check your collection slips.`)
+                      : !rec.matches && (sw ? ` Kagua tofauti ya lita ${Math.abs(rec.litreDifference)}.` : ` Review the ${Math.abs(rec.litreDifference)} L difference.`)}
                     {rec.recordedRejected > 0 && (sw ? ` (Lita ${rec.recordedRejected} zilikataliwa.)` : ` (${rec.recordedRejected} L were rejected at collection.)`)}
                   </span>
                 </div>
 
+                {late > 0 && <p className="rounded-xl bg-rose-50 p-3 text-sm font-bold text-rose-900">
+                  {sw ? `Malipo yamechelewa kwa siku ${late}. Salio ${ksh(pay.outstanding)}. Kagua malipo yaliyorekodiwa.`
+                    : `${ksh(pay.outstanding)} is ${late} day${late === 1 ? '' : 's'} overdue. Check for unallocated receipts before following up.`}
+                </p>}
+                {!s.voidedAt && rec.deductions > 0 && <p className="text-sm font-semibold text-amber-900">
+                  {sw ? 'Kagua makato yaliyoorodheshwa' : 'Check itemised deductions'} · {ksh(rec.deductions)}
+                </p>}
                 <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
                   <div className="min-w-0 break-words p-2.5 rounded-xl bg-gray-50"><dt className="text-gray-600">{sw ? 'Jumla' : 'Gross'}</dt><dd className="font-bold">{ksh(rec.statementGross)}</dd></div>
                   <div className="min-w-0 break-words p-2.5 rounded-xl bg-gray-50"><dt className="text-gray-600">{sw ? 'Makato' : 'Deductions'}</dt><dd className="font-bold">− {ksh(rec.deductions)}</dd></div>
@@ -120,7 +132,7 @@ export function StatementsPanel({ statements, deliveries, ctx, onRecord, onVoid,
 
                 <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-gray-600">
                   <span>
-                    {s.expectedPaymentDate && !s.voidedAt && pay.status !== 'paid'
+                    {s.expectedPaymentDate && !s.voidedAt && pay.outstanding > 0 && late <= 0
                       ? (sw ? `Malipo yanatarajiwa ${formatFarmDate(s.expectedPaymentDate, lang)}` : `Payout expected ${formatFarmDate(s.expectedPaymentDate, lang)}`)
                       : s.voidedAt ? `${sw ? 'Sababu' : 'Reason'}: ${s.voidReason ?? ''}` : ''}
                   </span>

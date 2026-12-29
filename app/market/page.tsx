@@ -131,7 +131,7 @@ export default function Market() {
   const rateOf = (l: Listing) => l.category === 'buyer'
     ? `${l.litres} L/${t('day','siku')} · KSh ${l.price}/L` : l.rate;
   return (
-    <main lang={sw ? 'sw' : 'en'} className="mx-auto max-w-4xl space-y-5 px-4 py-8 text-forest">
+    <main lang={sw ? 'sw' : 'en'} className="mx-auto max-w-4xl space-y-5 px-4 py-8 text-forest lg:max-w-7xl lg:px-8">
       <nav className="flex flex-wrap items-center justify-between gap-3 font-bold">
         <a href="/">← Mylkio</a>
         <button onClick={() => setSw(!sw)}>{sw ? 'English' : 'Kiswahili'}</button>
@@ -181,7 +181,7 @@ export default function Market() {
             setPosting(!posting);
           }}>{posting ? t('Close','Funga') : t('Post a listing','Weka tangazo')}</button>
         </div>
-        {board.signedIn && posting && <form className="card space-y-4 p-5" onSubmit={e => {
+        {board.signedIn && posting && <form className="card mx-auto max-w-4xl space-y-4 p-5" onSubmit={e => {
           e.preventDefault();
           const data = Object.fromEntries(new FormData(e.currentTarget));
           if (preparing || busy) return;
@@ -210,7 +210,7 @@ export default function Market() {
         </form>}
         {board.admin && <p>Before approval, check every photo for private details, call the business, confirm current demand and check applicable licences against official registers. Remove unverified offers.</p>}
         {!visible?.length && !samples.length && <p>{t('No matches. Try another town or category.', 'Hakuna matokeo. Jaribu mji au aina nyingine.')}</p>}
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {visible?.map(l => <article key={l.id} className="card min-w-0 space-y-3 break-words p-5">
             {!!l.photos?.length && <img src={l.photos[0]} alt={l.title} loading="lazy" className="aspect-[16/10] w-full rounded-2xl object-cover" />}
             <p className="text-sm font-bold text-sage">{categories[l.category][Number(sw)]} · {l.location}</p>
@@ -245,7 +245,7 @@ export default function Market() {
               'Hii ni mifano yenye bei za kuonyesha na picha zilizotengenezwa kwa AI. Huwezi kuagiza bidhaa au huduma hizi.'
             )}</p>
           </div>
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
             {samples.map(item => (
               <article key={item.image} className="card overflow-hidden">
                 <div className="relative">

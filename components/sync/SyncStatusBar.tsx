@@ -27,7 +27,9 @@ export const SyncStatusBar: React.FC<SyncStatusBarProps> = ({
     }
     setPendingCount(SyncEngine.getPendingCount());
     setLastSyncTime(SyncEngine.getLastSyncTime());
-    setCloudConfigured(CloudStore.status().configured);
+    const status = CloudStore.status();
+    setCloudConfigured(status.configured);
+    setIsSyncing(status.running);
   };
 
   useEffect(() => {
@@ -46,22 +48,14 @@ export const SyncStatusBar: React.FC<SyncStatusBarProps> = ({
       updateState();
     };
 
-    const handleSyncingState = (e: any) => {
-      setIsSyncing(e.detail?.isSyncing ?? false);
-    };
-
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
-    window.addEventListener('mylkio_sync_updated', handleSyncUpdated);
     window.addEventListener('mylkio_cloud_changed', handleSyncUpdated);
-    window.addEventListener('mylkio_syncing_state', handleSyncingState);
 
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
-      window.removeEventListener('mylkio_sync_updated', handleSyncUpdated);
       window.removeEventListener('mylkio_cloud_changed', handleSyncUpdated);
-      window.removeEventListener('mylkio_syncing_state', handleSyncingState);
     };
   }, []);
 

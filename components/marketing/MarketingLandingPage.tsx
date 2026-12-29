@@ -29,6 +29,7 @@ import { useSiteContent } from '@/components/site/SiteContentProvider';
 import { phoneHref, priceOf, whatsappDigits } from '@/lib/site-content';
 
 interface MarketingLandingPageProps {
+  accountLabel?: string;
   onOpenAuth: (mode: 'login' | 'signup', plan?: SelfServePlanId) => void;
   onExploreDemo: () => void;
 }
@@ -127,6 +128,7 @@ function Stamp({ label, className = '' }: { label: string; className?: string })
 }
 
 export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
+  accountLabel,
   onOpenAuth,
   onExploreDemo,
 }) => {
@@ -141,14 +143,14 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
   const [leadName, setLeadName] = useState('');
   const [leadPhone, setLeadPhone] = useState('');
   const [leadCounty, setLeadCounty] = useState('');
-  const [leadCows, setLeadCows] = useState('5');
+  const [leadCows, setLeadCows] = useState('');
   const [leadSubmitted, setLeadSubmitted] = useState(false);
 
   // Contact form
   const [contactName, setContactName] = useState('');
   const [contactPhone, setContactPhone] = useState('');
   const [contactCounty, setContactCounty] = useState('');
-  const [contactCows, setContactCows] = useState('6-15');
+  const [contactCows, setContactCows] = useState('');
   const [contactMessage, setContactMessage] = useState('');
   const [contactSubmitted, setContactSubmitted] = useState(false);
   const [contactSending, setContactSending] = useState(false);
@@ -224,9 +226,9 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
       name: contactName.trim(),
       phone: contactPhone.trim(),
       county: contactCounty.trim() || undefined,
-      cowsCount: contactCows === 'cooperative' ? 100 : Number(contactCows.split('-')[0]) || 10,
       preferredContact: 'call',
-      message: contactMessage.trim() || 'Inquiry from Website Contact Form',
+      message: [contactCows === 'cooperative' ? 'Dairy cooperative / group' : contactCows && contactCows + ' cows',
+        contactMessage.trim()].filter(Boolean).join(' · ') || 'Inquiry from Website Contact Form',
       source: 'Website Contact Section',
     });
     setContactSending(false);
@@ -239,6 +241,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
     setContactName('');
     setContactPhone('');
     setContactCounty('');
+    setContactCows('');
     setContactMessage('');
   };
 
@@ -250,7 +253,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
       name: leadName.trim(),
       phone: leadPhone.trim(),
       county: leadCounty.trim() || undefined,
-      cowsCount: Number(leadCows) || undefined,
+      cowsCount: leadCows === '' ? undefined : Number(leadCows),
       preferredContact: 'whatsapp',
       message: 'Downloaded Free Dairy Farm Record-Keeping Checklist',
       source: 'Lead Magnet Modal',
@@ -303,16 +306,16 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
           </nav>
 
           <div className="hidden items-center gap-2 lg:flex">
-            <button onClick={() => onOpenAuth('login')} className={`btn ${solidHeader ? 'btn-ghost' : 'text-white hover:bg-white/10'}`}>Sign in</button>
-            <button onClick={onExploreDemo} className={`btn hidden xl:inline-flex ${solidHeader ? 'btn-secondary' : 'btn-on-dark'}`}>Explore demo</button>
-            <button onClick={() => startTrial()} className={solidHeader ? 'btn btn-primary' : CHIT_BTN}>Start free trial</button>
+            <button onClick={() => onOpenAuth('login')} className={`btn ${solidHeader ? 'btn-ghost' : 'text-white hover:bg-white/10'}`}>{accountLabel ?? 'Sign in'}</button>
+            <button onClick={onExploreDemo} className={`btn hidden xl:inline-flex ${solidHeader ? 'btn-secondary' : 'btn-on-dark'}`}>{accountLabel ? 'See preview' : 'Explore demo'}</button>
+            <button onClick={() => startTrial()} className={solidHeader ? 'btn btn-primary' : CHIT_BTN}>{accountLabel ? 'View pricing' : 'Start free trial'}</button>
           </div>
 
           <div className="flex items-center gap-1 lg:hidden">
             <a href="/market" className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-chit px-3 text-sm font-bold text-forest">
               <Store aria-hidden="true" className="hidden h-4 w-4 min-[370px]:block" />Marketplace
             </a>
-            <button onClick={() => onOpenAuth('login')} className={`btn hidden px-3 min-[450px]:inline-flex ${solidHeader ? 'btn-ghost' : 'text-white hover:bg-white/10'}`}>Sign in</button>
+            <button onClick={() => onOpenAuth('login')} className={`btn hidden px-3 min-[450px]:inline-flex ${solidHeader ? 'btn-ghost' : 'text-white hover:bg-white/10'}`}>{accountLabel ?? 'Sign in'}</button>
             <button
               onClick={() => setMenuOpen((open) => !open)}
               aria-expanded={menuOpen}
@@ -328,7 +331,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
         {menuOpen && (
           <div id="mobile-menu" className="max-h-[calc(100dvh-4rem)] animate-fade-in overflow-y-auto border-t border-rule bg-milk lg:hidden">
             <div className="container-page py-4">
-              <button onClick={() => { setMenuOpen(false); onOpenAuth('login'); }} className="btn btn-primary w-full min-[450px]:hidden">Sign in</button>
+              <button onClick={() => { setMenuOpen(false); onOpenAuth('login'); }} className="btn btn-primary w-full min-[450px]:hidden">{accountLabel ?? 'Sign in'}</button>
               {ALL_LINKS.map((link) => (
                 <a key={link.href} href={link.href} onClick={() => setMenuOpen(false)} className="flex min-h-14 items-center justify-between border-b border-rule px-1 text-lg font-semibold text-charcoal">
                   <span>{link.label}</span>
@@ -336,8 +339,8 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
                 </a>
               ))}
               <div className="grid grid-cols-1 gap-3 pt-5 sm:grid-cols-2">
-                <button onClick={() => { setMenuOpen(false); onExploreDemo(); }} className="btn btn-secondary btn-lg">Explore the demo farm</button>
-                <button onClick={() => { setMenuOpen(false); startTrial(); }} className="btn btn-primary btn-lg">Start free trial</button>
+                <button onClick={() => { setMenuOpen(false); onExploreDemo(); }} className="btn btn-secondary btn-lg">{accountLabel ? 'See the farm preview' : 'Explore the demo farm'}</button>
+                <button onClick={() => { setMenuOpen(false); startTrial(); }} className="btn btn-primary btn-lg">{accountLabel ? 'View pricing' : 'Start free trial'}</button>
               </div>
             </div>
           </div>
@@ -367,7 +370,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
               Track every litre of milk, manage your cows, and know where your farm income goes, all from your phone.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <button onClick={() => startTrial()} className={`${CHIT_BTN} btn-lg w-full sm:w-auto`}>Start managing your farm</button>
+              <button onClick={() => startTrial()} className={`${CHIT_BTN} btn-lg w-full sm:w-auto`}>{accountLabel ? 'View pricing' : 'Start managing your farm'}</button>
               <button onClick={onExploreDemo} className="btn btn-lg btn-on-dark w-full sm:w-auto">See how Mylkio works</button>
             </div>
             <p className="mt-8 text-sm font-semibold text-white/70">{HERO_PROOF.join(". ")}.</p>
@@ -536,7 +539,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
               ))}
             </ul>
             <div className="mt-8 flex flex-wrap gap-3">
-              <button onClick={() => startTrial('farm_pro')} className="btn btn-lg btn-primary">Try it with Farm Pro</button>
+              <button onClick={() => startTrial('farm_pro')} className="btn btn-lg btn-primary">{accountLabel ? 'View pricing' : 'Try it with Farm Pro'}</button>
               <button onClick={openCustomEnquiry} className="btn btn-lg btn-secondary">Run a SACCO? Talk to us</button>
             </div>
           </div>
@@ -614,7 +617,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
               </li>
             ))}
           </ol>
-          <button onClick={() => startTrial()} className="btn btn-primary btn-lg mt-12">Get started with Mylkio</button>
+          <button onClick={() => startTrial()} className="btn btn-primary btn-lg mt-12">{accountLabel ? 'View pricing' : 'Get started with Mylkio'}</button>
         </div>
       </section>
 
@@ -708,8 +711,8 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
                     ))}
                   </ul>
 
-                  <button onClick={() => startTrial(id)} className={`btn btn-lg mt-8 w-full ${on ? CHIT_BTN : 'btn-secondary'}`}>
-                    {priceOf(prices, id) > 0 ? `Start ${TRIAL_DAYS}-day free trial` : 'Start free'}
+                  <button onClick={() => accountLabel ? document.getElementById('contact')?.scrollIntoView() : startTrial(id)} className={`btn btn-lg mt-8 w-full ${on ? CHIT_BTN : 'btn-secondary'}`}>
+                    {accountLabel ? 'Ask about this plan' : priceOf(prices, id) > 0 ? `Start ${TRIAL_DAYS}-day free trial` : 'Start free'}
                   </button>
                 </article>
               );
@@ -884,17 +887,18 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
                 <div>
                   <label htmlFor="contact-herd" className="field-label">Estimated herd size</label>
                   <select id="contact-herd" value={contactCows} onChange={(e) => setContactCows(e.target.value)} className="field">
-                    <option value="1-5">1 – 5 cows (Starter)</option>
-                    <option value="6-15">6 – 15 cows (Farmer)</option>
-                    <option value="16-30">16 – 30 cows (Pro)</option>
-                    <option value="31+">31+ cows (Commercial)</option>
+                    <option value="">Select herd size (optional)</option>
+                    <option value="1-5">1 – 5 cows</option>
+                    <option value="6-15">6 – 15 cows</option>
+                    <option value="16-30">16 – 30 cows</option>
+                    <option value="31+">31+ cows</option>
                     <option value="cooperative">Dairy cooperative / group</option>
                   </select>
                 </div>
               </div>
               <div>
                 <label htmlFor="contact-message" className="field-label">Message or question</label>
-                <textarea id="contact-message" rows={4} value={contactMessage} onChange={(e) => setContactMessage(e.target.value)} placeholder="Tell us about your dairy farm or ask any questions" className="field" />
+                <textarea id="contact-message" maxLength={1950} rows={4} value={contactMessage} onChange={(e) => setContactMessage(e.target.value)} placeholder="Tell us about your dairy farm or ask any questions" className="field" />
               </div>
               <button type="submit" disabled={contactSending} className="btn btn-primary btn-lg w-full sm:w-auto">
                 {contactSending ? 'Sending…' : 'Send message'}
@@ -916,7 +920,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">
-              <button onClick={() => startTrial()} className={`${CHIT_BTN} btn-lg w-full sm:w-auto`}>Start managing your farm</button>
+              <button onClick={() => startTrial()} className={`${CHIT_BTN} btn-lg w-full sm:w-auto`}>{accountLabel ? 'View pricing' : 'Start managing your farm'}</button>
               {hasWhatsapp
                 ? <a href={whatsappUrl} target="_blank" rel="noreferrer" className="btn btn-lg btn-on-dark w-full sm:w-auto"><MessageCircle className="h-5 w-5" /><span>Talk to our team</span></a>
                 : <a href="#contact" className="btn btn-lg btn-on-dark w-full sm:w-auto"><MessageCircle className="h-5 w-5" /><span>Talk to our team</span></a>}

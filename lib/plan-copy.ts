@@ -27,7 +27,7 @@ export const PLAN_TEXT = {
   en: {
     /** "Cost per litre is part of the Farmer plan" */
     locked: (feature: string, plan: string) => `${feature} is part of the ${plan} plan.`,
-    seePlans: 'See plans in Settings',
+    seePlans: 'Compare plans',
     comingSoon: 'coming soon',
     afterVetReview: 'coming after vet review',
     includes: 'What your plan includes',
@@ -38,7 +38,7 @@ export const PLAN_TEXT = {
   },
   sw: {
     locked: (feature: string, plan: string) => `${feature} ni sehemu ya mpango wa ${plan}.`,
-    seePlans: 'Tazama mipango kwenye Mipangilio',
+    seePlans: 'Linganisha mipango',
     comingSoon: 'inakuja hivi karibuni',
     afterVetReview: 'itakuja baada ya daktari wa mifugo kuipitia',
     includes: 'Mpango wako unajumuisha nini',

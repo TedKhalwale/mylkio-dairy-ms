@@ -66,6 +66,7 @@ export default function Home() {
 
   // Marketing & Auth state
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [website, setWebsite] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'signup' | 'forgot' | 'join'>('login');
   const [joinCode, setJoinCode] = useState('');
   const [authModalPlan, setAuthModalPlan] = useState<SubscriptionPlan>('farmer');
@@ -149,26 +150,29 @@ export default function Home() {
   // Community screen once the person is signed in, and the sign-in box first if they are not.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    setWebsite(params.get('website') === '1');
+    const communityAlert = params.get('section') === 'community';
     const invitation = params.get('join');
     const group = params.get('community');
-    if (!params.has('signin') && !params.has('forgot') && !invitation && !group) return;
-    if (group) { setGroupCode(group.slice(0, 40)); setActiveTab('community'); setAuthModalMode('login'); }
+    if (!communityAlert && !params.has('signin') && !params.has('forgot') && !invitation && !group) return;
+    if (group || communityAlert) { setGroupCode(group?.slice(0, 40) || ''); setActiveTab('community'); setAuthModalMode('login'); }
     else if (invitation) { setJoinCode(invitation.slice(0, 40)); setAuthModalMode('join'); }
     else setAuthModalMode(params.has('forgot') ? 'forgot' : 'login');
     setIsAuthModalOpen(true);
     window.history.replaceState(null, '', window.location.pathname);
   }, []);
 
+  // The landing page mounts after the account check, after the browser's
+  // initial attempt to scroll to a linked section.
+  useEffect(() => {
+    if (!mounted || (currentUser && !website)) return;
+    const section = window.location.hash.slice(1);
+    if (section) document.getElementById(section)?.scrollIntoView();
+  }, [mounted, currentUser, website]);
+
   // The sign-in box belongs to the signed-out page: once someone is signed in (for example after opening a group link
   // while already signed in) it is closed, so it cannot reappear after they sign out.
   useEffect(() => { if (currentUser) setIsAuthModalOpen(false); }, [currentUser]);
-
-  // The locked-feature line (components/billing/LockedFeature.tsx) asks to open Settings, where the plan is.
-  useEffect(() => {
-    const open = () => setActiveTab('settings');
-    window.addEventListener('mylkio_open_settings', open);
-    return () => window.removeEventListener('mylkio_open_settings', open);
-  }, []);
 
   // A person who may not open a screen (a worker has no sales or finance) is brought back to Home.
   useEffect(() => {
@@ -277,8 +281,15 @@ export default function Home() {
     );
   }
 
+  const leaveWebsite = () => {
+    if (!website) return;
+    window.history.replaceState(null, '', '/');
+    setWebsite(false);
+  };
+
   const handleDemoLoginClick = () => {
     const demo = AppStorage.loginDemoUser();
+    leaveWebsite();
     setCurrentUser(demo);
     setImpersonatedFarmId(null);
     refreshData();
@@ -288,6 +299,13 @@ export default function Home() {
     try {
       await AppStorage.logout();
       forgetCommunity();
+      setActiveTab('home');
+      setGroupCode('');
+      setJoinCode('');
+      setNotice(null);
+      setOpenCowId(null);
+      setMilkUseDate(null);
+      autoShrinkStarted.current = false;
       setCurrentUser(null);
       setImpersonatedFarmId(null);
       setAccountError('');
@@ -475,31 +493,38 @@ export default function Home() {
   // ========================================================
   // 1. NOT LOGGED IN -> MARKETING LANDING PAGE + AUTH MODAL
   // ========================================================
-  if (!currentUser) {
+  if (!currentUser || website) {
     return (
       <>
         {accountError && <div role="alert" className="bg-amber-50 p-4 text-center text-sm text-amber-950">{accountError}<button className="ml-3 underline" onClick={() => window.location.reload()}>Retry</button></div>}
         <MarketingLandingPage
+          accountLabel={currentUser ? (currentUser.role === 'super_admin' ? 'Admin' : 'Dashboard') : undefined}
           onOpenAuth={(mode, plan) => {
+            if (currentUser) {
+              if (mode === 'login') window.location.assign('/');
+              else document.getElementById('pricing')?.scrollIntoView();
+              return;
+            }
             setAuthModalMode(mode);
-            if (plan) setAuthModalPlan(plan);
+            setAuthModalPlan(plan ?? 'farmer');
             setIsAuthModalOpen(true);
           }}
-          onExploreDemo={handleDemoLoginClick}
+          onExploreDemo={currentUser ? () => document.getElementById('preview')?.scrollIntoView() : handleDemoLoginClick}
         />
 
-        <AuthModal
+        {isAuthModalOpen && <AuthModal
           isOpen={isAuthModalOpen}
           onClose={() => setIsAuthModalOpen(false)}
           initialMode={authModalMode}
           initialJoinCode={joinCode}
           initialPlan={authModalPlan}
           onSuccess={(user) => {
+            leaveWebsite();
             setCurrentUser(user);
             setImpersonatedFarmId(null);
             refreshData();
           }}
-        />
+        />}
       </>
     );
   }
@@ -509,10 +534,10 @@ export default function Home() {
   // ========================================================
   if (currentUser.role === 'super_admin' && !impersonatedFarmId) {
     return (
-      <PlatformAdminView
-        onLogout={handleLogout}
-        onImpersonateFarm={() => {}}
-      />
+      <>
+        {accountError && <p role="alert" className="bg-amber-50 p-4 text-center text-amber-950">{accountError}</p>}
+        <PlatformAdminView onLogout={handleLogout} />
+      </>
     );
   }
 

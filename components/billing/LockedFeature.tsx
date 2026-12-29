@@ -6,12 +6,9 @@ import type { FeatureId } from '@/lib/plans';
 import { PLAN_TEXT, lockedLine } from '@/lib/plan-copy';
 import { useLanguage } from '@/lib/use-language';
 
-/** The app listens for this and opens Settings, where the plan and how to change it are. */
-export const OPEN_SETTINGS_EVENT = 'mylkio_open_settings';
-
 /**
  * The one calm line shown where a feature the farm's plan does not include would appear, naming the plan that has it
- * ("Cost per litre is part of the Farmer plan.") with a link to Settings. No pop-up and no repeated nudge: it sits
+ * ("Cost per litre is part of the Farmer plan.") with a link to public pricing. No pop-up and no repeated nudge: it sits
  * quietly where the feature would be. Anything else worth saying (for example "the emergency guide is free on every
  * plan") goes in as children.
  */
@@ -23,13 +20,11 @@ export function LockedFeature({ feature, children }: { feature: FeatureId; child
       <p>
         <strong className="font-semibold text-charcoal">{lockedLine(feature, lang)}</strong>{' '}
         {children}{children ? ' ' : ''}
-        <button
-          type="button"
-          onClick={() => window.dispatchEvent(new Event(OPEN_SETTINGS_EVENT))}
+        <a href="/?website=1#pricing" target="_blank" rel="noopener noreferrer"
           className="font-semibold text-sage underline underline-offset-2"
         >
           {PLAN_TEXT[lang].seePlans}
-        </button>
+        </a>
       </p>
     </div>
   );

@@ -217,7 +217,7 @@ export function WebsiteContentAdmin() {
         <h2 id="website-heading" className="font-display text-2xl font-bold">Website content</h2>
         <p className="mt-1 max-w-2xl text-sm text-charcoal-light">Change what visitors see on the live site. Nothing here touches farmers&apos; records. Each part has a built-in version you can go back to, and earlier versions are kept in the database.</p>
       </div>
-      <a className="btn btn-secondary" href="/" target="_blank" rel="noopener noreferrer"><ExternalLink className="h-4 w-4" />View the website</a>
+      <a className="btn btn-secondary" href="/?website=1" target="_blank" rel="noopener noreferrer"><ExternalLink className="h-4 w-4" />View the website</a>
     </div>
     <p className="rounded-xl bg-sage/10 p-3 text-sm text-charcoal-light">Subscriptions themselves (who is on which plan, payments, trials) are managed in the <strong>Accounts</strong> tab. Enquiries from the contact form are in the <strong>Enquiries</strong> tab.</p>
     {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">{error}</p>}

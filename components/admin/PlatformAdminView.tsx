@@ -7,6 +7,7 @@ import { FlagQueueAdmin, OfficialAlertsAdmin } from './CommunityModerationAdmin'
 import { BillingBoard } from './BillingBoard';
 import { AccountBillingDialog } from './AccountBillingDialog';
 import { WebsiteContentAdmin } from './WebsiteContentAdmin';
+import { MarketReviewLink } from './MarketReviewLink';
 import { billingState, STATE_LABEL, shortDate } from '@/lib/billing';
 
 type Account = {
@@ -20,7 +21,7 @@ type Usage = {
   activeUsers: { id: string; seenAt: string }[]; byStatus: Record<string, number>; byPlan: Record<string, number>;
   monthlyValueKsh: number; signups: { day: string; count: number }[];
 };
-interface Props { onLogout: () => void; onImpersonateFarm?: (farmId: string) => void }
+interface Props { onLogout: () => void; }
 
 const PLAN_NAMES: Record<string, string> = { starter: 'Starter', farmer: 'Farmer', farm_pro: 'Farm Pro', custom: 'Custom' };
 const STATUS_NAMES: Record<string, string> = { trial: 'Trial', active: 'Paying', past_due: 'Past due', cancelled: 'Cancelled' };
@@ -172,7 +173,7 @@ export function PlatformAdminView({ onLogout }: Props) {
   return <main className="mx-auto max-w-6xl space-y-6 p-4 text-charcoal sm:p-6">
     <header className="flex flex-wrap items-start justify-between gap-4">
       <div><h1 className="font-display text-display-md">Mylkio Administration</h1><p className="mt-2 max-w-2xl text-sm text-charcoal-light">Who is using Mylkio, on which plan, and what the website says. This shows account activity only: farmers&apos; milk, herd and sales records stay private.</p></div>
-      <a href="/market" className="btn btn-secondary">Review marketplace</a>
+      <MarketReviewLink />
       <button onClick={onLogout} className="btn btn-secondary">Sign out</button>
     </header>
     <nav aria-label="Administration sections" className="tab-strip">
@@ -221,7 +222,7 @@ export function PlatformAdminView({ onLogout }: Props) {
             <p className="mt-2 text-xs text-charcoal-muted">{usage.signups.reduce((sum, s) => sum + Number(s.count), 0)} new in this period</p>
           </div>
         </div>
-        <p className="text-xs text-charcoal-muted">Plan and status are today&apos;s: subscription changes are not kept as history, so they are not rewound to the chosen time. Activity history is kept for about six months and starts from when this screen was introduced.</p>
+        <p className="text-xs text-charcoal-muted">Plan and status reflect current subscriptions even when you select an earlier date. Activity history is kept for about six months and starts from when this screen was introduced.</p>
       </>}
     </section>}
 
@@ -270,7 +271,7 @@ export function PlatformAdminView({ onLogout }: Props) {
       {leads.length === 0 && <p className="text-sm">No enquiries yet.</p>}
       {leads.map(lead => <article key={lead.id} className="flex flex-wrap items-start justify-between gap-4 card p-4">
         <div className="min-w-0"><h3 className="font-bold">{lead.name}</h3>
-          <p className="text-sm"><a className="underline" href={`tel:${lead.phone.replace(/\s/g, '')}`}>{lead.phone}</a> · prefers {lead.preferred_contact}{lead.county ? ` · ${lead.county}` : ''}{lead.cows_count ? ` · ${lead.cows_count} cows` : ''}</p>
+          <p className="text-sm"><a className="underline" href={`tel:${lead.phone.replace(/\s/g, '')}`}>{lead.phone}</a> · prefers {lead.preferred_contact}{lead.county ? ` · ${lead.county}` : ''}{lead.cows_count != null ? ` · ${lead.cows_count} cows` : ''}</p>
           {lead.message && <p className="mt-1 text-sm">{lead.message}</p>}
           <p className="mt-1 text-xs text-charcoal-muted">{lead.source} · {dateTime(lead.created_at)}</p></div>
         <label className="text-sm">Status<select aria-label={`Status for enquiry from ${lead.name}`} disabled={busy} className="field ml-2 !inline-block !w-auto" value={lead.status} onChange={e => void setLeadStatus(lead, e.target.value as Lead['status'])}>{['new', 'contacted', 'converted', 'archived'].map(status => <option key={status}>{status}</option>)}</select></label>

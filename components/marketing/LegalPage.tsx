@@ -8,7 +8,7 @@ export function LegalPage({ doc, other }: { doc: LegalDocument; other: { href: s
     <div className="min-h-screen bg-ivory text-charcoal">
       <header className="border-b border-ivory-border bg-white/80 backdrop-blur">
         <div className="container-page flex items-center justify-between gap-4 py-4">
-          <Link href="/" className="flex items-center gap-3 whitespace-nowrap" aria-label="Mylkio home">
+          <Link href="/?website=1" className="flex items-center gap-3 whitespace-nowrap" aria-label="Mylkio home">
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-sage font-display text-lg font-bold text-white">M</span>
             <span className="font-display text-xl font-bold">Mylkio</span>
           </Link>

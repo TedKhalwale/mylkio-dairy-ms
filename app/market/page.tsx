@@ -6,6 +6,7 @@ import { attempt } from '@/lib/auth-call';
 import { CloudStore } from '@/lib/cloud-store';
 import { Dialog } from '@/components/ui/Dialog';
 import { examples } from './examples';
+import { needsReview } from '@/lib/market-review';
 import { ListingDetails, PhotoPicker, type Profile } from './ListingDetails';
 
 const categories = {
@@ -29,6 +30,7 @@ export default function Market() {
   const [board, setBoard] = useState<Board>();
   const [intent, setIntent] = useState<'post' | 'mine' | Listing | null>(null);
   const [mineOnly, setMineOnly] = useState(false);
+  const [reviewOnly, setReviewOnly] = useState(false);
   const [contact, setContact] = useState<Listing | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
@@ -49,6 +51,7 @@ export default function Market() {
     if (!response.ok) throw Error();
     const next: Board = await response.json();
     setBoard(next);
+    if (!next.admin) setReviewOnly(false);
     if (!next.signedIn) { setPosting(false); setEditing(null); setPhotos([]); setMineOnly(false); }
     return next;
   }
@@ -63,6 +66,7 @@ export default function Market() {
 
   useEffect(() => {
     setSw(localStorage.getItem('mylkio_language') === 'sw');
+    setReviewOnly(new URLSearchParams(window.location.search).get('review') === '1');
     void run(refresh);
   }, []);
 
@@ -117,7 +121,7 @@ export default function Market() {
         await refresh();
         return setNotice(t('Listing changed or expired. Close the form and check the latest listing.', 'Tangazo limebadilika au muda umeisha. Funga fomu na ukague tangazo.'));
       }
-      if (response.status === 409) return setNotice(t('Refresh or remove your previous listing in this category.', 'Onyesha upya au ondoa tangazo lako la awali katika aina hii.'));
+      if (response.status === 409) return setNotice(t('You already have a listing in this category. Close the form and open My listings to edit it.', 'Tayari una tangazo la aina hii. Funga fomu na ufungue Matangazo yangu ili kulihariri.'));
       if (response.status === 400) return setNotice(t('Check your Kenyan phone number. Keep phone numbers, email and links out of the public text.', 'Kagua nambari yako ya simu ya Kenya. Usiweke simu, barua pepe au viungo kwenye maelezo ya umma.'));
       if (!response.ok) throw Error();
       setPosting(false); setEditing(null);
@@ -125,6 +129,9 @@ export default function Market() {
       setFilter('');
       setPlace('');
       if (payload.action === 'edit') setNotice(t('Changes submitted for review.', 'Mabadiliko yametumwa kwa ukaguzi.'));
+      if (payload.action === 'post') setNotice(t('Listing submitted for review.', 'Tangazo limetumwa kwa ukaguzi.'));
+      if (payload.action === 'approve') setNotice(t('Listing approved.', 'Tangazo limeidhinishwa.'));
+      if (payload.action === 'remove') setNotice(t('Listing removed.', 'Tangazo limeondolewa.'));
       if (payload.action === 'sold') setNotice(t('Product marked as sold.', 'Bidhaa imetiwa alama ya kuuzwa.'));
       await refresh();
     });
@@ -134,15 +141,17 @@ export default function Market() {
   const query = normalize(place);
   const matches = (l: { category: Category; location: string }) =>
     (!filter || filter === l.category) && normalize(l.location).includes(query);
-  const visible = board?.listings.filter(l => (!mineOnly || l.mine) && matches(l));
-  const samples = mineOnly ? [] : examples.filter(matches);
+  const reviewing = board?.admin && reviewOnly;
+  const pending = board?.admin ? board.listings.filter(needsReview) : [];
+  const visible = reviewing ? pending : board?.listings.filter(l => (!mineOnly || l.mine) && matches(l));
+  const samples = mineOnly || reviewing ? [] : examples.filter(matches);
   const language = sw ? 1 : 0;
   const rateOf = (l: Listing) => l.category === 'buyer'
     ? `${l.litres} L/${t('day','siku')} · KSh ${l.price}/L` : l.rate;
   return (
     <main lang={sw ? 'sw' : 'en'} className="mx-auto max-w-4xl space-y-5 px-4 py-8 text-forest lg:max-w-7xl lg:px-8">
       <nav className="flex flex-wrap items-center justify-between gap-3 font-bold">
-        <a href="/">← Mylkio</a>
+        <a href="/">{board?.admin ? '← Administration' : '← Mylkio'}</a>
         <button onClick={() => setSw(!sw)}>{sw ? 'English' : 'Kiswahili'}</button>
         {board?.signedIn && <button disabled={busy} onClick={() => run(async () => {
           const result = await attempt(() => createAuthClient().signOut());
@@ -180,7 +189,15 @@ export default function Market() {
       </form>
       </Dialog>
       {board && <>
-        <div className="flex flex-wrap gap-3">
+        {board.admin && <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-rule bg-white p-4">
+          <strong className="mr-auto text-forest" role="status">{pending.length} {t('awaiting review','yanasubiri ukaguzi')}</strong>
+          <button className="btn btn-secondary" disabled={busy || posting} onClick={() => run(refresh)}>{t('Refresh','Onyesha upya')}</button>
+          <button className="btn btn-primary" disabled={busy || posting} onClick={() => {
+            setReviewOnly(!reviewOnly); setMineOnly(false); setFilter(''); setPlace(''); setNotice('');
+            window.history.replaceState(null, '', reviewOnly ? '/market' : '/market?review=1');
+          }}>{reviewOnly ? t('All listings','Matangazo yote') : t('Review queue','Kagua matangazo')}</button>
+        </div>}
+        {!reviewing && <div className="flex flex-wrap gap-3">
           <select aria-label={t('Category','Aina')} className="field flex-1 min-w-40" value={filter} onChange={e => setFilter(e.target.value)}>
             <option value="">{t('All listings','Matangazo yote')}</option>{options}
           </select>
@@ -195,7 +212,7 @@ export default function Market() {
             setEditing(null);
             setPosting(!posting);
           }}>{posting ? t('Close','Funga') : t('Post a listing','Weka tangazo')}</button>
-        </div>
+        </div>}
         {board.signedIn && posting && <form key={editing?.id || 'new'} id="listing-form" className="card mx-auto max-w-4xl space-y-4 p-5" onSubmit={e => {
           e.preventDefault();
           const data = Object.fromEntries(new FormData(e.currentTarget));
@@ -238,7 +255,7 @@ export default function Market() {
           </div>
         </form>}
         {board.admin && <p>Before approval, check every photo for private details, call the business, confirm current demand and check applicable licences against official registers. Remove unverified offers.</p>}
-        {!visible?.length && !samples.length && <p>{mineOnly && !filter && !query
+        {!visible?.length && !samples.length && <p>{reviewing ? t('All caught up. No listings need review.', 'Hakuna matangazo yanayosubiri ukaguzi.') : mineOnly && !filter && !query
           ? t('You have no current listings.', 'Huna matangazo kwa sasa.')
           : t('No matches. Try another town or category.', 'Hakuna matokeo. Jaribu mji au aina nyingine.')}</p>}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
@@ -271,7 +288,7 @@ export default function Market() {
               {!l.sold && !l.mine && (board.signedIn && l.phone
                 ? <a className="font-bold underline" href={'tel:' + l.phone}>{l.phone}</a>
                 : <button disabled={busy} className="btn btn-secondary" onClick={() => setIntent(l)}>{t('Contact', 'Wasiliana')}</button>)}
-              {board.admin && !posting && !l.mine && !l.approved && !l.sold && <button className="btn btn-primary" disabled={busy} onClick={() => change({ action: 'approve', id: l.id })}>Approve</button>}
+              {board.admin && !posting && needsReview(l) && <button className="btn btn-primary" disabled={busy} onClick={() => change({ action: 'approve', id: l.id })}>{t('Approve','Idhinisha')}</button>}
               {!posting && (board.admin || l.mine) && <button className="btn btn-secondary" disabled={busy} onClick={() => {
                 if (confirm(t('Remove this listing?','Ondoa tangazo hili?'))) change({ action: 'remove', id: l.id });
               }}>{t('Remove','Ondoa')}</button>}

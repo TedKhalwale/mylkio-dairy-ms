@@ -11,7 +11,7 @@ export function officialMessage(alert: { id: string; title: string; sourceName: 
   return {
     title: cut(`${lang === 'sw' ? 'Tahadhari rasmi' : 'Official alert'}: ${alert.title}`, 100),
     body: lang === 'sw' ? `Chanzo: ${alert.sourceName}. Fungua Mylkio kusoma.` : `Source: ${alert.sourceName}. Open Mylkio to read it.`,
-    url: '/', tag: `mylkio-official-${alert.id}`,
+    url: '/?section=community', tag: `mylkio-official-${alert.id}`,
   };
 }
 
@@ -21,6 +21,6 @@ export function outbreakMessage(area: string, groupName: string, signs: readonly
   const more = signs.length - 1;
   const what = more > 0 ? (lang === 'sw' ? `${first}; na ${more} zaidi` : `${first}; and ${more} more`) : first;
   return lang === 'sw'
-    ? { title: `Tahadhari ya mlipuko: ${area}`, body: cut(`${groupName}: shamba linaripoti ${what}. Ushauri wa majirani, si utambuzi. Mwite daktari wa mifugo ukiwa na wasiwasi.`, 240), url: '/', tag: `mylkio-outbreak-${area.toLowerCase()}` }
-    : { title: `Outbreak alert: ${area}`, body: cut(`${groupName}: a farm reports ${what}. Guidance from neighbours, not a diagnosis. Call a vet if you are worried.`, 240), url: '/', tag: `mylkio-outbreak-${area.toLowerCase()}` };
+    ? { title: `Tahadhari ya mlipuko: ${area}`, body: cut(`${groupName}: shamba linaripoti ${what}. Ushauri wa majirani, si utambuzi. Mwite daktari wa mifugo ukiwa na wasiwasi.`, 240), url: '/?section=community', tag: `mylkio-outbreak-${area.toLowerCase()}` }
+    : { title: `Outbreak alert: ${area}`, body: cut(`${groupName}: a farm reports ${what}. Guidance from neighbours, not a diagnosis. Call a vet if you are worried.`, 240), url: '/?section=community', tag: `mylkio-outbreak-${area.toLowerCase()}` };
 }

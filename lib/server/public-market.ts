@@ -1,4 +1,17 @@
 import type { Db } from './farm-api';
+import { needsReview } from '@/lib/market-review';
+
+export async function pendingReviews(db: Db, actor: string) {
+  // Project just the moderation flags in Postgres. No photos or seller details
+  // are sent to the admin dashboard.
+  const [row] = await db.query<{ flags: Parameters<typeof needsReview>[0][] }>(
+    `select coalesce(jsonb_agg(jsonb_build_object('approved', item->'approved',
+      'sold', item->'sold', 'mine', item->'mine')), '[]'::jsonb) as flags
+     from jsonb_array_elements(public.market_board($1)->'listings') item
+     having public.is_platform_admin($1)`, [actor],
+  );
+  return row ? row.flags.filter(needsReview).length : null;
+}
 
 // Keep contact details in the dedicated phone field, out of public listing text.
 export function hasContact(text: string) {

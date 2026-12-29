@@ -70,6 +70,12 @@ export const Shell: React.FC<ShellProps> = ({
   const navItems = allNavItems.filter((item) => allowedTabs.includes(item.key));
 
   const mobileNavItems = navItems.filter((i) => i.key !== 'settings');
+  const content = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    // Desktop scrolls inside the shell. On mobile the window scrolls.
+    content.current?.scrollTo({ top: 0, behavior: 'instant' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [activeTab]);
 
   return (
     <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-[#F8F8F3] flex flex-col lg:flex-row text-[#26332D]">
@@ -199,7 +205,7 @@ export const Shell: React.FC<ShellProps> = ({
       </aside>
 
       {/* Main Content Area - Independently Scrollable */}
-      <div className="flex-1 flex flex-col min-w-0 lg:h-screen lg:overflow-y-auto custom-scrollbar">
+      <div ref={content} className="flex-1 flex flex-col min-w-0 lg:h-screen lg:overflow-y-auto custom-scrollbar">
         {/* Mobile Super Admin Return Notice */}
         {isSuperAdminViewing && (
           <div className="lg:hidden bg-[#FCF6DC] border-b border-[#EED98E] text-[#26332D] px-4 py-2 flex items-center justify-between text-xs font-bold">

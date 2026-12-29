@@ -241,6 +241,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             {lang === 'sw' ? `${ROLE_LABEL[role].sw} kwenye ${farm.name}` : `${ROLE_LABEL[role].en} on ${farm.name}`}
           </p>
           <p className="mt-1 text-sm text-gray-500">{ROLE_SUMMARY[role][lang === 'sw' ? 'sw' : 'en']}</p>
+          {onLogout && <button type="button" className="btn btn-secondary mt-4" onClick={onLogout}>
+            <LogOut aria-hidden="true" size={16} />{lang === 'sw' ? 'Toka kwenye akaunti' : 'Sign out'}
+          </button>}
           {onLogout && user.id !== 'usr-demo-01' && user.role !== 'super_admin' && (
             <LeaveFarm farmId={user.farmId} farmName={farm.name} lang={lang === 'sw' ? 'sw' : 'en'} onLeft={onLogout} />
           )}

@@ -52,7 +52,7 @@ export function PhotoPicker({ sw, photos, onChange, preparing, setPreparing }: {
 
 export type Profile = {
   title: string; location: string; description: string; categoryLabel: string; images: string[];
-  rate?: string; availability?: string; expires?: string; phone?: string; contactName?: string; demo?: boolean;
+  rate?: string; availability?: string; expires?: string; phone?: string; contactName?: string; demo?: boolean; sold?: boolean;
 };
 
 export function ListingDetails({ item, sw, close, signIn }: {
@@ -64,14 +64,14 @@ export function ListingDetails({ item, sw, close, signIn }: {
   const count = item.images.length;
   const facts = [
     [t('Price','Bei'), item.rate || t('By enquiry','Uliza bei')],
-    [t('Availability','Upatikanaji'), item.availability || t('Confirm first','Thibitisha kwanza')],
+    [t('Availability','Upatikanaji'), item.sold ? t('Sold','Imeuzwa') : item.availability || t('Confirm first','Thibitisha kwanza')],
     [t('Location','Mahali'), item.location],
     [t('Expires','Mwisho'), item.expires ? new Date(item.expires).toLocaleDateString('en-KE') : t('Demo','Mfano')],
   ];
   return <Dialog open wide onClose={close} title={item.title} className="break-words"
     subtitle={(item.demo ? t('Demo · ', 'Mfano · ') : '') + item.categoryLabel + ' · ' + item.location}
     footer={<>
-      {!item.demo && (item.phone
+      {!item.demo && !item.sold && (item.phone
         ? <a href={'tel:' + item.phone} className="btn btn-primary"><Phone size={16} />{t('Call','Piga simu')} {item.phone}</a>
         : <button className="btn btn-primary" onClick={signIn}>{t('Sign in to contact','Ingia ili uwasiliane')}</button>)}
       <button className="btn btn-secondary" onClick={close}>{t('Close','Funga')}</button>
@@ -92,7 +92,7 @@ export function ListingDetails({ item, sw, close, signIn }: {
       </div>)}
     </dl>
     <div className="flex gap-2 border-b border-rule pb-2">
-      {[t('Details','Maelezo'), t('Contact','Mawasiliano')].map((label,i) =>
+      {[t('Details','Maelezo'), t('Contact','Mawasiliano')].slice(0, item.sold ? 1 : 2).map((label,i) =>
         <button key={label} aria-pressed={contact === !!i} className={contact === !!i ? 'btn btn-primary' : 'btn btn-ghost'}
           onClick={() => setContact(!!i)}>{label}</button>)}
     </div>

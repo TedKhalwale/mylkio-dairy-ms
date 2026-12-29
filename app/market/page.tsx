@@ -17,7 +17,7 @@ const categories = {
 type Category = keyof typeof categories;
 type Listing = {
   id: string; category: Category; title: string; description: string; phone?: string; location: string;
-  publicListing?: boolean;
+  publicListing?: boolean; sold?: boolean;
   photos?: string[]; contactName?: string; availability?: string; rate?: string;
   litres?: number; price?: number; mine: boolean; approved: boolean; expires: string;
 };
@@ -27,12 +27,14 @@ export default function Market() {
   const [sw, setSw] = useState(false);
   const t = (en: string, kisw: string) => sw ? kisw : en;
   const [board, setBoard] = useState<Board>();
-  const [intent, setIntent] = useState<'post' | Listing | null>(null);
+  const [intent, setIntent] = useState<'post' | 'mine' | Listing | null>(null);
+  const [mineOnly, setMineOnly] = useState(false);
   const [contact, setContact] = useState<Listing | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [register, setRegister] = useState(false);
   const [posting, setPosting] = useState(false);
+  const [editing, setEditing] = useState<Listing | null>(null);
   const [photos, setPhotos] = useState<string[]>([]);
   const [preparing, setPreparing] = useState(false);
   const [profile, setProfile] = useState<(Profile & { listing?: Listing }) | null>(null);
@@ -47,7 +49,7 @@ export default function Market() {
     if (!response.ok) throw Error();
     const next: Board = await response.json();
     setBoard(next);
-    if (!next.signedIn) { setPosting(false); setPhotos([]); }
+    if (!next.signedIn) { setPosting(false); setEditing(null); setPhotos([]); setMineOnly(false); }
     return next;
   }
 
@@ -89,9 +91,10 @@ export default function Market() {
       }
       setNotice('');
       if (intent === 'post') setPosting(true);
+      else if (intent === 'mine') { setMineOnly(true); setFilter(''); setPlace(''); }
       else if (intent) {
         const selected = next.listings.find(l => l.id === intent.id);
-        if (selected?.phone) setContact(selected);
+        if (selected?.phone && !selected.sold) setContact(selected);
         else setNotice(t('This listing is no longer available.', 'Tangazo hili halipatikani tena.'));
       }
       setIntent(null);
@@ -105,18 +108,24 @@ export default function Market() {
       });
       if (response.status === 401) {
         setBoard(undefined);
-        setPosting(false);
+        setPosting(false); setEditing(null);
         if (payload.action === 'post') setIntent('post');
         await refresh();
         return;
       }
+      if (response.status === 409 && payload.action !== 'post') {
+        await refresh();
+        return setNotice(t('Listing changed or expired. Close the form and check the latest listing.', 'Tangazo limebadilika au muda umeisha. Funga fomu na ukague tangazo.'));
+      }
       if (response.status === 409) return setNotice(t('Refresh or remove your previous listing in this category.', 'Onyesha upya au ondoa tangazo lako la awali katika aina hii.'));
       if (response.status === 400) return setNotice(t('Check your Kenyan phone number. Keep phone numbers, email and links out of the public text.', 'Kagua nambari yako ya simu ya Kenya. Usiweke simu, barua pepe au viungo kwenye maelezo ya umma.'));
       if (!response.ok) throw Error();
-      setPosting(false);
+      setPosting(false); setEditing(null);
       setPhotos([]);
       setFilter('');
       setPlace('');
+      if (payload.action === 'edit') setNotice(t('Changes submitted for review.', 'Mabadiliko yametumwa kwa ukaguzi.'));
+      if (payload.action === 'sold') setNotice(t('Product marked as sold.', 'Bidhaa imetiwa alama ya kuuzwa.'));
       await refresh();
     });
   }
@@ -125,8 +134,8 @@ export default function Market() {
   const query = normalize(place);
   const matches = (l: { category: Category; location: string }) =>
     (!filter || filter === l.category) && normalize(l.location).includes(query);
-  const visible = board?.listings.filter(matches);
-  const samples = examples.filter(matches);
+  const visible = board?.listings.filter(l => (!mineOnly || l.mine) && matches(l));
+  const samples = mineOnly ? [] : examples.filter(matches);
   const language = sw ? 1 : 0;
   const rateOf = (l: Listing) => l.category === 'buyer'
     ? `${l.litres} L/${t('day','siku')} · KSh ${l.price}/L` : l.rate;
@@ -142,7 +151,7 @@ export default function Market() {
           localStorage.removeItem('mylkio_last_secure_account_v2');
           sessionStorage.removeItem('mylkio_demo_session_v2');
           setBoard(undefined);
-          setPosting(false);
+          setPosting(false); setEditing(null);
           await refresh();
         })}>{t('Sign out', 'Toka')}</button>}
       </nav>
@@ -157,8 +166,9 @@ export default function Market() {
         <a className="btn btn-primary" href={'tel:' + contact.phone}>{t('Call', 'Piga simu')} {contact.phone}</a>
       </Dialog>}
       <Dialog open={!!intent} onClose={() => { setIntent(null); setNotice(''); setRegister(false); }}
-        title={intent === 'post' ? t('Sign in to post a listing', 'Ingia kuweka tangazo') : t('Sign in to view contact details', 'Ingia kuona mawasiliano')}
-        subtitle={intent && intent !== 'post' ? intent.title : undefined}>
+        title={intent === 'mine' ? t('Sign in to manage your listings','Ingia kudhibiti matangazo yako') :
+          intent === 'post' ? t('Sign in to post a listing', 'Ingia kuweka tangazo') : t('Sign in to view contact details', 'Ingia kuona mawasiliano')}
+        subtitle={intent && typeof intent === 'object' ? intent.title : undefined}>
       <form className="space-y-4" onSubmit={login}>
         {notice && <p role="status" className="rounded-xl bg-amber-50 p-4">{notice}</p>}
         <p>{t('Use your Mylkio login. Buyers and specialists can register here without a farm.', 'Ingia na akaunti ya Mylkio. Wanunuzi na wataalamu wanaweza kujisajili bila shamba.')}</p>
@@ -175,63 +185,94 @@ export default function Market() {
             <option value="">{t('All listings','Matangazo yote')}</option>{options}
           </select>
           <input aria-label={t('Location','Mahali')} className="field flex-1 min-w-40" placeholder={t('County or town','Kaunti au mji')} value={place} onChange={e => setPlace(e.target.value)} />
+          <button className="btn btn-secondary" disabled={busy || posting} onClick={() => {
+            if (!board.signedIn) return setIntent('mine');
+            setMineOnly(!mineOnly); setFilter(''); setPlace('');
+          }}>{mineOnly ? t('All listings','Matangazo yote') : t('My listings','Matangazo yangu')}</button>
           <button disabled={busy || preparing} className="btn btn-primary" onClick={() => {
             if (!board.signedIn) return setIntent('post');
             setPhotos([]);
+            setEditing(null);
             setPosting(!posting);
           }}>{posting ? t('Close','Funga') : t('Post a listing','Weka tangazo')}</button>
         </div>
-        {board.signedIn && posting && <form className="card mx-auto max-w-4xl space-y-4 p-5" onSubmit={e => {
+        {board.signedIn && posting && <form key={editing?.id || 'new'} id="listing-form" className="card mx-auto max-w-4xl space-y-4 p-5" onSubmit={e => {
           e.preventDefault();
           const data = Object.fromEntries(new FormData(e.currentTarget));
           if (preparing || busy) return;
-          change({ ...data, photos, category, action: 'post', consent: true, publicListing: true,
+          change({ ...data, category, consent: true, publicListing: editing ? !!editing.publicListing : true,
+            action: editing ? 'edit' : 'post', id: editing?.id,
+            photos: photos.map(src => src.startsWith('data:') ? src : editing?.photos?.indexOf(src)),
             ...(category === 'buyer' ? { litres: Number(data.litres), price: Number(data.price) } : {}) });
         }}>
-          <label className="field-label">{t('Category','Aina')}<select className="field" value={category} onChange={e => setCategory(e.target.value as Category)}>{options}</select></label>
-          <label className="field-label">{t('Business or product name','Jina la biashara au bidhaa')}<input required minLength={3} maxLength={90} name="title" className="field" /></label>
-          <label className="field-label">{t('Town and county','Mji na kaunti')}<input required minLength={3} maxLength={90} name="location" className="field" /></label>
+          {editing && <div className="space-y-1">
+            <h2 className="text-xl font-bold">{t('Edit listing', 'Hariri tangazo')}</h2>
+            <p>{t('Saving hides this listing until it is reviewed again. The expiry date stays the same.', 'Ukihifadhi, tangazo litafichwa hadi likaguliwe tena. Tarehe ya mwisho haitabadilika.')}</p>
+          </div>}
+          <label className="field-label">{t('Category','Aina')}<select disabled={!!editing} className="field" value={category} onChange={e => setCategory(e.target.value as Category)}>{options}</select></label>
+          <label className="field-label">{t('Business or product name','Jina la biashara au bidhaa')}<input required minLength={3} maxLength={90} name="title" defaultValue={editing?.title} className="field" /></label>
+          <label className="field-label">{t('Town and county','Mji na kaunti')}<input required minLength={3} maxLength={90} name="location" defaultValue={editing?.location} className="field" /></label>
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="field-label">{t('Contact person','Mtu wa kuwasiliana naye')}<input required minLength={2} maxLength={80} name="contactName" className="field" /></label>
-            <label className="field-label">{t('Business phone','Simu ya biashara')}<input required type="tel" placeholder="0712345678" name="phone" className="field" /></label>
-            <label className="field-label">{t('Availability','Upatikanaji')}<input required minLength={2} maxLength={100} name="availability" className="field" placeholder={t('Stock, days or hours','Kiasi, siku au saa')} /></label>
-            {category !== 'buyer' && <label className="field-label">{t('Price and unit','Bei na kipimo')}<input required minLength={2} maxLength={70} name="rate" className="field" placeholder={t('KSh 320 per bale','KSh 320 kwa robota')} /></label>}
+            <label className="field-label">{t('Contact person','Mtu wa kuwasiliana naye')}<input required minLength={2} maxLength={80} name="contactName" defaultValue={editing?.contactName} className="field" /></label>
+            <label className="field-label">{t('Business phone','Simu ya biashara')}<input required type="tel" placeholder="0712345678" name="phone" defaultValue={editing?.phone} className="field" /></label>
+            <label className="field-label">{t('Availability','Upatikanaji')}<input required minLength={2} maxLength={100} name="availability" defaultValue={editing?.availability} className="field" placeholder={t('Stock, days or hours','Kiasi, siku au saa')} /></label>
+            {category !== 'buyer' && <label className="field-label">{t('Price and unit','Bei na kipimo')}<input required minLength={2} maxLength={70} name="rate" defaultValue={editing?.rate} className="field" placeholder={t('KSh 320 per bale','KSh 320 kwa robota')} /></label>}
           </div>
           <PhotoPicker sw={sw} photos={photos} onChange={setPhotos} preparing={preparing} setPreparing={setPreparing} />
           {category === 'buyer' && <div className="grid grid-cols-2 gap-3">
-            <label className="field-label">{t('Litres needed daily','Lita kwa siku')}<input required type="number" min="0.1" step="0.1" max="1000000" name="litres" className="field" /></label>
-            <label className="field-label">KSh/L<input required type="number" min="0.01" step="0.01" max="10000" name="price" className="field" /></label>
+            <label className="field-label">{t('Litres needed daily','Lita kwa siku')}<input required type="number" min="0.1" step="0.1" max="1000000" name="litres" defaultValue={editing?.litres} className="field" /></label>
+            <label className="field-label">KSh/L<input required type="number" min="0.01" step="0.01" max="10000" name="price" defaultValue={editing?.price} className="field" /></label>
           </div>}
           <label className="field-label">{category === 'buyer' ? t('Collection times and payment terms','Saa za ukusanyaji na masharti ya malipo') : t('Offer, prices and professional registration where applicable','Bidhaa, bei na usajili wa kitaaluma inapohitajika')}
-            <textarea className="field" name="description" required minLength={10} maxLength={500} />
+            <textarea className="field" name="description" defaultValue={editing?.description} required minLength={10} maxLength={500} />
           </label>
-          <label className="block"><input type="checkbox" required /> {t('After review, anyone can see my listing and photos for up to', 'Baada ya ukaguzi, mtu yeyote anaweza kuona tangazo na picha zangu kwa hadi siku')} {category === 'buyer' ? 7 : 30}{t(' days. Only signed-in members can see my contact name and phone number.', '. Wanachama walioingia pekee wataona jina na nambari yangu ya simu.')}</label>
-          <button disabled={busy || preparing} className="btn btn-primary">{t('Submit for review','Tuma ikaguliwe')}</button>
+          {editing ? <label className="block"><input type="checkbox" required /> {editing.publicListing
+            ? t('Publish the updated listing and photos after review. My contact details remain members only.', 'Chapisha tangazo na picha baada ya ukaguzi. Mawasiliano yangu ni kwa wanachama pekee.')
+            : t('Share the updated listing with members only after review.', 'Shiriki tangazo na wanachama pekee baada ya ukaguzi.')}</label>
+          : <label className="block"><input type="checkbox" required /> {t('After review, anyone can see my listing and photos for up to', 'Baada ya ukaguzi, mtu yeyote anaweza kuona tangazo na picha zangu kwa hadi siku')} {category === 'buyer' ? 7 : 30}{t(' days. Only signed-in members can see my contact name and phone number.', '. Wanachama walioingia pekee wataona jina na nambari yangu ya simu.')}</label>}
+          <div className="flex flex-wrap gap-2">
+            <button disabled={busy || preparing} className="btn btn-primary">{editing ? t('Save for review','Hifadhi kwa ukaguzi') : t('Submit for review','Tuma ikaguliwe')}</button>
+            <button type="button" disabled={busy || preparing} className="btn btn-secondary" onClick={() => {
+              setPosting(false); setEditing(null); setPhotos([]);
+            }}>{t('Cancel','Ghairi')}</button>
+          </div>
         </form>}
         {board.admin && <p>Before approval, check every photo for private details, call the business, confirm current demand and check applicable licences against official registers. Remove unverified offers.</p>}
-        {!visible?.length && !samples.length && <p>{t('No matches. Try another town or category.', 'Hakuna matokeo. Jaribu mji au aina nyingine.')}</p>}
+        {!visible?.length && !samples.length && <p>{mineOnly && !filter && !query
+          ? t('You have no current listings.', 'Huna matangazo kwa sasa.')
+          : t('No matches. Try another town or category.', 'Hakuna matokeo. Jaribu mji au aina nyingine.')}</p>}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {visible?.map(l => <article key={l.id} className="card min-w-0 space-y-3 break-words p-5">
             {!!l.photos?.length && <img src={l.photos[0]} alt={l.title} loading="lazy" className="aspect-[16/10] w-full rounded-2xl object-cover" />}
             <p className="text-sm font-bold text-sage">{categories[l.category][Number(sw)]} · {l.location}</p>
             <h2 className="text-xl font-bold">{l.title}</h2>
-            {!l.approved && <strong>{t('Awaiting review','Inasubiri ukaguzi')}</strong>}
+            {!l.approved && !l.sold && <strong>{t('Awaiting review','Inasubiri ukaguzi')}</strong>}
             {board.signedIn && !l.publicListing && <p>{t('Members only', 'Wanachama pekee')}
               {l.mine && t(' · To share publicly, remove this listing and submit a new one.', ' · Ili litangazwe kwa umma, ondoa tangazo hili na utume jingine.')}
             </p>}
             {rateOf(l) && <p className="font-bold">{rateOf(l)}</p>}
-            {l.availability && <p>{l.availability}</p>}
+            {l.sold ? <strong className="inline-block rounded-full bg-chit px-3 py-1 text-forest">{t('Sold','Imeuzwa')}</strong>
+              : l.availability && <p>{l.availability}</p>}
             <p className="line-clamp-3">{l.description}</p>
             <p className="text-sm">{t('Expires','Mwisho')} · {new Date(l.expires).toLocaleDateString('en-KE')}</p>
             <div className="flex flex-wrap items-center gap-3">
               <button className="btn btn-primary" onClick={() => setProfile({
                 ...l, listing: l, categoryLabel: categories[l.category][language], images: l.photos || [], rate: rateOf(l),
               })}>{t('View details','Angalia maelezo')}</button>
-              {board.signedIn && l.phone
+              {l.mine && !posting && <>
+                <button disabled={busy} className="btn btn-secondary" onClick={() => {
+                  setNotice(''); setEditing(l); setCategory(l.category); setPhotos(l.photos || []); setPosting(true);
+                  requestAnimationFrame(() => document.getElementById('listing-form')?.scrollIntoView({ block: 'start' }));
+                }}>{l.sold ? t('Relist product','Tangaza tena') : t('Edit listing','Hariri tangazo')}</button>
+                {l.category === 'product' && !l.sold && <button className="btn btn-secondary" disabled={busy} onClick={() => {
+                  if (confirm(t('Mark this product as sold and stop contact requests?', 'Weka alama ya kuuzwa na usitishe mawasiliano?'))) change({ action: 'sold', id: l.id });
+                }}>{t('Mark as sold','Weka alama ya kuuzwa')}</button>}
+              </>}
+              {!l.sold && !l.mine && (board.signedIn && l.phone
                 ? <a className="font-bold underline" href={'tel:' + l.phone}>{l.phone}</a>
-                : <button disabled={busy} className="btn btn-secondary" onClick={() => setIntent(l)}>{t('Contact', 'Wasiliana')}</button>}
-              {board.admin && !l.mine && !l.approved && <button className="btn btn-primary" disabled={busy} onClick={() => change({ action: 'approve', id: l.id })}>Approve</button>}
-              {(board.admin || l.mine) && <button className="btn btn-secondary" disabled={busy} onClick={() => {
+                : <button disabled={busy} className="btn btn-secondary" onClick={() => setIntent(l)}>{t('Contact', 'Wasiliana')}</button>)}
+              {board.admin && !posting && !l.mine && !l.approved && !l.sold && <button className="btn btn-primary" disabled={busy} onClick={() => change({ action: 'approve', id: l.id })}>Approve</button>}
+              {!posting && (board.admin || l.mine) && <button className="btn btn-secondary" disabled={busy} onClick={() => {
                 if (confirm(t('Remove this listing?','Ondoa tangazo hili?'))) change({ action: 'remove', id: l.id });
               }}>{t('Remove','Ondoa')}</button>}
             </div>

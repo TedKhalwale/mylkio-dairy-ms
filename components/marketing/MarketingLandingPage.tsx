@@ -24,7 +24,7 @@ import {
   Store,
   X,
 } from 'lucide-react';
-import { ALL_LINKS, COMMUNITY_SECTION, FEATURES, HERO_PROOF, NAV_LINKS, PREVIEW_TABS, PROBLEMS, SAMPLE_TESTIMONIALS, STEPS, buildFaqs, type PreviewTab } from './content';
+import { ALL_LINKS, COMMUNITY_SECTION, FEATURE_TOPICS, HERO_PROOF, NAV_LINKS, PREVIEW_TABS, PROBLEMS, SAMPLE_TESTIMONIALS, STEPS, buildFaqs, type PreviewTab } from './content';
 import { useSiteContent } from '@/components/site/SiteContentProvider';
 import { phoneHref, priceOf, whatsappDigits } from '@/lib/site-content';
 
@@ -135,6 +135,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
   const content = useSiteContent();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [topic, setTopic] = useState<(typeof FEATURE_TOPICS)[number]>(FEATURE_TOPICS[0]);
   const [previewTab, setPreviewTab] = useState<PreviewTab>('dashboard');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
@@ -410,81 +411,94 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
         <SectionEdge kind="morning" />
       </section>
 
-      {/* ───────────── The problem, beside a farm that has it sorted ───────────── */}
-      <section className={SEC}>
-        <div className="container-page grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-7">
-            <SectionHeading title="Running a dairy farm is hard enough. Your records shouldn't make it harder." />
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-charcoal-light">
-              When records are scattered, it is harder to spot missing deliveries, follow up on payments, or see how costs affect income.
+      <section className={SEC + ' farm-paper'}>
+        <div className="container-page">
+          <div className="grid items-end gap-5 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
+            <SectionHeading title="Four questions your farm records should answer." />
+            <p className="max-w-md text-lg leading-relaxed text-charcoal-light">
+              From the first milking to the co-op statement, follow the litres and shillings without piecing together notebooks and receipts.
             </p>
-            <ul className="mt-10 border-b border-rule">
-              {PROBLEMS.map(({ icon: Icon, title, body, href, tab }) => (
-                <li key={title} className="grid grid-cols-[2rem_1fr] gap-x-4 border-t border-rule py-6 sm:grid-cols-[2.5rem_1fr]">
-                  <Icon aria-hidden strokeWidth={1.5} className="mt-0.5 h-7 w-7 text-sage" />
-                  <div>
-                    <h3 className="text-xl font-bold tracking-tight text-charcoal">{title}</h3>
-                    <p className="mt-2 max-w-xl leading-relaxed text-charcoal-light">{body}</p>
-                    <a href={href} onClick={() => setPreviewTab(tab)} className="link-slide mt-3 inline-block text-sm font-bold text-sage">See how Mylkio helps</a>
+          </div>
+          <div className="mt-10 grid items-center gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16">
+            <div className="relative mx-auto w-full max-w-lg">
+              <div className="overflow-hidden rounded-t-[48%] rounded-b-3xl bg-forest text-white">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/images/hero-dairy.jpg" alt="Holstein cows at the feed barrier on a dairy farm" width={1200} height={800} loading="lazy" className="aspect-[16/10] w-full object-cover lg:aspect-square" />
+                <div className="px-5 py-5 sm:px-7">
+                  <div className="flex flex-wrap items-center justify-between gap-1 border-b border-white/20 pb-3 text-sm font-bold">
+                    Green Hills Dairy, Nakuru <span className="text-xs text-chit">Sample records</span>
                   </div>
+                  <dl className="mt-3 grid grid-cols-3 gap-2">
+                    {[['Morning', '24 L'], ['Evening', '18 L'], ['Daily total', '42 L']].map(([label, amount]) => (
+                      <div key={label}>
+                        <dt className="text-sm text-white/80">{label}</dt>
+                        <dd className="text-xl font-bold tabular-nums sm:text-2xl">{amount}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </div>
+              <span className="absolute right-1 top-[8%] grid h-20 w-20 rotate-12 place-items-center rounded-full border-4 border-[#faf5e8] bg-chit text-forest sm:h-24 sm:w-24">
+                <FarmArt kind="cow" className="w-14 sm:w-16" />
+              </span>
+            </div>
+            <ul className="grid gap-x-8 gap-y-9 sm:grid-cols-2">
+              {PROBLEMS.map(({ art, title, body, href, tab, link }, index) => (
+                <li key={title} className="relative isolate flex flex-col items-start border-t border-forest/25 pt-16">
+                  <span aria-hidden="true" className="absolute left-0 top-0 -z-10 text-[6rem] font-bold leading-none tracking-tighter text-forest/10">0{index + 1}</span>
+                  <FarmArt kind={art} className="absolute right-0 top-2 h-14 w-14 text-sage" />
+                  <h3 className="mb-2 text-xl font-bold leading-tight tracking-tight">{title}</h3>
+                  <p className="mb-3 leading-relaxed text-charcoal-light">{body}</p>
+                  <a href={href} onClick={() => setPreviewTab(tab)} className="link-slide mt-auto inline-flex items-center gap-1 py-1 text-sm font-bold text-sage">
+                    {link}<ChevronRight aria-hidden="true" size={16} />
+                  </a>
                 </li>
               ))}
             </ul>
           </div>
-
-          <figure className="lg:col-span-5">
-            <div className="relative overflow-hidden rounded-2xl lg:sticky lg:top-28">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/hero-dairy.jpg" alt="Holstein cows at the feed barrier on a dairy farm" width={1200} height={800} loading="lazy" className="aspect-[4/5] w-full object-cover" />
-              <div className="absolute inset-x-4 bottom-4 rounded-xl bg-white p-4 sm:inset-x-5 sm:bottom-5">
-                <div className="flex items-center justify-between gap-3 border-b border-rule pb-3">
-                  <span className="truncate text-sm font-bold">Green Hills Dairy, Nakuru</span>
-                  <span className="whitespace-nowrap text-xs font-bold text-sage">Synced offline</span>
-                </div>
-                <dl className="grid grid-cols-2 gap-2 pt-3 min-[360px]:grid-cols-3">
-                  {[
-                    { k: 'Today', v: '42.5 L' },
-                    { k: 'To co-op', v: '34.0 L' },
-                    { k: 'This month', v: 'KSh 48,200' },
-                  ].map(({ k, v }) => (
-                    <div key={k}>
-                      <dt className="text-xs font-semibold text-charcoal-muted">{k}</dt>
-                      <dd className="break-words text-sm font-bold tabular-nums min-[360px]:text-base sm:text-lg">{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            </div>
-            <figcaption className="mt-3 text-sm text-charcoal-muted">Sample farm data. There&apos;s a simpler way to manage it all.</figcaption>
-          </figure>
         </div>
       </section>
 
-      {/* ───────────── Features: an index, not a wall of cards ───────────── */}
-      <section id="features" className={`${SEC} relative scroll-mt-20 bg-white`}>
+      <section id="features" className={`${SEC} relative scroll-mt-20 bg-[#edf1e5]`}>
         <div className="container-page">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-7"><SectionHeading title="Milk, herd care, sales and farm costs in one system." /></div>
-            <p className="max-w-md text-lg leading-relaxed text-charcoal-light lg:col-span-5 lg:justify-self-end">
-              Record daily production, follow cow health and breeding, reconcile deliveries, and review expenses from your phone, even when signal is limited.
-            </p>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <SectionHeading title="What’s happening on your farm today?" />
+              <p className="mt-4 max-w-xl text-lg leading-relaxed text-charcoal-light">
+                Choose a part of your day to see what you can record and check on your phone, even with limited signal.
+              </p>
+            </div>
+            <FarmSketch scene={topic.scene} className="hidden w-[26%] text-sage lg:block" />
           </div>
-          <div className="mt-14 grid grid-cols-1 gap-x-10 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map(({ icon: Icon, title, body, points }) => (
-              <article key={title} className="border-t border-rule pt-6">
-                <Icon aria-hidden strokeWidth={1.5} className="h-8 w-8 text-sage" />
-                <h3 className="mt-5 text-xl font-bold leading-snug tracking-tight text-charcoal">{title}</h3>
-                <p className="mt-3 leading-relaxed text-charcoal-light">{body}</p>
-                <ul className="mt-4 space-y-2">
-                  {points.map((point) => (
-                    <li key={point} className="flex items-start gap-2.5 text-sm text-charcoal-muted">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-sage" strokeWidth={2.5} />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-              </article>
+          <div role="group" aria-label="Explore farm features" className="mt-9 grid grid-cols-3 rounded-2xl border border-forest/15 bg-white/70 p-1.5 sm:rounded-full">
+            {FEATURE_TOPICS.map(item => (
+              <button type="button" key={item.label} aria-pressed={topic === item} aria-controls="farm-features"
+                onClick={() => setTopic(item)}
+                className="flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-3 text-sm font-bold leading-tight transition-colors hover:bg-forest/5 aria-pressed:bg-forest aria-pressed:text-chit aria-pressed:hover:bg-forest sm:flex-row sm:gap-3 sm:rounded-full sm:text-lg">
+                <FarmArt kind={item.art} className="w-9 shrink-0" />{item.label}
+              </button>
             ))}
+          </div>
+          <div id="farm-features" aria-live="polite">
+            <div key={topic.label} className="mt-9 grid gap-8 motion-safe:animate-fade-in md:grid-cols-3">
+              {topic.items.map(({ icon: Icon, title, body, points }) => (
+                <article key={title} className="relative border-t border-forest/25 pt-6">
+                  <span className="grid h-12 w-12 -rotate-6 place-items-center rounded-[45%_55%_50%_40%] bg-chit text-forest">
+                    <Icon aria-hidden strokeWidth={1.6} className="h-6 w-6 rotate-6" />
+                  </span>
+                  <h3 className="mt-4 text-xl font-bold leading-snug tracking-tight">{title}</h3>
+                  <p className="mt-3 leading-relaxed text-charcoal-light">{body}</p>
+                  <ul className="mt-4 space-y-2">
+                    {points.map(point => (
+                      <li key={point} className="flex items-start gap-2.5 text-sm text-charcoal-muted">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-sage" strokeWidth={2.5} aria-hidden="true" />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
           </div>
         </div>
         <div aria-hidden="true" className="h-8" />

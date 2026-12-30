@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_LINKS, NAV_LINKS, COMMUNITY_SECTION, FEATURES, buildFaqs } from '@/components/marketing/content';
+import { ALL_LINKS, NAV_LINKS, COMMUNITY_SECTION, FEATURES, FEATURE_TOPICS, buildFaqs } from '@/components/marketing/content';
 import { FEATURES_COMING_SOON, PLANS } from '@/lib/plans';
 import { planFeatureLines } from '@/lib/plan-copy';
+
+it('shows each farm feature in exactly one topic', () => {
+  const shown = FEATURE_TOPICS.flatMap(topic => topic.items);
+  expect(shown).toHaveLength(FEATURES.length);
+  expect(new Set(shown)).toEqual(new Set(FEATURES));
+  for (const topic of FEATURE_TOPICS) expect(topic.items.length).toBeGreaterThan(0);
+});
 
 const all = () => [
   ...FEATURES.flatMap((f) => [f.title, f.body, ...f.points]),

@@ -3,12 +3,9 @@ import {
   HeartPulse,
   MessagesSquare,
   Stethoscope,
-  Calendar,
   Banknote,
   Download,
-  FileText,
   Milk,
-  Receipt,
   Truck,
   Users,
   type LucideIcon,
@@ -39,39 +36,31 @@ export const ALL_LINKS = [
   ...NAV_LINKS.slice(2),
 ];
 
-export interface Problem {
-  icon: LucideIcon;
-  tone: 'sage' | 'gold';
-  title: string;
-  body: string;
-  href: string;
-  tab: PreviewTab;
-}
-
-export const PROBLEMS: Problem[] = [
+export const PROBLEMS = [
   {
-    icon: FileText, tone: 'sage', title: 'Milk records everywhere',
-    body: 'You record milk in notebooks, on paper, or sometimes just try to remember the numbers. Papers get lost or smudged with milk.',
-    href: '#preview', tab: 'milk',
+    art: 'can', title: 'How much milk did we get?',
+    body: 'Add the morning and evening yields together and compare today’s total with yesterday’s.',
+    href: '#preview', tab: 'milk', link: 'Compare milk yields',
   },
   {
-    icon: Receipt, tone: 'gold', title: 'Confusing payments',
-    body: "At the end of the month, you're unsure whether every litre delivered has been accounted for. Unrecorded transport deductions reduce your earnings.",
-    href: '#payments', tab: 'sales',
+    art: 'drop', title: 'Did the co-op pay for every litre?',
+    body: 'Match deliveries to your statement and check what was deducted before the money reached you.',
+    href: '#payments', tab: 'sales', link: 'Check a sample payment',
   },
   {
-    icon: Calendar, tone: 'sage', title: 'Missed farm activities',
-    body: 'Important dates like pregnancy checks, treatments, and vaccinations are easy to forget when they are written on separate slips.',
-    href: '#preview', tab: 'herd',
+    art: 'cow', title: 'Which cow needs attention?',
+    body: 'Check the next pregnancy test, treatment or expected calving date against each cow’s records.',
+    href: '#preview', tab: 'herd', link: 'See herd reminders',
   },
   {
-    icon: Banknote, tone: 'gold', title: 'Unclear farm profits',
-    body: 'You sell milk regularly, but calculating what your farm actually earns is another story once feed and veterinary bills arrive.',
-    href: '#preview', tab: 'finance',
+    art: 'grass', title: 'What’s left after expenses?',
+    body: 'Compare milk income with feed, vet and transport costs to see what you earned this month.',
+    href: '#preview', tab: 'finance', link: 'Review farm finances',
   },
-];
+] as const;
 
 export interface Feature {
+  topic: 'milk' | 'herd' | 'support';
   icon: LucideIcon;
   tone: 'sage' | 'gold';
   title: string;
@@ -81,51 +70,57 @@ export interface Feature {
 
 export const FEATURES: Feature[] = [
   {
-    icon: Milk, tone: 'sage', title: 'Know exactly how much milk your farm produces',
+    topic: 'milk', icon: Milk, tone: 'sage', title: 'Know exactly how much milk your farm produces',
     body: 'Record daily milk output, compare production over time, and understand how your farm is performing without tedious calculations.',
     points: ['Quick farm-total recording (under 20 seconds)', 'Optional cow-by-cow recording and shift tallies'],
   },
   {
-    icon: Users, tone: 'sage', title: 'Every cow has a story. Keep track of it.',
+    topic: 'herd', icon: Users, tone: 'sage', title: 'Every cow has a story. Keep track of it.',
     body: 'Manage cow profiles, important dates, health records, parity counts, and production history with smartphone photo attachments.',
     points: ['Ear-tag identification and breed registry', 'Pregnancy status and lactation tracking'],
   },
   {
-    icon: Activity, tone: 'gold', title: 'Stay ahead of important farm activities',
+    topic: 'herd', icon: Activity, tone: 'gold', title: 'Stay ahead of important farm activities',
     body: 'Keep track of upcoming veterinary activities, breeding events, and expected calving dates with automated withdrawal alert banners.',
     points: ['Milk withdrawal warnings protect co-op sales', 'AI sire records and gestation projections'],
   },
   {
-    icon: Truck, tone: 'sage', title: 'Every litre sold should be accounted for',
+    topic: 'milk', icon: Truck, tone: 'sage', title: 'Every litre sold should be accounted for',
     body: 'Record deliveries to cooperatives, collection centres, and individual customers. Track prices per litre, transport deductions, and balances.',
     points: ['Delivery history and monthly co-op tallies', 'M-Pesa and cash payment receipts'],
   },
   {
-    icon: Banknote, tone: 'sage', title: 'Know where your farm money goes',
+    topic: 'milk', icon: Banknote, tone: 'sage', title: 'Know where your farm money goes',
     body: 'Track dairy meal, silage, fodder, veterinary fees, worker wages, transport, and maintenance costs against your milk receipts.',
     points: ['Categorized expenses in Kenyan shillings', 'Real net profit margin calculation'],
   },
   {
-    icon: Download, tone: 'gold', title: 'Understand your farm at a glance',
+    topic: 'support', icon: Download, tone: 'gold', title: 'Understand your farm at a glance',
     body: 'View useful summaries of milk production, sales, expenses, and farm activity. Export full CSV spreadsheets or complete database backups.',
     points: ['One-click CSV exports for bank and SACCO records', 'Instant full JSON database backup'],
   },
   {
-    icon: HeartPulse, tone: 'gold', title: 'Notice a cow in trouble before it costs you milk',
+    topic: 'herd', icon: HeartPulse, tone: 'gold', title: 'Notice a cow in trouble before it costs you milk',
     body: 'Mylkio watches the records you already keep and flags a cow whose milk has dropped, or one that has not been served or keeps needing repeat service. They are prompts to go and look at the cow, never a diagnosis.',
     points: ['Milk drop alerts and a weekly cow ranking (Farmer plan and up)', 'Fertility flags, days open and calving interval (Farmer plan and up)'],
   },
   {
-    icon: Stethoscope, tone: 'sage', title: 'Reach a vet quickly when it matters',
+    topic: 'support', icon: Stethoscope, tone: 'sage', title: 'Reach a vet quickly when it matters',
     body: 'Keep your own vets one tap away, with call and WhatsApp buttons. Farm Pro farms can also look up vets for their county that Mylkio has confirmed by phone.',
     points: ['Save up to 10 of your own vets, on every plan', 'A symptom checker and emergency-signs guide are being reviewed by a veterinarian before they are switched on'],
   },
   {
-    icon: MessagesSquare, tone: 'sage', title: 'Talk with the farms around you',
+    topic: 'support', icon: MessagesSquare, tone: 'sage', title: 'Talk with the farms around you',
     body: 'Join a group for your SACCO or area, set up by Mylkio so every group is a real one. Share news, ask questions and help each other, inside the app you already use.',
     points: ['Community groups are part of Farm Pro and Custom', 'Your worker logins can read; owners and managers write'],
   },
 ];
+
+export const FEATURE_TOPICS = [
+  { label: 'Milk & sales', art: 'can', scene: 'dairy', items: FEATURES.filter(f => f.topic === 'milk') },
+  { label: 'Herd care', art: 'cow', scene: 'pasture', items: FEATURES.filter(f => f.topic === 'herd') },
+  { label: 'Reports & support', art: 'barn', scene: 'ledger', items: FEATURES.filter(f => f.topic === 'support') },
+] as const;
 
 export const STEPS = [
   { title: 'Set up your farm', body: 'Create your farm profile and add your cows. Enter their ear tags or start with a clean slate.' },

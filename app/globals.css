@@ -265,7 +265,7 @@ body {
   mask: radial-gradient(circle at 8px 0, transparent 5px, #000 5.5px) 0 0 / 16px 100% repeat-x;
 }
 
-.pasture-edge {
+.farm-paper, .pasture-edge {
   background: radial-gradient(#6644080b .8px, transparent 1px) 0 0 / 5px 5px, #faf5e8;
 }
 .pasture-edge::before {

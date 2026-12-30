@@ -6,6 +6,7 @@ import { attempt } from '@/lib/auth-call';
 import { CloudStore } from '@/lib/cloud-store';
 import { Dialog } from '@/components/ui/Dialog';
 import { Heart } from 'lucide-react';
+import { FarmSketch } from '@/components/ui/FarmSketch';
 import { FarmArt } from '@/components/ui/FarmArt';
 import { ListingCard, Spotlight, motifs, type Entry } from './FieldNotes';
 import { examples } from './examples';
@@ -222,7 +223,7 @@ export default function Market() {
       <header className="field-banner relative isolate grid items-center gap-4 overflow-hidden rounded-3xl bg-forest p-5 sm:p-7 text-white lg:grid-cols-2 lg:p-10">
         <FarmArt kind="grass" className="pointer-events-none absolute -bottom-10 left-[31%] -z-10 w-72 text-chit/10" />
         <div>
-          <h1 className="font-display text-4xl leading-tight tracking-tight sm:text-5xl xl:text-6xl">{t('Dairy marketplace', 'Soko la maziwa')}</h1>
+          <h1 className="font-display text-4xl font-bold leading-tight tracking-tight sm:text-5xl xl:text-[3.375rem]">{t('Dairy marketplace', 'Soko la maziwa')}</h1>
           <p className="mt-3 max-w-md text-white/85">{t('Find milk buyers, farm products and dairy specialists near you.', 'Tafuta wanunuzi wa maziwa, bidhaa za shamba na wataalamu wa maziwa karibu nawe.')}</p>
           {!reviewing && board && <div className="mt-5 flex flex-wrap items-center gap-4">
             <button disabled={busy || preparing} className="btn bg-chit text-forest hover:bg-chit-deep" onClick={() => {
@@ -362,12 +363,15 @@ export default function Market() {
           </>))}
         </div>
         {samples.length > 0 && <section aria-labelledby="examples-heading" className="space-y-4">
-          <div>
-            <h2 id="examples-heading" className="font-display text-2xl">{t('Demo listings', 'Matangazo ya mfano')}</h2>
-            <p className="mt-1 text-sm text-charcoal-light">{t(
-              'These examples use illustrative prices and AI-generated photos. They are unavailable for orders or bookings.',
-              'Hii ni mifano yenye bei za kuonyesha na picha zilizotengenezwa kwa AI. Huwezi kuagiza bidhaa au huduma hizi.'
-            )}</p>
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h2 id="examples-heading" className="font-display text-2xl">{t('Demo listings', 'Matangazo ya mfano')}</h2>
+              <p className="mt-1 text-sm text-charcoal-light">{t(
+                'These examples use illustrative prices and AI-generated photos. They are unavailable for orders or bookings.',
+                'Hii ni mifano yenye bei za kuonyesha na picha zilizotengenezwa kwa AI. Huwezi kuagiza bidhaa au huduma hizi.'
+              )}</p>
+            </div>
+            <FarmSketch scene="dairy" className="hidden w-40 shrink-0 text-sage md:block" />
           </div>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">{samples.map(item => card(item))}</div>
         </section>}
@@ -382,7 +386,10 @@ export default function Market() {
             </button> : <p>{t('No active milk requests today.', 'Hakuna maombi ya maziwa leo.')}</p>}
           </section>
           <section>
-            <h2 className="mb-4 font-display text-3xl">{t('Discover by region','Tafuta kwa eneo')}</h2>
+            <div className="mb-4 flex items-end justify-between gap-2">
+              <h2 className="font-display text-3xl">{t('Discover by region','Tafuta kwa eneo')}</h2>
+              <FarmSketch scene="pasture" className="w-28 shrink-0 text-sage sm:w-44" />
+            </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {regions.map(([name, image]) => <button key={name} onClick={()=>discover(name, '')} aria-pressed={normalize(name) === query}
                 className="group relative isolate overflow-hidden break-words rounded-2xl px-3 pb-3 pt-16 text-left font-bold text-white aria-pressed:ring-4 aria-pressed:ring-chit">

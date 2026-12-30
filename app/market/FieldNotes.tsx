@@ -17,7 +17,7 @@ export function Spotlight({ item, open, sw }: {item: Entry; open: () => void; sw
         {item.demo && <span className="rounded-full bg-chit px-2 py-0.5 text-forest">{sw ? 'Mfano' : 'Demo'}</span>}
         <ArrowUpRight className="ml-auto hidden sm:block" size={18} />
       </span>
-      <span className="line-clamp-2 font-display text-lg leading-tight lg:text-2xl">{item.title}</span>
+      <span className="line-clamp-2 font-display text-lg font-bold leading-tight lg:text-2xl">{item.title}</span>
       <span className="hidden text-sm text-charcoal-light sm:line-clamp-2">{item.description}</span>
       <span className="flex items-center gap-1 text-sm font-semibold"><MapPin size={14} className="shrink-0" />{item.location}</span>
     </span>

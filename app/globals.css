@@ -302,8 +302,5 @@ body {
 @keyframes seed-pop { 50% { transform: scale(1.16); } }
 @keyframes droplet { to { transform: translateY(-6px); } }
 
-.farm-market .font-display, .pasture-edge .font-display, #top blockquote {
-  font-family: Georgia, 'Times New Roman', serif;
-  letter-spacing: -.025em;
-}
-.farm-market h3, .farm-market h2 { font-weight: 600; }
+
+.farm-market h3, .farm-market h2 { font-weight: 700; }

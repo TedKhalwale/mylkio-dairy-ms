@@ -1,5 +1,6 @@
 'use client';
 
+import { FarmSketch } from '@/components/ui/FarmSketch';
 import { FarmArt } from '@/components/ui/FarmArt';
 import React, { useEffect, useMemo, useState } from 'react';
 import { farmToday } from '@/lib/dates';
@@ -604,9 +605,12 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
 
       {/* ───────────── How it works: a real sequence, so it is numbered ───────────── */}
       <section id="how-it-works" className={`${SEC} pasture-edge relative scroll-mt-20`}>
-        <FarmArt kind="sprig" className="absolute -top-10 right-[7%] h-24 w-24 -rotate-12 text-[#809359] sm:h-32 sm:w-32" />
+        <FarmArt kind="sprig" className="absolute -top-10 right-[7%] h-24 w-24 -rotate-12 text-[#809359] sm:h-28 sm:w-28 lg:right-[4%]" />
         <div className="container-page">
-          <SectionHeading title="From notebook to organised farm records in three steps." />
+          <div className="flex items-end justify-between gap-6">
+            <SectionHeading title="From notebook to organised farm records in three steps." />
+            <FarmSketch scene="ledger" className="hidden w-[23%] shrink-0 text-sage lg:block" />
+          </div>
           <ol className="mt-12 grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
             {STEPS.map((step, index) => (
               <li key={step.title} className="relative isolate border-t border-forest/30 pt-20">
@@ -752,7 +756,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
                 <figure key={t.id} className="flex flex-col justify-between gap-6 border-t border-rule pt-6">
                   <div>
                     {t.sample && <span className="inline-block rounded-full bg-chit px-3 py-1 text-xs font-bold text-forest">Example, not a real review</span>}
-                    <blockquote className="mt-4 font-display text-2xl leading-snug text-white">&ldquo;{t.quote}&rdquo;</blockquote>
+                    <blockquote className="mt-4 font-display text-2xl font-semibold leading-snug text-white">&ldquo;{t.quote}&rdquo;</blockquote>
                   </div>
                   <figcaption>
                     <p className="font-bold">{t.farmerName}{t.sample && <span className="font-medium text-white/75"> (example)</span>}</p>
@@ -790,6 +794,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
         <div className="container-page grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <SectionHeading title="Questions farmers ask us" />
+            <FarmSketch scene="pasture" className="mt-8 hidden w-full max-w-xs text-sage lg:block" />
           </div>
           <div className="border-b border-rule lg:col-span-8">
             {faqs.map((faq, index) => {

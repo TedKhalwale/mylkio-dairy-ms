@@ -423,7 +423,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
             <div className="relative mx-auto w-full max-w-lg">
               <div className="overflow-hidden rounded-t-[48%] rounded-b-3xl bg-forest text-white">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/images/hero-dairy.jpg" alt="Holstein cows at the feed barrier on a dairy farm" width={1200} height={800} loading="lazy" className="aspect-[16/10] w-full object-cover lg:aspect-square" />
+                <img src="/images/friesian-pasture.webp" alt="Three Holstein Friesian cows eating fresh fodder at a feed barrier" width={1254} height={1254} loading="lazy" className="aspect-[6/5] w-full object-cover object-top lg:aspect-square" />
                 <div className="px-5 py-5 sm:px-7">
                   <div className="flex flex-wrap items-center justify-between gap-1 border-b border-white/20 pb-3 text-sm font-bold">
                     Green Hills Dairy, Nakuru <span className="text-xs text-chit">Sample records</span>
@@ -438,7 +438,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
                   </dl>
                 </div>
               </div>
-              <span className="absolute right-1 top-[8%] grid h-20 w-20 rotate-12 place-items-center rounded-full border-4 border-[#faf5e8] bg-chit text-forest sm:h-24 sm:w-24">
+              <span className="absolute left-1 top-[3%] grid h-20 w-20 rotate-12 place-items-center rounded-full border-4 border-[#faf5e8] bg-chit text-forest sm:h-24 sm:w-24">
                 <FarmArt kind="cow" className="w-14 sm:w-16" />
               </span>
             </div>

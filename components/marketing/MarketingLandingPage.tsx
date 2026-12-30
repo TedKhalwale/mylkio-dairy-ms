@@ -1,6 +1,7 @@
 'use client';
 
 import { FarmSketch } from '@/components/ui/FarmSketch';
+import { SectionEdge } from './SectionEdge';
 import { FarmArt } from '@/components/ui/FarmArt';
 import React, { useEffect, useMemo, useState } from 'react';
 import { farmToday } from '@/lib/dates';
@@ -360,7 +361,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
         />
         <div aria-hidden className="absolute inset-0 -z-10 bg-forest/70 lg:bg-gradient-to-r lg:from-forest/90 lg:from-25% lg:via-forest/55 lg:to-forest/5" />
 
-        <div className="container-page grid grid-cols-1 items-center gap-14 pb-16 pt-28 sm:pt-32 lg:min-h-[min(100svh,54rem)] lg:grid-cols-12 lg:gap-10 lg:pb-20 lg:pt-28">
+        <div className="container-page grid grid-cols-1 items-center gap-14 pb-28 pt-28 sm:pt-32 lg:min-h-[min(100svh,54rem)] lg:grid-cols-12 lg:gap-10 lg:pb-32 lg:pt-28">
           <div className="lg:col-span-7">
             <h1 className="font-display text-display-xl text-white lg:text-[clamp(3.5rem,1rem+3.9vw,4.75rem)] [text-wrap:balance]">
               Every litre counted. Every shilling accounted for.
@@ -406,6 +407,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
             </Slip>
           </div>
         </div>
+        <SectionEdge kind="morning" />
       </section>
 
       {/* ───────────── The problem, beside a farm that has it sorted ───────────── */}
@@ -459,7 +461,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
       </section>
 
       {/* ───────────── Features: an index, not a wall of cards ───────────── */}
-      <section id="features" className={`${SEC} scroll-mt-20 bg-white`}>
+      <section id="features" className={`${SEC} relative scroll-mt-20 bg-white`}>
         <div className="container-page">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7"><SectionHeading title="Milk, herd care, sales and farm costs in one system." /></div>
@@ -485,6 +487,8 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
             ))}
           </div>
         </div>
+        <div aria-hidden="true" className="h-8" />
+        <SectionEdge kind="rows" />
       </section>
 
       {/* ───────────── Milk payments: the statement, as a slip ───────────── */}
@@ -626,7 +630,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
       </section>
 
       {/* ───────────── Product preview: the app as people use it, on a phone ───────────── */}
-      <section id="preview" className={`${SEC} scroll-mt-20 overflow-hidden bg-forest text-white`}>
+      <section id="preview" className={`${SEC} relative scroll-mt-20 bg-forest text-white`}>
         <div className="container-page grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-6">
             <SectionHeading light title="See what a more organised dairy farm looks like." />
@@ -653,7 +657,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
           </div>
 
           <div className="lg:col-span-6">
-            <div className="relative mx-auto w-full max-w-[330px]">
+            <div className="relative isolate mx-auto w-full max-w-[330px]">
               <div aria-hidden className="absolute -inset-x-16 top-16 bottom-8 -z-10 rounded-full bg-sage/40 blur-3xl" />
               <div className="rounded-[2.75rem] bg-forest p-2.5 shadow-[0_40px_80px_-30px_rgba(20,41,31,0.55)]">
                 <div className="overflow-hidden rounded-[2.25rem] bg-milk">
@@ -672,10 +676,12 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
                   </div>
                 </div>
               </div>
-              <p className="mt-4 text-center text-sm text-charcoal-muted">Sample farm data</p>
+              <p className="mt-4 text-center text-sm text-white/80">Sample farm data</p>
             </div>
           </div>
         </div>
+        <div aria-hidden="true" className="h-8" />
+        <SectionEdge kind="cream" />
       </section>
 
       {/* ───────────── Pricing ───────────── */}
@@ -825,7 +831,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
       </section>
 
       {/* ───────────── Contact ───────────── */}
-      <section id="contact" className={`${SEC} scroll-mt-20`}>
+      <section id="contact" className={`${SEC} relative scroll-mt-20`}>
         <div className="container-page grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <SectionHeading title="Talk directly with our Kenyan team." />
@@ -912,6 +918,8 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
             </form>
           </div>
         </div>
+        <div aria-hidden="true" className="h-16 sm:h-20 lg:h-28" />
+        <SectionEdge kind="dusk" />
       </section>
 
       {/* ───────────── Final call to action, then the footer, on one forest ground ───────────── */}

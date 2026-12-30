@@ -1,5 +1,6 @@
 'use client';
 
+import { FarmArt } from '@/components/ui/FarmArt';
 import React from 'react';
 import { Check } from 'lucide-react';
 import type { Language } from '@/types';
@@ -43,6 +44,7 @@ export function FarmStart({ steps, lang }: {
                   ? <p className="mt-2 text-sm font-semibold text-[#345C4A]">{t.done}</p>
                   : <button type="button" onClick={step.onStart} className="btn btn-primary mt-2">{copy.button}</button>}
               </div>
+              <FarmArt kind={step.id === "cow" ? "cow" : step.id === "milk" ? "can" : "barn"} className="hidden h-16 w-16 self-center text-sage sm:block" />
             </li>
           );
         })}

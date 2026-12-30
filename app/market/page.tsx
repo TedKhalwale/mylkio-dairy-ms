@@ -1,10 +1,13 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type ReactNode, type FormEvent } from 'react';
 import { createAuthClient } from '@neon/auth/next';
 import { attempt } from '@/lib/auth-call';
 import { CloudStore } from '@/lib/cloud-store';
 import { Dialog } from '@/components/ui/Dialog';
+import { Heart } from 'lucide-react';
+import { FarmArt } from '@/components/ui/FarmArt';
+import { ListingCard, Spotlight, motifs, type Entry } from './FieldNotes';
 import { examples } from './examples';
 import { needsReview } from '@/lib/market-review';
 import { ListingDetails, PhotoPicker, type Profile } from './ListingDetails';
@@ -95,7 +98,7 @@ export default function Market() {
       }
       setNotice('');
       if (intent === 'post') setPosting(true);
-      else if (intent === 'mine') { setMineOnly(true); setFilter(''); setPlace(''); }
+      else if (intent === 'mine') { setMineOnly(true); resetFilters(); }
       else if (intent) {
         const selected = next.listings.find(l => l.id === intent.id);
         if (selected?.phone && !selected.sold) setContact(selected);
@@ -126,8 +129,7 @@ export default function Market() {
       if (!response.ok) throw Error();
       setPosting(false); setEditing(null);
       setPhotos([]);
-      setFilter('');
-      setPlace('');
+      resetFilters();
       if (payload.action === 'edit') setNotice(t('Changes submitted for review.', 'Mabadiliko yametumwa kwa ukaguzi.'));
       if (payload.action === 'post') setNotice(t('Listing submitted for review.', 'Tangazo limetumwa kwa ukaguzi.'));
       if (payload.action === 'approve') setNotice(t('Listing approved.', 'Tangazo limeidhinishwa.'));
@@ -139,19 +141,72 @@ export default function Market() {
 
   const normalize = (text: string) => text.toLowerCase().replace(/['’]/g, '').trim();
   const query = normalize(place);
-  const matches = (l: { category: Category; location: string }) =>
-    (!filter || filter === l.category) && normalize(l.location).includes(query);
+  const [saved, setSaved] = useState<string[]>([]);
+  const [favourites, setFavourites] = useState(false);
+  const [search, setSearch] = useState('');
+  const storageKey = 'mylkio-market-saved';
+  useEffect(() => {
+    try {
+      const ids = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      if (Array.isArray(ids)) setSaved(ids.filter(id => typeof id === 'string'));
+    } catch { /* Storage may be disabled. */ }
+  }, []);
+
+  function toggle(id: string) {
+    const next = saved.includes(id) ? saved.filter(k => k !== id) : [...saved, id];
+    setSaved(next);
+    try { localStorage.setItem(storageKey, JSON.stringify(next)); }
+    catch { setNotice(t('Saved changes only last for this visit.', 'Mabadiliko yatadumu kwa ziara hii tu.')); }
+  }
+  function resetFilters() {
+    setFilter(''); setPlace(''); setSearch(''); setFavourites(false);
+  }
+
+  const language = sw ? 1 : 0;
   const reviewing = board?.admin && reviewOnly;
   const pending = board?.admin ? board.listings.filter(needsReview) : [];
-  const visible = reviewing ? pending : board?.listings.filter(l => (!mineOnly || l.mine) && matches(l));
-  const samples = mineOnly || reviewing ? [] : examples.filter(matches);
-  const language = sw ? 1 : 0;
-  const rateOf = (l: Listing) => l.category === 'buyer'
-    ? `${l.litres} L/${t('day','siku')} · KSh ${l.price}/L` : l.rate;
+  const entries = (board?.listings || []).map(l => ({
+    ...l, keyId: l.id, listing: l, categoryLabel: categories[l.category][language], images: l.photos || [],
+    rate: l.category === 'buyer' ? l.litres + ' L/' + t('day','siku') + ' · KSh ' + l.price + '/L' : l.rate,
+  }));
+  const demos: Entry[] = examples.map(item => ({
+    keyId: item.image, category: item.category, title: item.title[language], location: item.location, demo: true,
+    categoryLabel: categories[item.category][language], description: item.detail[language],
+    rate: item.rate[language], availability: item.availability[language],
+    images: ['/market/' + item.image + '.webp', '/market/' + item.image + '-2.webp'],
+  }));
+  const matches = (l: Entry) => (!favourites || saved.includes(l.keyId)) && (!filter || filter === l.category)
+    && normalize(l.location).includes(query) && normalize([l.title,l.description,l.location,l.categoryLabel].join(' ')).includes(normalize(search));
+  const visible = reviewing ? entries.filter(needsReview) : entries.filter(l => (!mineOnly || l.mine) && matches(l));
+  const samples = mineOnly || reviewing ? [] : demos.filter(matches);
+  const live = entries.filter(l => l.approved && !l.sold);
+  const products = live.filter(l => l.category === 'product' && l.images.length);
+  const rotation = products.length ? products : demos.filter(l => l.category === 'product');
+  const spotlight = rotation[Math.floor(Date.now() / 604800000) % rotation.length];
+  const browsing = board && !reviewing && !mineOnly && !posting;
+  // Posting sets a fixed expiry. Edits retain the original expiry.
+  const posted = (item: Listing) => Date.parse(item.expires) - (item.category === 'buyer' ? 7 : 30) * 86400000;
+  const latest = live.slice().sort((a,b) => posted(b) - posted(a))[0];
+  const demand = live.filter(l => l.category === 'buyer').reduce((sum,l) => sum + (l.litres || 0), 0);
+
+  const regions = Array.from(new Map([...demos, ...live].map(item => {
+    const county = item.location.split(',').pop()?.trim() || item.location;
+    return [county, item.images[0] || '/images/hero-dairy.jpg'] as const;
+  }))).slice(0, 12);
+  function discover(county: string, key: Category | '') {
+    resetFilters(); setPlace(county); setFilter(key);
+    document.getElementById('market-filters')?.scrollIntoView();
+  }
+
+  function card(item: Entry, actions?: ReactNode) {
+    return <ListingCard key={item.keyId} item={item} sw={sw} open={() => setProfile(item)}
+      saved={saved.includes(item.keyId)} toggle={() => toggle(item.keyId)}>{actions}</ListingCard>;
+  }
   return (
-    <main lang={sw ? 'sw' : 'en'} className="mx-auto max-w-4xl space-y-5 px-4 py-8 text-forest lg:max-w-7xl lg:px-8">
-      <nav className="flex flex-wrap items-center justify-between gap-3 font-bold">
-        <a href="/">{board?.admin ? '← Administration' : '← Mylkio'}</a>
+    <main lang={sw ? 'sw' : 'en'} className="farm-market min-h-screen bg-[#faf5e8] text-forest">
+      <div className="mx-auto max-w-[1380px] space-y-6 px-4 pb-16 pt-5 sm:px-7 lg:px-10">
+      <nav className="flex flex-wrap items-center gap-4 font-bold">
+        <a className="mr-auto flex items-center gap-2 font-display text-xl" href="/"><span className="grid h-10 w-10 place-items-center rounded-full bg-chit">M</span>{board?.admin ? 'Administration' : 'Mylkio'}</a>
         <button onClick={() => setSw(!sw)}>{sw ? 'English' : 'Kiswahili'}</button>
         {board?.signedIn && <button disabled={busy} onClick={() => run(async () => {
           const result = await attempt(() => createAuthClient().signOut());
@@ -164,10 +219,29 @@ export default function Market() {
           await refresh();
         })}>{t('Sign out', 'Toka')}</button>}
       </nav>
-      <h1 className="text-3xl font-bold">{t('Dairy marketplace', 'Soko la maziwa')}</h1>
-      <p>{t('Find milk buyers, farm products and specialists near you. Confirm demand, credentials and payment terms before delivery.', 'Tafuta wanunuzi, bidhaa na wataalamu karibu nawe. Hakikisha mahitaji, leseni na masharti ya malipo kabla ya kupeleka bidhaa.')}</p>
+      <header className="field-banner relative isolate grid items-center gap-4 overflow-hidden rounded-3xl bg-forest p-5 sm:p-7 text-white lg:grid-cols-2 lg:p-10">
+        <FarmArt kind="grass" className="pointer-events-none absolute -bottom-10 left-[31%] -z-10 w-72 text-chit/10" />
+        <div>
+          <h1 className="font-display text-4xl leading-tight tracking-tight sm:text-5xl xl:text-6xl">{t('Dairy marketplace', 'Soko la maziwa')}</h1>
+          <p className="mt-3 max-w-md text-white/85">{t('Find milk buyers, farm products and dairy specialists near you.', 'Tafuta wanunuzi wa maziwa, bidhaa za shamba na wataalamu wa maziwa karibu nawe.')}</p>
+          {!reviewing && board && <div className="mt-5 flex flex-wrap items-center gap-4">
+            <button disabled={busy || preparing} className="btn bg-chit text-forest hover:bg-chit-deep" onClick={() => {
+              if (!board.signedIn) return setIntent('post');
+              setPhotos([]); setEditing(null); setPosting(!posting);
+            }}>{posting ? t('Close','Funga') : t('+ Post a listing','+ Weka tangazo')}</button>
+            <button className="link-slide font-bold" disabled={busy || posting} onClick={() => {
+              if (!board.signedIn) return setIntent('mine');
+              setMineOnly(!mineOnly); resetFilters();
+            }}>{mineOnly ? t('All listings','Matangazo yote') : t('My listings','Matangazo yangu')}</button>
+          </div>}
+        </div>
+        {browsing && spotlight && <Spotlight item={spotlight} sw={sw} open={() => setProfile(spotlight)} />}
+      </header>
+      <p className="text-sm text-sage">{t('Confirm demand, credentials and payment terms before delivery.', 'Hakikisha mahitaji, leseni na masharti ya malipo kabla ya kupeleka bidhaa.')}</p>
+
       {notice && !intent && <p role="status" className="rounded-xl bg-amber-50 p-4">{notice}</p>}
-      {board === undefined && <button disabled={busy} className="btn btn-secondary" onClick={() => run(refresh)}>{busy ? '…' : t('Retry','Jaribu tena')}</button>}
+      {board === undefined && (busy || !notice) && <FarmArt kind="drop" className="milk-drop mx-auto w-16 fill-chit" />}
+      {board === undefined && !busy && notice && <button disabled={busy} className="btn btn-secondary" onClick={() => run(refresh)}>{busy ? '…' : t('Retry','Jaribu tena')}</button>}
       {profile && <ListingDetails item={profile} sw={sw} close={() => setProfile(null)}
         signIn={() => { if (profile.listing) setIntent(profile.listing); setProfile(null); }} />}
       {board?.signedIn && contact && <Dialog open onClose={() => setContact(null)} title={contact.title} subtitle={contact.location}>
@@ -193,26 +267,28 @@ export default function Market() {
           <strong className="mr-auto text-forest" role="status">{pending.length} {t('awaiting review','yanasubiri ukaguzi')}</strong>
           <button className="btn btn-secondary" disabled={busy || posting} onClick={() => run(refresh)}>{t('Refresh','Onyesha upya')}</button>
           <button className="btn btn-primary" disabled={busy || posting} onClick={() => {
-            setReviewOnly(!reviewOnly); setMineOnly(false); setFilter(''); setPlace(''); setNotice('');
+            setReviewOnly(!reviewOnly); setMineOnly(false); resetFilters(); setNotice('');
             window.history.replaceState(null, '', reviewOnly ? '/market' : '/market?review=1');
           }}>{reviewOnly ? t('All listings','Matangazo yote') : t('Review queue','Kagua matangazo')}</button>
         </div>}
-        {!reviewing && <div className="flex flex-wrap gap-3">
-          <select aria-label={t('Category','Aina')} className="field flex-1 min-w-40" value={filter} onChange={e => setFilter(e.target.value)}>
-            <option value="">{t('All listings','Matangazo yote')}</option>{options}
-          </select>
-          <input aria-label={t('Location','Mahali')} className="field flex-1 min-w-40" placeholder={t('County or town','Kaunti au mji')} value={place} onChange={e => setPlace(e.target.value)} />
-          <button className="btn btn-secondary" disabled={busy || posting} onClick={() => {
-            if (!board.signedIn) return setIntent('mine');
-            setMineOnly(!mineOnly); setFilter(''); setPlace('');
-          }}>{mineOnly ? t('All listings','Matangazo yote') : t('My listings','Matangazo yangu')}</button>
-          <button disabled={busy || preparing} className="btn btn-primary" onClick={() => {
-            if (!board.signedIn) return setIntent('post');
-            setPhotos([]);
-            setEditing(null);
-            setPosting(!posting);
-          }}>{posting ? t('Close','Funga') : t('Post a listing','Weka tangazo')}</button>
-        </div>}
+        {!reviewing && !posting && <section id="market-filters" aria-label={t('Filters','Vichujio')} className="space-y-4">
+          <div className="grid grid-cols-[1fr_auto] gap-3 sm:grid-cols-[1fr_1fr_auto]">
+            <input className="field col-span-2 sm:col-span-1" type="search" aria-label={t('Search listings','Tafuta matangazo')} placeholder={t('Search listings…','Tafuta matangazo…')} value={search} onChange={e=>setSearch(e.target.value)} />
+            <input aria-label={t('Location','Mahali')} className="field" type="search" placeholder={t('County or town','Kaunti au mji')} value={place} onChange={e => setPlace(e.target.value)} />
+            <button aria-pressed={favourites} onClick={()=>setFavourites(!favourites)} className="market-filter rounded-full px-5 py-3 font-bold"><Heart size={18}/>{t('Saved','Vipendwa')}</button>
+          </div>
+          <div className="flex gap-2 overflow-x-auto pb-1 md:grid md:grid-cols-5">
+            {(['', ...Object.keys(categories)] as (Category | '')[]).map(key =>
+              <button key={key} className="market-filter shrink-0 rounded-2xl p-2 text-sm font-bold" aria-pressed={filter === key} onClick={()=>setFilter(filter === key ? '' : key)}>
+                <FarmArt kind={key ? motifs[key] : 'barn'} className="w-8 shrink-0 lg:w-10" />
+                {key ? categories[key][language] : t('All categories','Aina zote')}
+              </button>)}
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-forest/20 pb-3">
+            <h2 className="font-display text-2xl">{mineOnly ? t('My listings','Matangazo yangu') : favourites ? t('Saved on this device','Vipendwa kwenye kifaa hiki') : t('All listings','Matangazo yote')} ({visible.length + samples.length})</h2>
+            {(filter || query || search || favourites) && <button className="font-bold underline" onClick={resetFilters}>{t('Clear filters','Ondoa vichujio')}</button>}
+          </div>
+        </section>}
         {board.signedIn && posting && <form key={editing?.id || 'new'} id="listing-form" className="card mx-auto max-w-4xl space-y-4 p-5" onSubmit={e => {
           e.preventDefault();
           const data = Object.fromEntries(new FormData(e.currentTarget));
@@ -255,27 +331,17 @@ export default function Market() {
           </div>
         </form>}
         {board.admin && <p>Before approval, check every photo for private details, call the business, confirm current demand and check applicable licences against official registers. Remove unverified offers.</p>}
-        {!visible?.length && !samples.length && <p>{reviewing ? t('All caught up. No listings need review.', 'Hakuna matangazo yanayosubiri ukaguzi.') : mineOnly && !filter && !query
+        {!visible?.length && !samples.length && <p className="py-10 text-center"><FarmArt kind="barn" className="mx-auto mb-3 w-28 text-sage" />{reviewing ? t('All caught up. No listings need review.', 'Hakuna matangazo yanayosubiri ukaguzi.') : mineOnly && !filter && !query
           ? t('You have no current listings.', 'Huna matangazo kwa sasa.')
           : t('No matches. Try another town or category.', 'Hakuna matokeo. Jaribu mji au aina nyingine.')}</p>}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-          {visible?.map(l => <article key={l.id} className="card min-w-0 space-y-3 break-words p-5">
-            {!!l.photos?.length && <img src={l.photos[0]} alt={l.title} loading="lazy" className="aspect-[16/10] w-full rounded-2xl object-cover" />}
-            <p className="text-sm font-bold text-sage">{categories[l.category][Number(sw)]} · {l.location}</p>
-            <h2 className="text-xl font-bold">{l.title}</h2>
+        <div className="grid gap-4 empty:hidden sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+          {visible.map(l => card(l, <>
             {!l.approved && !l.sold && <strong>{t('Awaiting review','Inasubiri ukaguzi')}</strong>}
             {board.signedIn && !l.publicListing && <p>{t('Members only', 'Wanachama pekee')}
               {l.mine && t(' · To share publicly, remove this listing and submit a new one.', ' · Ili litangazwe kwa umma, ondoa tangazo hili na utume jingine.')}
             </p>}
-            {rateOf(l) && <p className="font-bold">{rateOf(l)}</p>}
-            {l.sold ? <strong className="inline-block rounded-full bg-chit px-3 py-1 text-forest">{t('Sold','Imeuzwa')}</strong>
-              : l.availability && <p>{l.availability}</p>}
-            <p className="line-clamp-3">{l.description}</p>
             <p className="text-sm">{t('Expires','Mwisho')} · {new Date(l.expires).toLocaleDateString('en-KE')}</p>
             <div className="flex flex-wrap items-center gap-3">
-              <button className="btn btn-primary" onClick={() => setProfile({
-                ...l, listing: l, categoryLabel: categories[l.category][language], images: l.photos || [], rate: rateOf(l),
-              })}>{t('View details','Angalia maelezo')}</button>
               {l.mine && !posting && <>
                 <button disabled={busy} className="btn btn-secondary" onClick={() => {
                   setNotice(''); setEditing(l); setCategory(l.category); setPhotos(l.photos || []); setPosting(true);
@@ -293,42 +359,41 @@ export default function Market() {
                 if (confirm(t('Remove this listing?','Ondoa tangazo hili?'))) change({ action: 'remove', id: l.id });
               }}>{t('Remove','Ondoa')}</button>}
             </div>
-          </article>)}
+          </>))}
         </div>
         {samples.length > 0 && <section aria-labelledby="examples-heading" className="space-y-4">
           <div>
-            <h2 id="examples-heading" className="text-2xl font-bold">{t('Demo listings', 'Matangazo ya mfano')}</h2>
+            <h2 id="examples-heading" className="font-display text-2xl">{t('Demo listings', 'Matangazo ya mfano')}</h2>
             <p className="mt-1 text-sm text-charcoal-light">{t(
               'These examples use illustrative prices and AI-generated photos. They are unavailable for orders or bookings.',
               'Hii ni mifano yenye bei za kuonyesha na picha zilizotengenezwa kwa AI. Huwezi kuagiza bidhaa au huduma hizi.'
             )}</p>
           </div>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-            {samples.map(item => (
-              <article key={item.image} className="card overflow-hidden">
-                <div className="relative">
-                  <img src={`/market/${item.image}.webp`} alt="" width={504} height={504}
-                    loading="lazy" className="aspect-[16/10] w-full object-cover" />
-                  <span className="absolute left-3 top-3 rounded-full bg-chit px-3 py-1 text-xs font-bold text-forest">
-                    {t('Demo', 'Mfano')}
-                  </span>
-                </div>
-                <div className="space-y-2 p-5">
-                  <p className="text-sm font-bold text-sage">{categories[item.category][language]} · {item.location}</p>
-                  <h3 className="text-xl font-bold">{item.title[language]}</h3>
-                  <p className="font-bold text-sage">{item.rate[language]}</p>
-                  <p className="leading-relaxed text-charcoal-light">{item.detail[language]}</p>
-                  <button className="btn btn-primary" onClick={() => setProfile({
-                    title: item.title[language], location: item.location, demo: true, categoryLabel: categories[item.category][language],
-                    description: item.detail[language], rate: item.rate[language], availability: item.availability[language],
-                    images: [`/market/${item.image}.webp`, `/market/${item.image}-2.webp`],
-                  })}>{t('View details','Angalia maelezo')}</button>
-                </div>
-              </article>
-            ))}
-          </div>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">{samples.map(item => card(item))}</div>
         </section>}
+        {browsing && <div className="space-y-8 pt-6">
+          <section className="grid gap-5 rounded-3xl bg-forest p-7 text-white md:grid-cols-3">
+            <h2 className="font-display text-3xl text-chit">{t('Market highlights','Habari za soko')}</h2>
+            {latest ? <button className="min-w-0 break-words text-left hover:underline" onClick={()=>setProfile(latest)}>
+              {t('Newest listing','Tangazo jipya')}<strong className="block">{latest.title} · {latest.location} ↗</strong>
+            </button> : <p>{t('New listings will appear here after review.', 'Matangazo mapya yataonekana hapa baada ya ukaguzi.')}</p>}
+            {demand ? <button className="text-left hover:underline" onClick={()=>discover('', 'buyer')}>
+              {t('Milk wanted','Wanunuzi wa maziwa')}<strong className="block">{demand.toLocaleString('en-KE')} L/{t('day','siku')} ↗</strong>
+            </button> : <p>{t('No active milk requests today.', 'Hakuna maombi ya maziwa leo.')}</p>}
+          </section>
+          <section>
+            <h2 className="mb-4 font-display text-3xl">{t('Discover by region','Tafuta kwa eneo')}</h2>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+              {regions.map(([name, image]) => <button key={name} onClick={()=>discover(name, '')} aria-pressed={normalize(name) === query}
+                className="group relative isolate overflow-hidden break-words rounded-2xl px-3 pb-3 pt-16 text-left font-bold text-white aria-pressed:ring-4 aria-pressed:ring-chit">
+                <img src={image} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover motion-safe:transition-transform motion-safe:group-hover:scale-105"/>
+                <span className="absolute inset-0 -z-10 bg-gradient-to-t from-forest via-forest/50 to-transparent"/>{name} ↗
+              </button>)}
+            </div>
+          </section>
+        </div>}
       </>}
+      </div>
     </main>
   );
 }

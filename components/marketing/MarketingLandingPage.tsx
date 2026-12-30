@@ -1,5 +1,6 @@
 'use client';
 
+import { FarmArt } from '@/components/ui/FarmArt';
 import React, { useEffect, useMemo, useState } from 'react';
 import { farmToday } from '@/lib/dates';
 import { PLANS, PLAN_ORDER, TRIAL_DAYS, planPriceLabel, type PlanId, type SelfServePlanId } from '@/lib/plans';
@@ -17,11 +18,8 @@ import {
   Menu,
   MessageCircle,
   MessageSquare,
-  Milk,
   Phone,
-  Stethoscope,
   Store,
-  Wheat,
   X,
 } from 'lucide-react';
 import { ALL_LINKS, COMMUNITY_SECTION, FEATURES, HERO_PROOF, NAV_LINKS, PREVIEW_TABS, PROBLEMS, SAMPLE_TESTIMONIALS, STEPS, buildFaqs, type PreviewTab } from './content';
@@ -282,7 +280,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
   const solidHeader = scrolled || menuOpen;
 
   return (
-    <div id="top" className="min-h-screen overflow-x-clip bg-milk font-sans font-medium text-charcoal antialiased selection:bg-chit/60">
+    <div id="top" className="min-h-screen overflow-x-clip bg-[#faf5e8] font-sans font-medium text-charcoal antialiased selection:bg-chit/60">
       {/* ───────────── Header: clear over the dark hero, milk-white once the page scrolls ───────────── */}
       <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${solidHeader ? 'border-b border-rule bg-milk/95 backdrop-blur-xl' : 'border-b border-transparent'}`}>
         <div className="container-page flex h-16 items-center justify-between gap-1 lg:h-20 lg:gap-3">
@@ -588,12 +586,12 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
           </div>
           <ul className="divide-y divide-white/20 border-y border-white/20">
             {[
-              { Icon: Milk, title: 'Buying milk?', detail: 'Post your daily demand, price in KSh per litre and collection times. Buyer listings expire after seven days.' },
-              { Icon: Wheat, title: 'Selling farm products?', detail: 'List hay, silage or other farm products with your price, location and business phone number.' },
-              { Icon: Stethoscope, title: 'Looking for a vet?', detail: 'Find veterinary and dairy services in your area. Call to check credentials, availability and visit fees.' },
-            ].map(({ Icon, title, detail }) => (
+              { kind: "can" as const, title: 'Buying milk?', detail: 'Post your daily demand, price in KSh per litre and collection times. Buyer listings expire after seven days.' },
+              { kind: "grass" as const, title: 'Selling farm products?', detail: 'List hay, silage or other farm products with your price, location and business phone number.' },
+              { kind: "cow" as const, title: 'Looking for a vet?', detail: 'Find veterinary and dairy services in your area. Call to check credentials, availability and visit fees.' },
+            ].map(({ kind, title, detail }) => (
               <li key={title} className="flex gap-4 py-6">
-                <Icon aria-hidden="true" className="mt-1 h-6 w-6 shrink-0 text-chit" />
+                <FarmArt kind={kind} className="h-14 w-14 shrink-0 text-chit" />
                 <div>
                   <h3 className="text-xl font-bold">{title}</h3>
                   <p className="mt-1 leading-relaxed text-white/80">{detail}</p>
@@ -605,13 +603,15 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
       </section>
 
       {/* ───────────── How it works: a real sequence, so it is numbered ───────────── */}
-      <section id="how-it-works" className={`${SEC} scroll-mt-20 bg-white`}>
+      <section id="how-it-works" className={`${SEC} pasture-edge relative scroll-mt-20`}>
+        <FarmArt kind="sprig" className="absolute -top-10 right-[7%] h-24 w-24 -rotate-12 text-[#809359] sm:h-32 sm:w-32" />
         <div className="container-page">
           <SectionHeading title="From notebook to organised farm records in three steps." />
           <ol className="mt-12 grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
             {STEPS.map((step, index) => (
-              <li key={step.title} className="border-t-2 border-forest pt-6">
-                <span className="font-display text-5xl font-bold tabular-nums text-sage">{index + 1}</span>
+              <li key={step.title} className="relative isolate border-t border-forest/30 pt-20">
+                <span aria-hidden="true" className="absolute left-0 top-1 -z-10 font-display text-[8rem] leading-none tracking-tighter text-forest/10">0{index + 1}</span>
+                <FarmArt kind={index === 0 ? "barn" : index === 1 ? "can" : "cow"} className="absolute right-2 top-4 h-16 w-16 text-sage" />
                 <h3 className="mt-4 text-xl font-bold tracking-tight">{step.title}</h3>
                 <p className="mt-2 leading-relaxed text-charcoal-light">{step.body}</p>
               </li>
@@ -622,10 +622,10 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
       </section>
 
       {/* ───────────── Product preview: the app as people use it, on a phone ───────────── */}
-      <section id="preview" className={`${SEC} scroll-mt-20 overflow-hidden`}>
+      <section id="preview" className={`${SEC} scroll-mt-20 overflow-hidden bg-forest text-white`}>
         <div className="container-page grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-6">
-            <SectionHeading title="See what a more organised dairy farm looks like." />
+            <SectionHeading light title="See what a more organised dairy farm looks like." />
             <div role="tablist" aria-label="Product preview" aria-orientation="vertical" className="mt-10 border-b border-rule">
               {PREVIEW_TABS.map((tab) => {
                 const on = previewTab === tab.key;
@@ -639,9 +639,9 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
                     onClick={() => setPreviewTab(tab.key)}
                     className={`group grid w-full grid-cols-[1fr_auto] items-center gap-x-4 border-t border-rule py-4 text-left transition-colors ${on ? '' : 'hover:text-sage'}`}
                   >
-                    <span className={`text-xl font-bold tracking-tight ${on ? 'text-charcoal' : 'text-charcoal-muted group-hover:text-sage'}`}>{tab.label}</span>
+                    <span className={`text-xl font-bold tracking-tight ${on ? 'text-chit' : 'text-white/80 group-hover:text-white'}`}>{tab.label}</span>
                     <span aria-hidden className={`h-2.5 w-2.5 rounded-full transition-colors ${on ? 'bg-chit-deep ring-4 ring-chit/40' : 'bg-rule'}`} />
-                    {on && <span className="col-span-2 mt-1.5 max-w-md animate-fade-in leading-relaxed text-charcoal-light">{PREVIEW_NOTES[tab.key]}</span>}
+                    {on && <span className="col-span-2 mt-1.5 max-w-md animate-fade-in leading-relaxed text-white/85">{PREVIEW_NOTES[tab.key]}</span>}
                   </button>
                 );
               })}
@@ -650,7 +650,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
 
           <div className="lg:col-span-6">
             <div className="relative mx-auto w-full max-w-[330px]">
-              <div aria-hidden className="absolute -inset-x-16 top-16 bottom-8 -z-10 rounded-full bg-sage-200/60 blur-3xl" />
+              <div aria-hidden className="absolute -inset-x-16 top-16 bottom-8 -z-10 rounded-full bg-sage/40 blur-3xl" />
               <div className="rounded-[2.75rem] bg-forest p-2.5 shadow-[0_40px_80px_-30px_rgba(20,41,31,0.55)]">
                 <div className="overflow-hidden rounded-[2.25rem] bg-milk">
                   <div className="bg-forest px-5 pb-4 pt-3 text-white">
@@ -675,7 +675,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
       </section>
 
       {/* ───────────── Pricing ───────────── */}
-      <section id="pricing" className={`${SEC} scroll-mt-20 bg-white`}>
+      <section id="pricing" className={`${SEC} scroll-mt-20 bg-[#faf5e8]`}>
         <div className="container-page">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7"><SectionHeading title="Simple pricing for farms of every size." /></div>
@@ -741,22 +741,22 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
 
       {/* ───────────── Farmer stories (real or clearly marked examples) ───────────── */}
       {approvedTestimonials.length > 0 && (
-        <section className={SEC}>
+        <section className={SEC + " bg-forest text-white"}>
           <div className="container-page">
-            <SectionHeading title={onlySamples ? 'Built with Kenyan dairy farmers in mind.' : 'What dairy farmers say about Mylkio.'} />
-            <p className="mt-5 max-w-2xl leading-relaxed text-charcoal-light">
+            <SectionHeading light title={onlySamples ? 'Built with Kenyan dairy farmers in mind.' : 'What dairy farmers say about Mylkio.'} />
+            <p className="mt-5 max-w-2xl leading-relaxed text-white/80">
               {!onlySamples ? (someSamples ? 'Feedback from farmers using Mylkio. Any story marked as an example is illustrative and not a real review.' : 'Feedback from farmers using Mylkio.') : 'These are example stories written to show how a farm could use Mylkio. They are not reviews from customers, and the names and figures are illustrative. Real farmer feedback will appear here once pilot farms agree to share it.'}
             </p>
             <div className="mt-12 grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
               {approvedTestimonials.map((t) => (
                 <figure key={t.id} className="flex flex-col justify-between gap-6 border-t border-rule pt-6">
                   <div>
-                    {t.sample && <span className="inline-block rounded-full bg-chit/70 px-3 py-1 text-xs font-bold text-forest">Example, not a real review</span>}
-                    <blockquote className="mt-4 text-xl font-semibold leading-snug tracking-tight text-charcoal">&ldquo;{t.quote}&rdquo;</blockquote>
+                    {t.sample && <span className="inline-block rounded-full bg-chit px-3 py-1 text-xs font-bold text-forest">Example, not a real review</span>}
+                    <blockquote className="mt-4 font-display text-2xl leading-snug text-white">&ldquo;{t.quote}&rdquo;</blockquote>
                   </div>
                   <figcaption>
-                    <p className="font-bold">{t.farmerName}{t.sample && <span className="font-medium text-charcoal-muted"> (example)</span>}</p>
-                    <p className="text-sm text-charcoal-muted">{[t.farmName, t.county].filter(Boolean).join(', ')}, {t.cowsCount} cows</p>
+                    <p className="font-bold">{t.farmerName}{t.sample && <span className="font-medium text-white/75"> (example)</span>}</p>
+                    <p className="text-sm text-white/75">{[t.farmName, t.county].filter(Boolean).join(', ')}, {t.cowsCount} cows</p>
                   </figcaption>
                 </figure>
               ))}
@@ -766,7 +766,7 @@ export const MarketingLandingPage: React.FC<MarketingLandingPageProps> = ({
       )}
 
       {/* ───────────── Free checklist ───────────── */}
-      <section className="pb-16 sm:pb-20">
+      <section className="py-16 sm:py-20">
         <div className="container-page">
           <div className="grid grid-cols-1 items-center gap-6 rounded-2xl border border-rule bg-white p-7 sm:p-10 lg:grid-cols-12">
             <div className="lg:col-span-8">
